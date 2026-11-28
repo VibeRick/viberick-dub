@@ -23,7 +23,6 @@ EDIT_CAP = int(os.environ.get("DUB_JOB_EDIT_CAP", "5"))
 LEASE_SEC = 180
 QUEUE_TIMEOUT_SEC = 600
 PUBLIC_MAX_SEC = 180
-YT = re.compile(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/")
 
 app = FastAPI(title="VibeRick Dub")
 
@@ -39,10 +38,43 @@ def health():
     return {"ok": True}
 
 
+class UploadIn(BaseModel):
+    filename: str = Field(max_length=200)
+    content_type: str = Field(default="application/octet-stream", max_length=100)
+    size: int = Field(gt=0, le=fetch.MAX_BYTES)
+
+
+@app.post("/api/uploads")
+def create_upload(u: UploadIn):
+    """Signed PUT URL for one video/audio file; the browser uploads straight to the bucket, then creates a job
+    with url = the returned source. Objects expire by bucket lifecycle."""
+    if not re.match(r"^(video|audio)/[\w.+-]+$|^application/octet-stream$", u.content_type):
+        raise HTTPException(400, "Upload a video or audio file.")
+    import google.auth
+    import google.auth.transport.requests
+    from datetime import timedelta
+    from google.cloud import storage
+    name = re.sub(r"[^\w.-]+", "_", u.filename)[-80:] or "video"
+    obj = f"uploads/{uuid.uuid4().hex}/{name}"
+    creds = config.gcp_credentials()
+    creds.refresh(google.auth.transport.requests.Request())
+    blob = storage.Client(project=config.GCP_PROJECT, credentials=creds).bucket(fetch.UPLOAD_BUCKET).blob(obj)
+    url = blob.generate_signed_url(version="v4", method="PUT", expiration=timedelta(minutes=30),
+                                   content_type=u.content_type, service_account_email=getattr(creds, "service_account_email", None),
+                                   access_token=creds.token)
+    return {"upload_url": url, "source": f"gs://{fetch.UPLOAD_BUCKET}/{obj}", "content_type": u.content_type}
+
+
 @app.post("/api/jobs")
 def create_job(j: JobIn, idempotency_key: str | None = Header(default=None, max_length=128),
                x_job_token: str | None = Header(default=None, min_length=43, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")):
-    if not YT.match(j.url) or not fetch._ID.search(j.url):   # one video only; never run yt-dlp here
+    try:
+        kind = fetch.kind(j.url)
+        if kind == "link":
+            fetch._public(j.url)   # DNS only; the worker re-checks every redirect hop
+    except (ValueError, OSError) as e:
+        raise HTTPException(400, str(e) if isinstance(e, ValueError) else "That link could not be resolved.") from e
+    if kind == "youtube" and not fetch._ID.search(j.url):   # one video only; never run yt-dlp here
         raise HTTPException(400, "Paste a link to one YouTube video.")
     langs = list(dict.fromkeys(j.langs))
     bad = [l for l in langs if l not in config.LANGS]
@@ -50,8 +82,8 @@ def create_job(j: JobIn, idempotency_key: str | None = Header(default=None, max_
         raise HTTPException(400, f"Unsupported language: {', '.join(bad)}")
     if len(langs) > config.MAX_LANGS_PER_JOB:
         raise HTTPException(400, f"Pick up to {config.MAX_LANGS_PER_JOB} languages per video.")
-    vid = fetch._ID.search(j.url).group(1)
-    source_url = f"https://www.youtube.com/watch?v={vid}"
+    vid = fetch.video_id(j.url)
+    source_url = f"https://www.youtube.com/watch?v={vid}" if kind == "youtube" else j.url
     job_id = f"{vid}-{uuid.uuid4().hex[:6]}"
     max_sec = min(j.max_sec, PUBLIC_MAX_SEC)
     owner_token = x_job_token or secrets.token_urlsafe(32)
@@ -80,7 +112,7 @@ def create_job(j: JobIn, idempotency_key: str | None = Header(default=None, max_
         tx.set(cloud.job(job_id), {"url": source_url, "video": vid, "langs": langs, "max_sec": max_sec, "status": "queued",
                                  "stage": "Queued", "created": time.time(), "demo": False, "revision": 0,
                                  "can_regenerate": False, "edits_remaining": EDIT_CAP,
-                                 "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"})
+                                 "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if kind == "youtube" else None})
     recovered = reserve(cloud.db().transaction())
     if recovered:
         return recovered

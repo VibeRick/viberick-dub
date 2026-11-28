@@ -195,6 +195,37 @@ async function createFromBody(requestBody) {
     renderPendingCreate();
   }
 }
+// Upload: the API signs a PUT URL, the browser sends the file straight to the bucket, and the job then uses
+// the returned gs:// source in place of a link.
+async function uploadFile(file) {
+  const status = $("#upload-status");
+  status.hidden = false;
+  status.textContent = `Uploading ${file.name}…`;
+  $("#go").disabled = true;
+  try {
+    const type = file.type || "application/octet-stream";
+    const r = await fetch("/api/uploads", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({filename: file.name, content_type: type, size: file.size})});
+    const u = await r.json();
+    if (!r.ok) throw Error(typeof u.detail === "string" ? u.detail : "Could not start the upload.");
+    await new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open("PUT", u.upload_url);
+      x.setRequestHeader("Content-Type", u.content_type);
+      x.upload.onprogress = e => { if (e.lengthComputable) status.textContent = `Uploading ${file.name}… ${Math.round(e.loaded / e.total * 100)}%`; };
+      x.onload = () => x.status < 300 ? resolve() : reject(Error(`Upload failed (${x.status}).`));
+      x.onerror = () => reject(Error("Upload failed. Check the connection and try again."));
+      x.send(file);
+    });
+    $("#url").value = u.source;
+    status.textContent = `Uploaded ${file.name}. Choose languages and create your dubs.`;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    $("#go").disabled = false;
+  }
+}
+$("#file").addEventListener("change", e => { if (e.target.files[0]) uploadFile(e.target.files[0]); });
 const MAX_LANGS = 4;
 function addLangOption(code, checked) {
   let input = document.querySelector(`#langs input[value="${CSS.escape(code)}"]`);

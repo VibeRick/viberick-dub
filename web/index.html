@@ -51,11 +51,14 @@
   <section class="make" id="make">
     <div class="section-head"><p class="num">01</p><h2>Make yours</h2><p>Paste a link, choose up to four of 125 languages. The first three minutes are dubbed into each one.</p></div>
     <form id="new" class="new" autocomplete="off">
-      <label class="url-label" for="url">YouTube link</label>
+      <label class="url-label" for="url">Upload a video, or paste a public link</label>
       <div class="url-row">
-        <input id="url" type="url" required placeholder="https://youtu.be/…" aria-describedby="form-help err">
+        <input id="url" type="url" required placeholder="https://… (direct video link or YouTube)" aria-describedby="form-help err">
+        <label class="btn" for="file" id="file-btn">Upload file</label>
+        <input id="file" type="file" accept="video/*,audio/*" hidden>
         <button type="submit" id="go" class="btn primary">Create my dubs</button>
       </div>
+      <p class="fine" id="upload-status" hidden></p>
       <div class="langs" id="langs" role="group" aria-label="Target languages">
         <label><input type="checkbox" value="en" checked><span>English</span></label>
         <label><input type="checkbox" value="ja" checked><span lang="ja">日本語</span></label>

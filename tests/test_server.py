@@ -273,3 +273,25 @@ def test_known_server_generated_owner_token_can_recover_request(monkeypatch):
     recovered = c.post("/api/jobs", json=body, headers={**headers, "X-Job-Token": first["owner_token"]})
     assert recovered.status_code == 200 and recovered.json()["id"] == first["id"]
     assert operation_count() == 1 and len(started) == 1
+
+
+def test_uploaded_file_becomes_a_job(monkeypatch):
+    c, started = client(monkeypatch)
+    src = app_mod.fetch.UPLOAD_PREFIX + "0123abcd/talk.mp4"
+    r = c.post("/api/jobs", json={"url": src, "langs": ["es"]})
+    assert r.status_code == 200 and len(started) == 1
+    job = FakeDoc.store[r.json()["id"]]
+    assert job["url"] == src and job["thumbnail"] is None
+
+
+def test_other_buckets_and_internal_links_are_rejected(monkeypatch):
+    c, started = client(monkeypatch)
+    for url in ("gs://someone-else/uploads/a.mp4", "http://169.254.169.254/computeMetadata/v1/", "file:///etc/passwd"):
+        assert c.post("/api/jobs", json={"url": url, "langs": ["es"]}).status_code == 400
+    assert not started
+
+
+def test_upload_rejects_non_media(monkeypatch):
+    c, _ = client(monkeypatch)
+    assert c.post("/api/uploads", json={"filename": "x.html", "content_type": "text/html", "size": 10}).status_code == 400
+    assert c.post("/api/uploads", json={"filename": "x.mp4", "content_type": "video/mp4", "size": 3 * 1024 ** 3}).status_code == 422
