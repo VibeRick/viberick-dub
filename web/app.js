@@ -963,7 +963,7 @@ function drawFit() {
   const sepEv = state.events.find(e => e.kind === "separated");
   $("#fit-lang").textContent = LANG[l] || l;
   const good = rs.filter(r => r.text && fitOk(r)).length;
-  $("#fit-note").textContent = `${good} of ${rs.length} lines run 90–112% of the speaker's time. ` + (src || dub ? "" : "Waveforms appear on jobs run from Nov 28.") + (state.events.find(e => e.kind === "directed")?.tone ? ` Tone from Gemini 4: ${state.events.find(e => e.kind === "directed").tone}.` : "");
+  $("#fit-note").textContent = `${good} of ${rs.length} lines have a line length of 90–112% of the speaker's. ` + (src || dub ? "" : "Waveforms appear on jobs run from Nov 28.") + (state.events.find(e => e.kind === "directed")?.tone ? ` Tone from Gemini 4: ${state.events.find(e => e.kind === "directed").tone}.` : "");
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
   const W = c.clientWidth, H = 232, R = devicePixelRatio || 1;
   if (c.width !== W * R) { c.width = W * R; c.height = H * R; }
@@ -994,7 +994,7 @@ function drawFit() {
   wave(src?.bed, src?.hop || .05, 136, 30, bedOn ? col("--ink-3") : col("--line-2"));
   label("Original voice", 8, col("--ink-2"));
   label(`Dub voice · ${LANG[l] || l}`, 72, col("--spk-0"));
-  label(!src ? "Background" : bedOn ? "Background, kept under the dub" : `Background${Number.isFinite(sepEv?.bed_gap_db) ? `, ${Math.round(sepEv.bed_gap_db)} dB under the voice` : ""}: not used, clean room tone instead`, 136, col("--ink-2"));
+  label(!src ? "Background" : bedOn ? "Background, kept under the dub" : `Background: not used${Number.isFinite(sepEv?.bed_gap_db) ? ` (${Math.round(sepEv.bed_gap_db)} dB under the voice)` : ""}`, 136, col("--ink-2"));
   // one bar per line at the speaker's place: the fill is the dub's length against the speaker's
   fitHits = [];
   rs.forEach((r, i) => {
@@ -1048,7 +1048,7 @@ function renderDirector() {
   const who = s => `Speaker ${Math.max(0, ids.indexOf(s)) + 1}`;
   const cards = (people.length ? people : ids.map(s => [s, {}])).map(([s, p]) => {
     const f = final[s], voice = f?.voice || p.voice, clone = f?.why?.startsWith("creator");
-    return `<li style="--speaker:${hue(s)}"><b>${esc(who(s))}</b><span class="dv">${clone ? "the creator's own voice" : esc(voice || "choosing…")}</span><small>${esc(clone ? f.why : p.why || f?.why || "")}</small></li>`;
+    return `<li style="--speaker:${hue(s)}"><b>${esc(who(s))}</b><span class="dv">${clone ? "the creator's own voice" : esc(voice || "choosing…")}${!f && voice ? " <small>director's pick</small>" : ""}</span><small>${esc(clone ? f.why : p.why || f?.why || "")}</small></li>`;
   }).join("");
   const lines = (dir.units || []).map((u, i) => `<li style="--speaker:${hue(u.spk)}"><time>${mmss(u.s)}</time><span class="dk">${esc(who(u.spk))}</span><span>${esc(u.t)}</span></li>`).join("");
   el.innerHTML = `<h3 id="director-title">Gemini 4 watched the video</h3>
