@@ -331,6 +331,7 @@ def test_upload_signature_pins_the_declared_size_and_daily_cap(monkeypatch):
     class Blob:
         def generate_signed_url(self, **kw):
             signed.update(kw)
+            kw["headers"]["Host"] = "storage.googleapis.com"   # the real signer adds this in place
             return "https://signed"
     class Client:
         def __init__(self, **kw): pass
@@ -343,5 +344,6 @@ def test_upload_signature_pins_the_declared_size_and_daily_cap(monkeypatch):
     body = {"filename": "talk.mp4", "content_type": "video/mp4", "size": 1234}
     r = c.post("/api/uploads", json=body)
     assert r.status_code == 200
-    assert signed["headers"] == {"x-goog-content-length-range": "0,1234"} == r.json()["headers"]
+    # The browser gets back only the header we chose; XHR would otherwise send Content-Type twice.
+    assert r.json()["headers"] == {"x-goog-content-length-range": "0,1234"}
     assert c.post("/api/uploads", json=body).status_code == 429

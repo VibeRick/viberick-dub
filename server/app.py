@@ -23,6 +23,8 @@ UPLOAD_CAP = int(os.environ.get("DUB_DAILY_UPLOAD_CAP", "100"))
 # Presenter key: requests carrying it skip the shared daily caps, so strangers can't use up the demo.
 DEMO_KEY = os.environ.get("DUB_DEMO_KEY", "")
 EDIT_CAP = int(os.environ.get("DUB_JOB_EDIT_CAP", "5"))
+# Local runs sign upload URLs as this service account through IAM (user credentials have no signing key).
+SIGNER = os.environ.get("DUB_SIGNER", "viberick-dub@viberick.iam.gserviceaccount.com")
 LEASE_SEC = 180
 QUEUE_TIMEOUT_SEC = 600
 PUBLIC_MAX_SEC = 180
@@ -73,13 +75,14 @@ def create_upload(u: UploadIn, x_demo_key: str | None = Header(default=None, max
     name = re.sub(r"[^\w.-]+", "_", u.filename)[-80:] or "video"
     obj = f"uploads/{uuid.uuid4().hex}/{name}"
     creds = config.gcp_credentials()
-    creds.refresh(google.auth.transport.requests.Request())
+    if not getattr(creds, "valid", False):   # a local token-only credential is already valid and cannot refresh
+        creds.refresh(google.auth.transport.requests.Request())
     blob = storage.Client(project=config.GCP_PROJECT, credentials=creds).bucket(fetch.UPLOAD_BUCKET).blob(obj)
     # The signature covers the declared size, so the PUT can't carry a bigger file than the one we approved.
     headers = {"x-goog-content-length-range": f"0,{u.size}"}
     url = blob.generate_signed_url(version="v4", method="PUT", expiration=timedelta(minutes=30),
                                    content_type=u.content_type, headers=dict(headers),   # the signer adds Host/Content-Type to the dict it gets
-                                   service_account_email=getattr(creds, "service_account_email", None),
+                                   service_account_email=getattr(creds, "service_account_email", None) or SIGNER,
                                    access_token=creds.token)
     return {"upload_url": url, "source": f"gs://{fetch.UPLOAD_BUCKET}/{obj}", "content_type": u.content_type,
             "headers": headers}
@@ -160,7 +163,9 @@ def launch(job_id: str, edit_id: str | None = None):
     env = [run_v2.EnvVar(name="JOB_ID", value=job_id)]
     if edit_id:
         env.append(run_v2.EnvVar(name="EDIT_ID", value=edit_id))
-    return run_v2.JobsClient().run_job(run_v2.RunJobRequest(
+    # tools/dev_server.py sets DUB_LOCAL: start the job as the viberick gcloud account, not the Mac's default ADC.
+    client = run_v2.JobsClient(credentials=config.gcp_credentials()) if os.environ.get("DUB_LOCAL") else run_v2.JobsClient()
+    return client.run_job(run_v2.RunJobRequest(
         name=f"projects/{config.GCP_PROJECT}/locations/{REGION}/jobs/{WORKER}",
         overrides=run_v2.RunJobRequest.Overrides(container_overrides=[
             run_v2.RunJobRequest.Overrides.ContainerOverride(env=env)])))
