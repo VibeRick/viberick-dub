@@ -884,6 +884,7 @@ function captionPiece(text, progress) {
   return ps[ps.length - 1];
 }
 function highlight() {
+  drawFit();
   const v = $("#video"),
     t = v.readyState >= 1 ? v.currentTime : wantedTime;
   const rs = rows(activeLang());
@@ -935,6 +936,125 @@ function renderTimeline() {
   $("#lanes").innerHTML = ["orig", ...ls].map(l => `<div class="timeline-lane"><div class="lane-name">${esc(l==="orig"?"Original":LANG[l]||l)}<small>${l==="orig"?"Source speech":rows(l).every(timed)?"Measured placement":"Source intervals"}</small></div><div class="lane-slots">${rows(l==="orig"?ls[0]:l).map((r,i)=>{const [a,b]=interval(r,l==="orig");const change=timelineChange(r,l==="orig");const person=speakerFor(r);return `<button class="interval ${l} ${change.className} ${state.selected===i&&state.track===l?"selected":""}" style="${person&&multiSpeaker()?`--speaker:${speakerColor(person.id)};border-top:3px solid var(--speaker);`:""}left:${Math.max(0,a/d*100)}%;width:${Math.max(.2,(Math.min(d,b)-a)/d*100)}%" data-l="${esc(l)}" data-i="${i}" aria-label="${esc(l==="orig"?"Original":LANG[l]||l)} line ${i+1}${person?", "+esc(person.name):""}, ${mmss(a)}${change.label?", "+change.label:""}">${b-a>5&&person&&multiSpeaker()?esc(person.name.split(" ")[0])+" · ":""}${b-a>3?i+1:""}</button>`;}).join("")}<div class="playhead"></div></div></div>`).join("");
   $("#lanes").querySelectorAll("button").forEach(b => b.onclick = () => choose(b.dataset.l, +b.dataset.i));
   highlight();
+}
+
+// "Line by line": the original voice, the dub voice and the background as waveforms (peaks.*.json, 20 values a
+// second, 0-100), and under them each line at the speaker's place, filled by how long its dub runs: dub seconds /
+// the speaker's seconds, green from 90%. The window follows the player; click a line to open it, anywhere else to seek.
+const fitPeaks = {};
+const voiceName = v => !v ? "" : /^voice_/.test(v) ? "the creator's own voice" : v;
+function loadPeaks(key) {
+  const url = safeUrl(state.job?.outputs?.[key]);
+  if (!url || key in fitPeaks) return fitPeaks[key];
+  fitPeaks[key] = null;
+  fetch(url).then(r => r.ok ? r.json() : null).then(d => { fitPeaks[key] = d; drawFit(); }).catch(() => {});
+  return null;
+}
+const fitShare = r => (r.dur ?? ((r.dub_end ?? r.end) - (r.dub_start ?? r.start))) / Math.max(.1, sourceEnd(r) - sourceStart(r));
+const fitOk = r => fitShare(r) >= .9 && fitShare(r) <= 1.12;
+let fitHits = [];
+
+function drawFit() {
+  const wrap = $("#fit-wrap"), c = $("#fit");
+  const l = activeLang(), rs = rows(l);
+  if (!c || !rs.length || !rs.every(timed)) { if (wrap) wrap.hidden = true; return; }
+  wrap.hidden = false;
+  const src = loadPeaks("peaks.src.json"), dub = loadPeaks(`peaks.${l}.json`);
+  const sepEv = state.events.find(e => e.kind === "separated");
+  $("#fit-lang").textContent = LANG[l] || l;
+  const good = rs.filter(r => r.text && fitOk(r)).length;
+  $("#fit-note").textContent = `${good} of ${rs.length} lines run 90–112% of the speaker's time. ` + (src || dub ? "" : "Waveforms appear on jobs run from Nov 28.");
+  const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
+  const W = c.clientWidth, H = 232, R = devicePixelRatio || 1;
+  if (c.width !== W * R) { c.width = W * R; c.height = H * R; }
+  const x = c.getContext("2d");
+  x.setTransform(R, 0, 0, R, 0, 0); x.clearRect(0, 0, W, H);
+  const v = $("#video"), t = v.readyState >= 1 ? v.currentTime : wantedTime || 0, d = duration();
+  const WIN = W < 640 ? 12 : 22, t0 = Math.max(0, Math.min(d - WIN, t - WIN * .3)), X = s => (s - t0) / WIN * W;
+  const wave = (pk, hop, y, h, color) => {
+    if (!pk?.length) return false;
+    x.fillStyle = color;
+    for (let px = 0; px < W; px += 2) {
+      const i = Math.floor((t0 + px / W * WIN) / hop), m = Math.max(pk[i] || 0, pk[i + 1] || 0) / 100 * h / 2;
+      x.fillRect(px, y + h / 2 - m, 1.5, Math.max(1, 2 * m));
+    }
+    return true;
+  };
+  x.font = `500 11px ${col("--ui") || "sans-serif"}`;
+  const label = (text, y, color) => { x.fillStyle = col("--s1"); const w = x.measureText(text).width + 10; x.globalAlpha = .85; x.fillRect(0, y, w, 16); x.globalAlpha = 1; x.fillStyle = color; x.fillText(text, 5, y + 12); };
+  // source lines as faint bands behind the original, dub lines behind the dub
+  for (const r of rs) {
+    const [a, b] = [sourceStart(r), sourceEnd(r)], [p, q] = interval(r);
+    x.fillStyle = col("--s2"); if (X(b) > 0 && X(a) < W) x.fillRect(X(a), 8, X(b) - X(a), 56);
+    if (X(q) > 0 && X(p) < W) x.fillRect(X(p), 72, X(q) - X(p), 56);
+  }
+  wave(src?.voice, src?.hop || .05, 8, 56, col("--ink-3"));
+  wave(dub?.voice, dub?.hop || .05, 72, 56, col("--spk-0"));
+  const bedOn = src?.bed_used !== false && sepEv?.bed !== false;
+  wave(src?.bed, src?.hop || .05, 136, 30, bedOn ? col("--ink-3") : col("--line-2"));
+  label("Original voice", 8, col("--ink-2"));
+  label(`Dub voice · ${LANG[l] || l}`, 72, col("--spk-0"));
+  label(!src ? "Background" : bedOn ? "Background, kept under the dub" : `Background${Number.isFinite(sepEv?.bed_gap_db) ? `, ${Math.round(sepEv.bed_gap_db)} dB under the voice` : ""}: not used, clean room tone instead`, 136, col("--ink-2"));
+  // one bar per line at the speaker's place: the fill is the dub's length against the speaker's
+  fitHits = [];
+  rs.forEach((r, i) => {
+    const a = X(sourceStart(r)), w = X(sourceEnd(r)) - a;
+    if (a > W || a + w < 0 || !r.text) return;
+    const share = fitShare(r), ok = fitOk(r), sel = state.selected === i;
+    x.fillStyle = col("--s3"); x.fillRect(a, 176, w - 1, 22);
+    x.fillStyle = ok ? col("--pass") : col("--flag"); x.fillRect(a, 176, Math.max(1, Math.min(w - 1, w * Math.min(share, 1))), 22);
+    if (share > 1) { x.fillStyle = col("--bad"); x.fillRect(a + w - 1, 176, Math.min(6, w * (share - 1)), 22); }
+    if (sel) { x.strokeStyle = col("--ink"); x.lineWidth = 2; x.strokeRect(a + 1, 175, w - 2, 24); }
+    const person = speakerFor(r);
+    x.fillStyle = "#fff";
+    const txt = `${Math.round(share * 100)}%` + (w > 120 ? ` · ${person?.name || "Speaker 1"}${r.voice ? " → " + voiceName(r.voice) : ""}` : "");
+    if (w > 30) { x.save(); x.beginPath(); x.rect(a, 176, w - 2, 22); x.clip(); x.fillText(txt, Math.max(a, 0) + 5, 191); x.restore(); }
+    if (person && multiSpeaker()) { x.fillStyle = speakerColor(person.id).startsWith("var(") ? col(speakerColor(person.id).slice(4, -1)) : speakerColor(person.id); x.fillRect(a, 172, w - 1, 3); }
+    fitHits.push([a, a + w, i]);
+  });
+  x.fillStyle = col("--ink-3");
+  const step = W < 640 ? 3 : 2;
+  for (let s = Math.ceil(t0 / step) * step; s < t0 + WIN; s += step) x.fillText(mmss(s), X(s) + 2, 222);
+  x.fillStyle = col("--accent"); x.fillRect(X(t) - 1, 0, 2, 204);
+  // the line under the playhead, in words
+  const k = rs.findIndex(r => t >= sourceStart(r) && t < sourceEnd(r)), r = rs[k];
+  const person = r && speakerFor(r);
+  $("#fit-now").innerHTML = r ? `<b>Line ${k + 1}</b> · ${esc(person?.name || "Speaker 1")}${r.voice ? ` → <b>${esc(voiceName(r.voice))}</b>` : ""} · dub ${(r.dur ?? 0).toFixed(1)} s for the speaker's ${(sourceEnd(r) - sourceStart(r)).toFixed(1)} s <b class="${fitOk(r) ? "ok" : "off"}">${Math.round(fitShare(r) * 100)}%</b><span>${esc(r.text || "")}</span>` : `<span class="muted">Between lines.</span>`;
+  c.onclick = e => {
+    const px = e.offsetX, hit = e.offsetY > 168 && e.offsetY < 204 && fitHits.find(([a, b]) => px >= a && px < b);
+    if (hit) return choose(l, hit[2]);
+    seek(t0 + px / W * WIN);
+  };
+}
+let fitRaf = 0;
+$("#video").addEventListener("play", () => { const loop = () => { drawFit(); if (!$("#video").paused) fitRaf = requestAnimationFrame(loop); }; cancelAnimationFrame(fitRaf); loop(); });
+$("#video").addEventListener("seeked", () => drawFit());
+addEventListener("resize", () => drawFit());
+
+// The director's result while the job runs: Gemini 4's lines, who says each, and the voice it cast and why.
+function renderDirector() {
+  const el = $("#director"), j = state.job;
+  const dir = state.events.find(e => e.kind === "directed"), cast = state.events.find(e => e.kind === "cast");
+  const running = !recordedMode && (!j || ["queued", "running"].includes(j.status));
+  if (!dir || !running) { el.hidden = true; return; }
+  el.hidden = false;
+  const sig = `${dir.t}|${cast?.t || ""}`;
+  if (el.dataset.sig === sig) return;
+  el.dataset.sig = sig;
+  const people = Object.entries(dir.people || {});
+  const final = Object.fromEntries((cast?.speakers || []).map(c => [c.spk, c]));
+  const ids = [...new Set((dir.units || []).map(u => u.spk))];
+  const hue = s => `var(--spk-${Math.max(0, ids.indexOf(s)) % 4})`;
+  const who = s => `Speaker ${Math.max(0, ids.indexOf(s)) + 1}`;
+  const cards = (people.length ? people : ids.map(s => [s, {}])).map(([s, p]) => {
+    const f = final[s], voice = f?.voice || p.voice, clone = f?.why?.startsWith("creator");
+    return `<li style="--speaker:${hue(s)}"><b>${esc(who(s))}</b><span class="dv">${clone ? "the creator's own voice" : esc(voice || "choosing…")}</span><small>${esc(clone ? f.why : p.why || f?.why || "")}</small></li>`;
+  }).join("");
+  const lines = (dir.units || []).map((u, i) => `<li style="--speaker:${hue(u.spk)}"><time>${mmss(u.s)}</time><span class="dk">${esc(who(u.spk))}</span><span>${esc(u.t)}</span></li>`).join("");
+  el.innerHTML = `<h3 id="director-title">Gemini 4 watched the video</h3>
+    <p class="dt">${dir.lines} lines, each a complete thought.${dir.tone ? ` Tone: ${esc(dir.tone)}.` : ""}${dir.context ? ` <span>${esc(dir.context)}</span>` : ""}</p>
+    ${cards ? `<ul class="dpeople">${cards}</ul>` : ""}
+    ${lines ? `<ol class="dlines">${lines}</ol>` : ""}`;
 }
 
 function failedAudioAttempts(row, outputs) {
@@ -1324,6 +1444,7 @@ function renderSteps() {
   $("#steps").hidden = true;
   renderLog();
   renderBoard();
+  renderDirector();
 }
 // One card per target language while the job runs: where that language is in translate, speak, check, mix.
 function renderBoard() {

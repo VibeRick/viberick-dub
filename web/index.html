@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r30">
+<link rel="stylesheet" href="style.css?v=r31">
 </head>
 <body>
 <header class="bar">
@@ -74,7 +74,7 @@
             <select id="more-langs" aria-label="Add another language"><option value="">More languages…</option></select>
           </div>
           <label class="ctx"><span>About this video <small>optional</small></span><textarea id="context" rows="2" maxlength="600" placeholder="Names and terms to keep, who is speaking. e.g. VibeRick is my company. Keep “Claude Code” in English."></textarea></label>
-          <div class="go"><small id="form-help">Free in preview: the first three minutes. Takes about nine. The video’s own language is skipped, and results are public by link.</small><button type="submit" id="go" class="pill">Start dubbing</button></div>
+          <div class="go"><small id="form-help">Free in preview: the first three minutes, about four minutes of waiting for four languages. The video’s own language is skipped, and results are public by link.</small><button type="submit" id="go" class="pill">Start dubbing</button></div>
           <div id="pending-create" hidden><p id="pending-create-description"></p><button type="button" id="resume-create" class="pill g small">Resume saved request</button></div>
           <p class="err" id="err" role="alert" hidden></p>
         </form>
@@ -335,8 +335,9 @@ Code 我们就来动手做个个人主页吧</pre>
       <p id="result-summary" class="result-summary" role="status"></p>
       <p class="caption-note" id="source-caption-note" hidden></p>
       <div class="board" id="board" aria-label="Languages in progress"></div>
+      <section class="director" id="director" hidden aria-labelledby="director-title"></section>
       <p class="abhint" id="abhint">Press <kbd>O</kbd> to flip between the original and the dub at the same moment.</p>
-      <p class="meanwhile" id="meanwhile">A three-minute video takes about nine minutes. <a href="/#examples">Open a finished dub</a> while this one runs. This page keeps updating, and the link works later.</p>
+      <p class="meanwhile" id="meanwhile">A three-minute video into four languages takes about four minutes. <a href="/#examples">Open a finished dub</a> while this one runs. This page keeps updating, and the link works later.</p>
     </div>
 
     <aside class="sheet">
@@ -361,6 +362,12 @@ Code 我们就来动手做个个人主页吧</pre>
     <label class="seek-label" hidden>Seek <input type="range" id="timeline-seek" min="0" max="180" step="0.05" value="0"></label>
   </section>
 
+  <section id="fit-wrap" class="timeline lbl" hidden aria-labelledby="fit-title">
+    <div class="tl-head"><h3 id="fit-title">Line by line</h3><p id="fit-note" class="caption-note"></p><span id="fit-lang" class="mono"></span></div>
+    <canvas id="fit" height="232" aria-label="Waveforms of the original voice, the dub voice and the background, with each line's length as a share of the speaker's"></canvas>
+    <p id="fit-now" class="fit-now"></p>
+  </section>
+
   <div id="line-dock" hidden>
     <div class="line-detail" id="line-detail"><p id="inspect-label" class="muted"></p><div id="inspector"></div></div>
     <div id="lines-wrap" hidden><div class="seg" id="line-lang"></div><table id="lines"><tbody></tbody></table></div>
@@ -374,7 +381,7 @@ Code 我们就来动手做个个人主页吧</pre>
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r30"></script>
-<script type="module" src="app.js?v=r30"></script>
+<script type="module" src="showcase.js?v=r31"></script>
+<script type="module" src="app.js?v=r31"></script>
 </body>
 </html>

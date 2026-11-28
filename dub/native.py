@@ -149,7 +149,9 @@ def direct(run_dir: Path, words: list[dict], info: dict, src: str, total: float)
     people = {x["speaker"]: {"voice": x["voice"], "why": (x.get("why") or "chosen by the director from the video")[:120]}
               for x in d1.get("people") or [] if x.get("speaker") in used}
     cache.write_text(json.dumps({"context": d1["context"], "tone": d1["tone"], "model": MODEL, "people": people, "units": us}, ensure_ascii=False, indent=1))
-    events.log(run_dir, "directed", lines=len(us), tone=d1["tone"])
+    # what the director decided, for the studio's waiting screen: every line, who says it, the voices and why
+    events.log(run_dir, "directed", lines=len(us), tone=d1["tone"], context=str(d1.get("context", ""))[:400], people=people,
+               units=[{"s": round(u["start"], 2), "e": round(u["end"], 2), "spk": u["spk"], "t": u["text"][:140]} for u in us])
     return us
 
 
