@@ -213,7 +213,8 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
             take[i] = pre[i] and k > 0
     repaired = [any(a["do"] in ("shorten", "resynth", "retranslate") for a in r["actions"]) for r in rows]
     flow = unitsmod.flow_gaps(us, take, repaired, [r["text"] for r in rows])
-    if native_rows is not None:   # every line starts where the speaker starts it
+    is_native = native_rows is not None or (d / "native.json").exists()
+    if is_native:   # every line starts where the speaker starts it, also when an edited line is re-placed
         flow = [None] * len(us)
     timeline = run_dir / "dub" / f"{lang}.voice.wav"
     drift = mix.place(us, [d / f"{r['id']:04d}.wav" for r in rows], total, timeline, flow)
@@ -251,6 +252,14 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
            "sec": prev["report"].get("sec") if remix else round(time.time() - t0, 1),
            "scene_anchor_crossings": sum(1 for i, u in enumerate(us) if i and
                 u.get("scene_cuts_before") and ends[i-1] > min(u["scene_cuts_before"])), **drift}
+    if is_native:   # no listening check here: the studio shows what was measured and rewritten instead
+        nat = json.loads((d / "native.json").read_text()) if (d / "native.json").exists() else {}
+        talk = sum(u["end"] - u["start"] for u in us) or 1
+        rep.update(engine="native", pace=nat.get("pace"), rounds=nat.get("rounds", []),
+                   on_time=sum(1 for r in rows if r["text"] and not r.get("issue")),
+                   rewritten=sum(1 for r in rows if any(a["do"] in ("lengthen", "shorten") and a.get("kept") for a in r["actions"])),
+                   respoken=sum(1 for r in rows if any(a["do"] in ("lengthen", "shorten", "resynth") for a in r["actions"])),
+                   fill=round(sum(min(r["dub_end"] - r["dub_start"], u["end"] - u["start"]) for u, r in zip(us, rows)) / talk, 3))
     if remix:
         rep["remix_sec"] = round(time.time() - t0, 3)
         if "timing_provenance" in prev["report"]:

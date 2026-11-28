@@ -100,7 +100,10 @@ function timelineChange(row, original) {
     label: [change.recovered ? "failed check recovered" : "", change.timing ? "timing refined" : "", change.translation ? "translation revised" : ""].filter(Boolean).join(", ")
   };
 }
-const repaired = r => lineChanges(r).recovered;
+const repaired = r => lineChanges(r).recovered || (r.actions || []).some(a => ["lengthen", "shorten"].includes(a.do) && a.kept);
+// Native engine (DUB_ENGINE=native): Gemini makes the lines, the code measures and rewrites; there is no listening check.
+const isNative = () => state.events.some(e => e.kind === "directed") || Boolean(state.job?.report?.langs?.some(x => x.engine === "native"));
+const pct = x => `${Math.round(100 * x)}%`;
 const activeLang = () => state.track !== "orig" && state.lines[state.track] ? state.track : state.lineLang || Object.keys(state.lines)[0];
 const rows = l => state.lines[l]?.rows || [];
 const duration = () => state.job?.report?.duration || Math.max(0, ...Object.values(state.lines).flatMap(x => (x.rows || []).map(r => r.source_end ?? r.end ?? r.start + r.slot))) || 180;
@@ -969,9 +972,10 @@ function lineStory(hist) {
   let takes = 0;
   for (const a of hist) {
     if (a.do === "synth") { takes++; out.push(["", takes === 1 ? "First take spoken" : "Spoken again"]); }
-    else if (a.do === "resynth") { takes++; out.push(["fix", "Spoken again"]); }
+    else if (a.do === "resynth") { takes++; out.push(["fix", a.pace ? `Spoken again at a ${a.pace} pace with the rest of the dub` : "Spoken again", Number.isFinite(a.dur) ? `${a.dur.toFixed(1)} s` : ""]); }
     else if (a.do === "check") out.push(a.ok ? ["ok", takes > 1 || out.some(x => x[0] === "bad") ? "Gemini listened again: correct" : "Gemini listened: correct"] : ["bad", "Gemini heard a problem", a.issue || "needs review"]);
     else if (a.do === "retranslate") out.push(["fix", "Rewritten", a.text ? `“${a.text}”` : ""]);
+    else if (["shorten", "lengthen"].includes(a.do) && "kept" in a) out.push([a.kept ? "fix" : "", `${a.do === "shorten" ? "Ran long" : "Left the speaker talking alone"}, rewritten ${a.do === "shorten" ? "shorter" : "longer"}: ${Number(a.dur).toFixed(1)} s, ${a.kept ? "kept" : "not closer, dropped"}`, a.text ? `“${a.text}”` : ""]);
     else if (a.do === "shorten") out.push(["fix", "Ran long, rewritten shorter", a.text ? `“${a.text}”` : ""]);
     else if (a.do === "lengthen") out.push(["fix", "Left a gap, rewritten longer", a.text ? `“${a.text}”` : ""]);
     else if (a.do === "flag" || a.do === "translation_flag") out.push(["bad", "Left for you", a.issue || "the agent could not fix this line"]);
@@ -990,9 +994,10 @@ function renderInspector() {
   const hist = actions.length ? actions : r.actions || [];
   const story = lineStory(hist);
   const eventful = story.some(x => x[0] === "bad" || x[0] === "fix");
-  const slot = Number(r.slot || 0), dur = Number(r.dur || 0), tempo = Number(r.tempo || 1);
-  const fit = slot > 0 ? `<div class="fit"><div class="fit-bar"><i style="width:${Math.min(100, dur / slot * 100).toFixed(1)}%"></i></div><span><b>${dur.toFixed(1)} s</b> spoken in the <b>${slot.toFixed(1)} s</b> the speaker took${Math.abs(tempo - 1) > .005 ? ` · ${tempo > 1 ? "sped up" : "slowed"} ${Math.round(Math.abs(tempo - 1) * 100)}%` : ""}</span></div>` : "";
-  $("#inspector").innerHTML = `${fit}${eventful ? `<ol class="story">${story.map(([c, t, d]) => `<li class="${c}"><b>${esc(t)}</b>${d ? `<span>${esc(d)}</span>` : ""}</li>`).join("")}</ol>` : ""}<p class="verdict ${r.ok?"pass":"flag"}">${r.ok ? eventful ? "Fixed by the agent, then passed the listening check" : "Passed the listening check on the first take" : "Needs you"}${r.issue?": "+esc(r.issue):""}</p><div id="failed-auditions"></div><div id="line-editor"></div><p class="caption-note">The listening check is automatic. Listen yourself before you publish.</p>`;
+  const nat = isNative() && "fill" in r;
+  const slot = nat ? sourceEnd(r) - sourceStart(r) : Number(r.slot || 0), dur = Number(r.dur || 0), tempo = Number(r.tempo || 1);
+  const fit = slot > 0 ? `<div class="fit"><div class="fit-bar"><i style="width:${Math.min(100, dur / slot * 100).toFixed(1)}%"></i></div><span><b>${dur.toFixed(1)} s</b> spoken ${nat ? "for" : "in"} the <b>${slot.toFixed(1)} s</b> the speaker ${nat ? "talks" : "took"}${Math.abs(tempo - 1) > .005 ? ` · ${tempo > 1 ? "sped up" : "slowed"} ${Math.round(Math.abs(tempo - 1) * 100)}%` : ""}</span></div>` : "";
+  $("#inspector").innerHTML = `${fit}${eventful ? `<ol class="story">${story.map(([c, t, d]) => `<li class="${c}"><b>${esc(t)}</b>${d ? `<span>${esc(d)}</span>` : ""}</li>`).join("")}</ol>` : ""}${nat ? `<p class="verdict ${r.issue ? "flag" : "pass"}">${r.issue ? `Still off after two rewrites: ${esc(r.issue)}` : eventful ? "Rewritten by the agent, now on time" : "On time on the first take"}</p>` : `<p class="verdict ${r.ok?"pass":"flag"}">${r.ok ? eventful ? "Fixed by the agent, then passed the listening check" : "Passed the listening check on the first take" : "Needs you"}${r.issue?": "+esc(r.issue):""}</p>`}<div id="failed-auditions"></div><div id="line-editor"></div><p class="caption-note">${nat ? "Every take is measured automatically. Listen yourself before you publish." : "The listening check is automatic. Listen yourself before you publish."}</p>`;
   renderFailedAuditions(r);
   renderEditor(r, l);
 }
@@ -1144,14 +1149,21 @@ function evText(e) {
       return ["stage", `Gemini listened and corrected the transcript → ${e.cues} lines (${LANG[e.src] || e.src})`];
     case "brief":
       return ["stage", `Brief: ${e.terms} term rules · ${String(e.summary).split(". ")[0]}.`];
+    case "directed":
+      return ["stage", `Gemini 4 watched the video and made ${e.lines} lines, one complete thought each · tone: ${e.tone}`];
+    case "native_fallback":
+      return ["stage", `${L}the classic engine took over${e.stage ? " (" + e.stage + ")" : ""}`];
     case "translated":
+      if (e.engine === "native") return ["stage", `${L}${e.lines} lines translated once, each knowing how long the speaker talks`];
       return ["stage", e.timing === "v2" ? `${L}${e.lines} lines, phrase by phrase, one phrase per pause the speaker made` : `${L}${e.lines} lines, each fitted to its time`];
     case "voiced":
+      if (e.engine === "native") return ["stage", `${L}${e.pace === "normal" ? "normal pace" : `whole dub spoken again at a ${e.pace} pace`} · ${e.rewritten} lines rewritten from their measured seconds`];
       if (e.rate) return ["stage", `${L}${e.lines} lines spoken · ${e.off_band} ran off the speaker's timing, ${e.revised} rewritten and spoken again`];
       return ["stage", e.para_lines > 0 ? `${L}prepared ${e.para_lines}/${e.lines} lines from paragraph takes` : `${L}prepared per-line speech synthesis for ${e.lines} lines`];
     case "timing_fallback":
       return ["stage", `${L}phrase timing unavailable for this language; used sentence timing`];
     case "language_done":
+      if (e.engine === "native") return ["stage", `${L}mixed over the original music · ${e.on_time} of ${e.lines} lines on time · fills ${pct(e.fill)} of the speaker's talking time`];
       return ["stage", `${L}mixed over the original music · ${e.ok} of ${e.lines} lines passed${Number.isFinite(e.late_p95) ? ` · 95% start within ${Number(e.late_p95).toFixed(2)} s of the speaker` : ""}`];
     case "done":
       return ["stage", `Finished in ${mmss(e.sec_total)}`];
@@ -1178,7 +1190,15 @@ const STAGES = [
   ["Listen back and redo", "Gemini listens to each spoken line and sends back the ones that are wrong."],
   ["Mix and finish", "The lines go back on the original timeline, over the original music."]
 ];
-const STAGE_OF = { fetched: 1, start: 1, voice: 1, transcribed: 2, separated: 2, cast: 2, proofread: 2, brief: 2, translated: 3, timing_fallback: 3, voiced: 4, language_done: 6, done: 6 };
+const STAGES_NATIVE = [
+  STAGES[0], STAGES[1],
+  ["Listen and watch", "Chirp 3 times every word and the voice is lifted off the music. Gemini 4 watches the video and groups the words into lines, one complete thought each, with names spelled from what it sees."],
+  ["Translate", "For each language Gemini 4 writes a director's note, then translates every line once, knowing how many seconds the speaker talks."],
+  ["Speak and measure", "Every line is spoken in the matched voice and measured. If the whole dub runs fast or slow, all of it is spoken again at one other pace."],
+  ["Rewrite what misses", "Lines still off their time go back to Gemini with the measured seconds. A new take is kept only if it lands closer. Two rounds at most."],
+  STAGES[6]
+];
+const STAGE_OF = { directed: 2, native_fallback: 2, fetched: 1, start: 1, voice: 1, transcribed: 2, separated: 2, cast: 2, proofread: 2, brief: 2, translated: 3, timing_fallback: 3, voiced: 4, language_done: 6, done: 6 };
 let openStages = null;
 
 function lineProblems() {
@@ -1199,16 +1219,27 @@ function renderLog() {
   const j = state.job, ev = state.events;
   const t0 = j?.started || j?.created || ev[0]?.t || 0;
   const running = !recordedMode && (!j || ["queued", "running"].includes(j.status));
+  const nat = isNative(), stages = nat ? STAGES_NATIVE : STAGES;
   const groups = STAGES.map(() => []);
-  ev.forEach(e => { const s = e.kind === "line" ? (e.do === "synth" ? 4 : 5) : STAGE_OF[e.kind]; if (s != null) groups[s].push(e); });
+  ev.forEach(e => { const s = e.kind === "line" ? (e.do === "synth" ? 4 : 5) : nat && e.kind === "voiced" ? 5 : STAGE_OF[e.kind]; if (s != null) groups[s].push(e); });
   const langs = j?.langs?.length || new Set(ev.filter(e => e.lang).map(e => e.lang)).size || 1;
   const of = (s, kind) => groups[s].filter(e => e.kind === kind);
   const sum = (list, key) => list.reduce((n, e) => n + (Number(e[key]) || 0), 0);
   const reached = groups.reduce((m, g, i) => g.length ? i : m, ev.length ? 0 : -1);
-  const closed = [ev.length > 0, of(1, "start").length > 0, of(2, "brief").length > 0, of(3, "translated").length >= langs, of(4, "voiced").length >= langs, of(6, "language_done").length >= langs, of(6, "done").length > 0];
+  const closed = [ev.length > 0, of(1, "start").length > 0, of(2, "brief").length > 0, of(3, "translated").length >= langs, nat ? of(5, "voiced").length >= langs : of(4, "voiced").length >= langs, of(6, "language_done").length >= langs, of(6, "done").length > 0];
   const cur = reached < 0 ? 0 : closed[reached] ? reached + 1 : reached;
   const problems = lineProblems(), sentBack = problems.filter(p => p.bad), redone = sentBack.filter(p => p.lastOk), trimmed = problems.filter(p => !p.bad && p.fixes).length;
   const cast = of(2, "cast")[0]?.speakers || [], own = cast.find(c => c.why?.startsWith("creator"));
+  const lineEv = (s, f) => groups[s].filter(e => e.kind === "line" && (!f || f(e)));
+  const rewrites = lineEv(5, e => ["lengthen", "shorten"].includes(e.do));
+  const factsNative = [
+    null, null,
+    () => [of(2, "transcribed")[0] && `${of(2, "transcribed")[0].words} words timed`, of(2, "directed")[0] && `Gemini 4 made ${of(2, "directed")[0].lines} lines`, of(2, "directed")[0]?.tone && `tone: ${of(2, "directed")[0].tone}`].filter(Boolean).join(" · "),
+    () => of(3, "translated").length ? `${of(3, "translated").length} of ${langs} languages` : "",
+    () => groups[4].length ? `${lineEv(4).length} takes spoken and measured` : "",
+    () => rewrites.length || of(5, "voiced").length ? `${rewrites.filter(e => e.kept).length} of ${rewrites.length} rewrites kept${of(5, "voiced").some(e => e.pace && e.pace !== "normal") ? " · pace changed for the whole dub" : ""}` : "",
+    null
+  ];
   const facts = [
     () => ev.length ? "Ready" : "",
     () => of(1, "start")[0] ? `${mmss(of(1, "start")[0].duration)} of video` : "",
@@ -1218,8 +1249,14 @@ function renderLog() {
     () => problems.length ? `${problems.length - sentBack.length} passed first time · ${sentBack.length} sent back · ${redone.length} redone and passed${trimmed ? ` · ${trimmed} trimmed to fit` : ""}` : "",
     () => of(6, "done")[0] ? `Finished in ${mmss(of(6, "done")[0].sec_total)}` : of(6, "language_done").length ? `${of(6, "language_done").length} of ${langs} languages mixed` : ""
   ];
-  if (!openStages || !state.stageTouched) openStages = new Set(running ? [cur] : sentBack.length ? [5] : []);
+  if (nat) factsNative.forEach((f, i) => { if (f) facts[i] = f; });
+  if (!openStages || !state.stageTouched) openStages = new Set(running ? [cur] : sentBack.length || (nat && rewrites.length) ? [5] : []);
   const body = i => {
+    if (i === 5 && nat) {
+      if (!rewrites.length) return "";
+      const idx = e => { const k = rows(e.lang).findIndex(r => r.id === e.id); return k >= 0 ? k : Number(e.id) || 0; };
+      return `<ol class="stg-ev fixes">${rewrites.slice(-40).map(e => `<li><button type="button" data-l="${esc(e.lang)}" data-id="${esc(e.id)}"><span class="who">${esc(LANG[e.lang] || e.lang)} · line ${idx(e) + 1}</span><span class="what">${e.do === "shorten" ? "Ran long" : "Ran short"} → ${Number(e.dur).toFixed(1)} s for ${Number(e.slot).toFixed(1)} s · “${esc(e.text)}”</span><i class="mark ${e.kept ? "fix" : ""}">${e.kept ? "Kept" : "Dropped"}</i></button></li>`).join("")}</ol><p class="stg-note">Each rewrite was spoken and measured; only takes that landed closer were kept.</p>`;
+    }
     if (i === 5) {
       if (!problems.length) return "";
       const idx = p => { const i = rows(p.lang).findIndex(r => r.id === p.id); return i >= 0 ? i : Number(p.id) || 0; };
@@ -1229,7 +1266,7 @@ function renderLog() {
     return list ? `<ol class="stg-ev">${list}</ol>` : "";
   };
   const ol = $("#log"), top = ol.scrollTop;
-  ol.innerHTML = STAGES.map(([name, why], i) => {
+  ol.innerHTML = stages.map(([name, why], i) => {
     const st = !running ? (j?.status === "error" && i > reached ? "todo" : j?.status === "error" && i === reached && !closed[i] ? "stopped" : "done") : i < cur ? "done" : i === cur ? "now" : "todo";
     const last = groups[i][groups[i].length - 1];
     const open = openStages.has(i);
@@ -1270,6 +1307,17 @@ function renderBoard() {
     const lines = Number(vo?.lines || tr?.lines) || 0;
     const step = done ? 4 : vo ? 2 : tr ? 1 : 0;
     const ready = done && j.outputs?.[`video.${l}.mp4`];
+    if (isNative()) {
+      const mineEv = ev.filter(e => e.kind === "line" && e.lang === l), spoken = new Set(mineEv.filter(e => e.do === "synth").map(e => e.id)).size;
+      const rw = mineEv.filter(e => ["lengthen", "shorten"].includes(e.do)), stepN = done ? 4 : vo ? 3 : rw.length ? 2 : tr ? 1 : 0;
+      const textN = done ? `${done.on_time} of ${done.lines} lines on time · fills ${pct(done.fill)} of the speaker's time.${ready ? "" : " Mixing over the music."}` :
+        vo ? `${vo.rewritten} lines rewritten to fit. Mixing over the music.` :
+        rw.length ? `Rewriting lines that missed: <em>${rw.filter(e => e.kept).length} of ${rw.length} kept</em>.` :
+        tr ? `Speaking and measuring: ${spoken} of ${tr.lines} lines.` :
+        scriptReady ? "Writing a director's note, then every line once." : "Waiting for Gemini 4 to finish watching the video.";
+      const labelN = done ? (ready ? "Ready" : "Mixing") : vo ? "Mixing" : rw.length ? "Rewriting" : tr ? "Speaking" : scriptReady ? "Translating" : "Waiting";
+      return `<div class="lb ${ready ? "ready" : ""}"><div class="lb-h"><b lang="${esc(l)}">${esc(LANG[l] || l)}</b><span>${labelN}</span></div><div class="lb-steps">${[0, 1, 2, 3].map(i => `<i class="${i < stepN ? "on" : i === stepN && (scriptReady || i > 0) ? "now" : ""}"></i>`).join("")}</div><p>${textN}</p>${ready ? `<button type="button" data-l="${esc(l)}">Play ${esc(LANG[l] || l)}</button>` : ""}</div>`;
+    }
     const text = done ? `${lines} lines, all heard back.${back.length ? ` <em>${fixed} redone by the agent.</em>` : ""}${ready ? "" : " Mixing over the music."}` :
       vo ? `Listening back: ${mine.filter(p => p.lastOk).length} of ${lines} checked.${back.length ? ` <em>${back.length} sent back.</em>` : ""}` :
       tr ? `${lines} lines rewritten to fit. Speaking them now.` :
@@ -1311,13 +1359,20 @@ function renderStats() {
   provenance.textContent = preparedSource ? (r.timing_provenance || "Recorded local validation time. This is not an end-to-end pipeline benchmark.") : serialValidation ? "Local serial validation, measured from artifact timestamps. This is not concurrent job processing time or Cloud Run latency." : r.timing_provenance || "";
   const fixed = Object.values(state.lines).reduce((n, d) => n + (d.rows || []).filter(repaired).length, 0);
   const recovered = Number.isFinite(first) ? ok - first : fixed;
-  $("#stats").innerHTML = [
+  const nat = r.langs.some(x => x.engine === "native");
+  const cur = r.langs.find(x => x.lang === activeLang()) || r.langs[0];
+  $("#stats").innerHTML = (nat ? [
+    [`${r.langs.reduce((n, x) => n + (x.on_time ?? x.lines), 0)}/${all}`, "lines on time, all languages"],
+    [`${r.langs.reduce((n, x) => n + (x.rewritten || 0), 0)}`, "rewritten by the agent from measured seconds"],
+    ...(Number.isFinite(cur?.fill) ? [[pct(cur.fill), `of the speaker's time filled, ${LANG[cur.lang] || cur.lang}`]] : []),
+    [mmss(r.sec_total), "start to finish"]
+  ] : [
     [`${ok}/${all}`, "lines passed the listening check"],
     [`${recovered}`, "fixed by the agent, all languages"],
     [`${all-ok}`, "need you"],
     ...(() => { const l = activeLang(), m = l && l !== "orig" ? timingMatch(l) : null; return m == null ? [] : [[`${m}%`, `timing match, ${LANG[l] || l}`]]; })(),
     [mmss(r.sec_total), preparedSource ? "local validation" : serialValidation ? "serial validation" : "start to finish"]
-  ].map(([n, l], i) => i === 1 && fixed ? `<button type="button" class="stat go" id="show-fixed" title="Show the lines the agent fixed"><b>${esc(n)}</b><span>${l} · <u>show</u></span></button>` : `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
+  ]).map(([n, l], i) => i === 1 && fixed ? `<button type="button" class="stat go" id="show-fixed" title="Show the lines the agent fixed"><b>${esc(n)}</b><span>${l} · <u>show</u></span></button>` : `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
   const go = $("#show-fixed");
   if (go) go.onclick = () => {
     const withFixes = Object.keys(state.lines).filter(lang => rows(lang).some(repaired));
