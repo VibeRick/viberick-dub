@@ -1097,7 +1097,7 @@ function renderLog() {
   const sum = (list, key) => list.reduce((n, e) => n + (Number(e[key]) || 0), 0);
   const reached = groups.reduce((m, g, i) => g.length ? i : m, ev.length ? 0 : -1);
   const closed = [ev.length > 0, of(1, "start").length > 0, of(2, "brief").length > 0, of(3, "translated").length >= langs, of(4, "voiced").length >= langs, of(6, "language_done").length >= langs, of(6, "done").length > 0];
-  const cur = reached < 0 ? 0 : closed[reached] ? Math.min(reached + 1, 6) : reached;
+  const cur = reached < 0 ? 0 : closed[reached] ? reached + 1 : reached;
   const problems = lineProblems(), sentBack = problems.filter(p => p.bad), redone = sentBack.filter(p => p.lastOk), trimmed = problems.filter(p => !p.bad && p.fixes).length;
   const cast = of(2, "cast")[0]?.speakers || [], own = cast.find(c => c.why?.startsWith("creator"));
   const facts = [
@@ -1113,7 +1113,7 @@ function renderLog() {
   const body = i => {
     if (i === 5) {
       if (!problems.length) return "";
-      const idx = p => Math.max(0, rows(p.lang).findIndex(r => r.id === p.id));
+      const idx = p => { const i = rows(p.lang).findIndex(r => r.id === p.id); return i >= 0 ? i : Number(p.id) || 0; };
       return `<ol class="stg-ev fixes">${sentBack.map(p => `<li><button type="button" data-l="${esc(p.lang)}" data-id="${esc(p.id)}"><span class="who">${esc(LANG[p.lang] || p.lang)} · line ${idx(p) + 1}</span><span class="what">${esc(p.issue || "Sent back by the listening check.")}</span><i class="mark ${p.lastOk ? "fix" : "flag"}">${p.lastOk ? "Redone, passed" : running && p.lastOk === null ? "Redoing" : "Needs you"}</i></button></li>`).join("")}</ol><p class="stg-note">${problems.length - sentBack.length} lines passed on the first listen.${sentBack.length ? " Click a line to open it in the script." : ""}</p>`;
     }
     const list = groups[i].filter(e => e.kind !== "line").map(e => { const label = evText(e); return label ? `<li><time>${mmss(Math.max(0, e.t - t0))}</time><span>${esc(label[1])}</span></li>` : ""; }).join("");
