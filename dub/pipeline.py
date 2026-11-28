@@ -14,7 +14,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from . import (agent, brief as briefmod, config, events, fetch, gem, mix, para, proofread, review,
+from . import (agent, brief as briefmod, config, events, fetch, gem, mix, native, para, proofread, review,
                separate, speakers, stt, subs, translate, units as unitsmod, voice)
 
 
@@ -166,10 +166,17 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
     remix = done.exists()   # agent already ran: only re-place and re-mix, log nothing new
     if offline and not done.exists():
         raise ValueError(f"Offline remix requires cached rows: {done}")
-    texts = ([r["text"] for r in json.loads(done.read_text())["rows"]] if offline else
+    native_rows = None
+    if (run_dir / "direct.json").exists() and not remix and not offline:   # native engine: see dub/native.py
+        try:
+            native_rows = native.dub(run_dir, us, src, lang, d)
+        except Exception as e:   # a job must still finish: the classic engine takes this language
+            events.log(run_dir, "native_fallback", lang=lang, error=f"{type(e).__name__}: {e}"[:300])
+    texts = ([r["text"] for r in native_rows] if native_rows is not None else
+             [r["text"] for r in json.loads(done.read_text())["rows"]] if offline else
              _cached(d / "texts.json", lambda: translate.expand(us, translate.translate(us, src, lang, brf),
                                                                 src, lang, brf)))
-    if TIMING_V2 and not remix and not offline:
+    if TIMING_V2 and native_rows is None and not remix and not offline:
         try:
             return _dub_language_v2(run_dir, us, src, lang, brf, total, bed, d, t0)
         except Exception as e:   # a job must still finish: fall back to slot timing for this language
@@ -178,7 +185,9 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
         prev = json.loads(done.read_text())
         return _place_v2(run_dir, us, prev["rows"], json.loads((d / "place.v2.json").read_text()), lang, d, total,
                          bed, {**prev["report"], "remix_sec": round(time.time() - t0, 3)}, log=not offline)
-    if remix:
+    if native_rows is not None:
+        rows, pre = native_rows, [False] * len(us)
+    elif remix:
         prev = json.loads(done.read_text())
         rows = prev["rows"]
         pre = [bool((r.get("actions") or [{}])[0].get("pre")) for r in rows]
@@ -204,6 +213,8 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
             take[i] = pre[i] and k > 0
     repaired = [any(a["do"] in ("shorten", "resynth", "retranslate") for a in r["actions"]) for r in rows]
     flow = unitsmod.flow_gaps(us, take, repaired, [r["text"] for r in rows])
+    if native_rows is not None:   # every line starts where the speaker starts it
+        flow = [None] * len(us)
     timeline = run_dir / "dub" / f"{lang}.voice.wav"
     drift = mix.place(us, [d / f"{r['id']:04d}.wav" for r in rows], total, timeline, flow)
     starts, ends = drift.pop("starts"), drift.pop("ends")
@@ -424,14 +435,23 @@ def main(url: str, to: list[str] | None = None, max_sec: float | None = None, se
     src_guess = heard or unitsmod.guess_source(info)
     words = _cached(run_dir / "words.json", lambda: stt.chirp_words(audio, src_guess, run_dir))
     events.log(run_dir, "transcribed", words=len(words), engine="chirp_3")
-    cues = _cached(run_dir / "cues.json", lambda: proofread.proofread(audio, words, info, src_guess))
+    directed = None
+    if native.enabled(total):   # Gemini watches the clip and groups the words into lines; any failure -> classic engine
+        try:
+            directed = native.direct(run_dir, words, info, src_guess, total)
+        except Exception as e:
+            events.log(run_dir, "native_fallback", stage="direct", error=f"{type(e).__name__}: {e}"[:300])
+    cues = directed or _cached(run_dir / "cues.json", lambda: proofread.proofread(audio, words, info, src_guess))
     src = heard or unitsmod.detect_language(" ".join(c["text"] for c in cues))
     if sep:
         vocals, bed = sep.result()
         events.log(run_dir, "separated")
     scenes = scene_cuts(run_dir, total)
-    us = unitsmod.make_units(anchor_scenes(speakers.label_cues(cues, words), scenes["cuts"]), total)
-    us = speakers.fold_slivers(us)
+    if directed:
+        us = directed
+    else:
+        us = unitsmod.make_units(anchor_scenes(speakers.label_cues(cues, words), scenes["cuts"]), total)
+        us = speakers.fold_slivers(us)
     guard_cache(run_dir, us)
     # The brief reads only the text; write it while the speakers are being heard and cast.
     brief_job = ThreadPoolExecutor(1).submit(_cached, run_dir / "brief.json", lambda: briefmod.make_brief(us, info, src))
