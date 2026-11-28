@@ -403,9 +403,11 @@ def _heard_language(audio: Path, total: float) -> str | None:
 
 
 def main(url: str, to: list[str] | None = None, max_sec: float | None = None, separate_bed: bool = True,
-         on_language_done=None) -> Path:
+         on_language_done=None, context: str = "") -> Path:
     t0 = time.time()
     run_dir, info, total = prepare(url, max_sec)
+    if context:
+        info = {**info, "context": context}
     guard_cache(run_dir)
     if "channel_id" not in info:   # info.json written before channel_id was kept
         raw = json.loads((config.RUNS / fetch.video_id(url) / "source.info.json").read_text())

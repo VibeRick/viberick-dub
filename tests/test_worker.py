@@ -55,7 +55,7 @@ def test_partial_language_is_published_before_pipeline_completes(monkeypatch, tm
     (tmp_path / "out").mkdir()
     report = {"langs": [{"lang": "en"}], "failures": [{"lang": "ja", "error": "RuntimeError"}]}
     (tmp_path / "out/report.json").write_text(json.dumps(report))
-    def pipeline(*args, on_language_done):
+    def pipeline(*args, on_language_done, context=""):
         on_language_done(tmp_path, "en", {"lang": "en"})
         assert state["outputs"]["dub.en.m4a"] == "url"
         assert state["status"] == "running"
@@ -158,7 +158,7 @@ def test_first_language_exposes_original_and_source_captions_before_second_finis
     (tmp_path / "out").mkdir()
     summary = {"src": "ko", "langs": [{"lang": "en", "src": "ko"}, {"lang": "ja", "src": "ko"}]}
     (tmp_path / "out/report.json").write_text(json.dumps(summary))
-    def pipeline(*args, on_language_done):
+    def pipeline(*args, on_language_done, context=""):
         on_language_done(tmp_path, "en", summary["langs"][0])
         current = FakeDoc.store["job"]
         assert current["status"] == "running" and current["src"] == "ko"

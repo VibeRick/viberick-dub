@@ -36,6 +36,7 @@ class JobIn(BaseModel):
     url: str
     langs: list[str] = Field(default_factory=list)
     max_sec: float = Field(default=PUBLIC_MAX_SEC, gt=0, allow_inf_nan=False)
+    context: str = Field(default="", max_length=600)   # creator's note: names, terms, who speaks
 
 
 @app.get("/api/health")
@@ -113,7 +114,8 @@ def create_job(j: JobIn, idempotency_key: str | None = Header(default=None, max_
     max_sec = min(j.max_sec, PUBLIC_MAX_SEC)
     owner_token = x_job_token or secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(owner_token.encode()).hexdigest()
-    payload_hash = hashlib.sha256(json.dumps({"url": source_url, "langs": sorted(langs), "max_sec": max_sec},
+    context = " ".join(j.context.split())
+    payload_hash = hashlib.sha256(json.dumps({"url": source_url, "langs": sorted(langs), "max_sec": max_sec, "context": context},
                                             sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     @firestore.transactional
     def reserve(tx):
@@ -135,7 +137,7 @@ def create_job(j: JobIn, idempotency_key: str | None = Header(default=None, max_
             tx.set(request_ref, {"created": time.time(), "job_id": job_id, "payload_hash": payload_hash})
         tx.set(cloud.access(job_id), {"token_hash": token_hash, "revision": 0,
                                     "edit_count": 0})
-        tx.set(cloud.job(job_id), {"url": source_url, "video": vid, "langs": langs, "max_sec": max_sec, "status": "queued",
+        tx.set(cloud.job(job_id), {"url": source_url, "video": vid, "langs": langs, "max_sec": max_sec, "context": context, "status": "queued",
                                  "stage": "Queued", "created": time.time(), "demo": False, "revision": 0,
                                  "can_regenerate": False, "edits_remaining": EDIT_CAP,
                                  "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if kind == "youtube" else None})

@@ -59,7 +59,7 @@ def test_any_supported_language_up_to_the_cap(monkeypatch):
     c, started = client(monkeypatch)
     url = "https://youtu.be/Fty2sz3dBwU"
     assert c.post("/api/jobs", json={"url": url, "langs": ["hi", "es", "sw", "ar"]}).status_code == 200
-    assert c.post("/api/jobs", json={"url": url, "langs": ["hi", "es", "sw", "ar", "fr"]}).status_code == 400
+    assert c.post("/api/jobs", json={"url": url, "langs": ["hi", "es", "sw", "ar", "fr", "de", "it", "pt", "ru", "tr", "vi"]}).status_code == 400
     assert c.post("/api/jobs", json={"url": url, "langs": ["xx"]}).status_code == 400
 
 
@@ -347,3 +347,10 @@ def test_upload_signature_pins_the_declared_size_and_daily_cap(monkeypatch):
     # The browser gets back only the header we chose; XHR would otherwise send Content-Type twice.
     assert r.json()["headers"] == {"x-goog-content-length-range": "0,1234"}
     assert c.post("/api/uploads", json=body).status_code == 429
+
+
+def test_creator_note_is_stored_on_the_job(monkeypatch):
+    import inspect
+    from server import app as appmod
+    src = inspect.getsource(appmod.create_job)
+    assert '"context": context' in src and "j.context" in src

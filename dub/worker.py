@@ -138,7 +138,7 @@ def run(job_id: str, edit_id: str | None = None) -> None:
                 raise RuntimeError("Worker lease expired")
 
         run_dir = pipeline.main(spec["url"], spec.get("langs") or None, spec.get("max_sec"),
-                                on_language_done=language_done)
+                                on_language_done=language_done, context=spec.get("context") or "")
         outputs.update(cloud.upload_outputs(run_dir, job_id, demo=bool(spec.get("demo")),
                                             skip_names=set(outputs) - {"report.json"}))
         report = json.loads((run_dir / "out" / "report.json").read_text())

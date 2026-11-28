@@ -737,3 +737,10 @@ body.dragging .drop { background: var(--s2); }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
   .stat span { white-space: normal; }
 }
+
+/* creator's note on the form */
+.tool .ctx { display: block; margin-top: 14px; }
+.tool .ctx > span { display: block; margin-bottom: 6px; font-size: 13px; color: var(--ink-2); }
+.tool .ctx small { color: var(--ink-3); font-size: 12px; margin-left: 4px; }
+.tool .ctx textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--s1); font: inherit; font-size: 14.5px; line-height: 1.45; color: var(--ink); outline: 0; transition: border-color .2s; }
+.tool .ctx textarea:focus { border-color: var(--ink); }

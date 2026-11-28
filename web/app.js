@@ -118,11 +118,11 @@ function tokenFor(id) {
 }
 const PENDING_CREATE_KEY = "dub:pending-create:v1";
 
-function canonicalCreateBody(url, langs) {
-  return JSON.stringify({
-    url: url.trim(),
-    langs: [...new Set(langs)].sort()
-  });
+function canonicalCreateBody(url, langs, context = "") {
+  const body = { url: url.trim(), langs: [...new Set(langs)].sort() };
+  const note = context.trim().replace(/\s+/g, " ");
+  if (note) body.context = note;
+  return JSON.stringify(body);
 }
 
 function parsePendingCreate(raw) {
@@ -153,7 +153,7 @@ try {
 let creating = false;
 
 function currentCreateBody() {
-  return canonicalCreateBody($("#url").value, [...document.querySelectorAll("#langs input:checked")].map(x => x.value));
+  return canonicalCreateBody($("#url").value, [...document.querySelectorAll("#langs input:checked")].map(x => x.value), $("#context").value);
 }
 
 function renderPendingCreate() {
@@ -299,7 +299,7 @@ addEventListener("drop", e => {
   $("#try").scrollIntoView({behavior: "smooth", block: "center"});
   uploadFile(file);
 });
-const MAX_LANGS = 4;
+const MAX_LANGS = 10;
 function addLangOption(code, checked) {
   let input = document.querySelector(`#langs input[value="${CSS.escape(code)}"]`);
   if (!input) {
@@ -327,12 +327,30 @@ $("#new").addEventListener("submit", e => {
     $("#err").hidden = false;
     return;
   }
+  savePrefs(JSON.parse(body).langs);
   createFromBody(body);
 });
+// Remember the last languages and caption choice on this browser only.
+function savePrefs(langs) {
+  if (!langs) try { langs = JSON.parse(localStorage.getItem("dub-prefs") || "{}").langs; } catch {}
+  try { localStorage.setItem("dub-prefs", JSON.stringify({ langs, captions: $("#caption-mode")?.value, source: $("#source-subs")?.checked })); } catch {}
+}
+(function loadPrefs() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem("dub-prefs") || "null"); } catch {}
+  if (!p) return;
+  if (Array.isArray(p.langs) && p.langs.length) {
+    document.querySelectorAll("#langs input").forEach(input => input.checked = false);
+    p.langs.filter(code => LANG[code]).slice(0, MAX_LANGS).forEach(code => addLangOption(code, true));
+  }
+  if (p.captions && $("#caption-mode")) $("#caption-mode").value = p.captions;
+  if (typeof p.source === "boolean" && $("#source-subs")) $("#source-subs").checked = p.source;
+})();
 $("#resume-create").onclick = () => {
   if (!pendingCreate || creating) return;
   const body = JSON.parse(pendingCreate.body);
   $("#url").value = body.url;
+  $("#context").value = body.context || "";
   document.querySelectorAll("#langs input").forEach(input => input.checked = false);
   body.langs.forEach(code => addLangOption(code, true));
   createFromBody(pendingCreate.body);
@@ -674,6 +692,7 @@ function selectTrack(l) {
   state.trackChosen = true;
   if (l !== "orig") state.lineLang = l;
   renderTracks();
+  renderStats();
 }
 
 // O flips between the original and the last dub at the same moment.
@@ -737,8 +756,8 @@ function applySubs() {
   $("#caption-overlay").hidden = mode !== "overlay";
   highlight();
 }
-$("#caption-mode").onchange = applySubs;
-$("#source-subs").onchange = highlight;
+$("#caption-mode").onchange = () => { applySubs(); savePrefs(); };
+$("#source-subs").onchange = () => { highlight(); savePrefs(); };
 $("#timeline-seek").oninput = e => seek(+e.target.value);
 $("#tx").onwheel = () => userScrolled = Date.now();
 $("#tx").ontouchmove = () => userScrolled = Date.now();
@@ -1262,6 +1281,23 @@ function renderBoard() {
 }
 
 
+// Share of the original's speech time (line by line) during which the dub is also speaking.
+function timingMatch(l) {
+  const rs = rows(l);
+  if (!rs.length || !rs.every(timed)) return null;
+  const merge = xs => xs.filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]).reduce((m, [a, b]) => {
+    const last = m[m.length - 1];
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b); else m.push([a, b]);
+    return m;
+  }, []);
+  const src = merge(rs.map(r => interval(r, true))), dub = merge(rs.map(r => interval(r)));
+  const total = src.reduce((n, [a, b]) => n + b - a, 0);
+  if (!total) return null;
+  let both = 0;
+  for (const [a, b] of src) for (const [c, d] of dub) both += Math.max(0, Math.min(b, d) - Math.max(a, c));
+  return Math.round(100 * both / total);
+}
+
 function renderStats() {
   const r = state.job?.report;
   if (!r?.langs?.length) return;
@@ -1279,6 +1315,7 @@ function renderStats() {
     [`${ok}/${all}`, "lines passed the listening check"],
     [`${recovered}`, "fixed by the agent, all languages"],
     [`${all-ok}`, "need you"],
+    ...(() => { const l = activeLang(), m = l && l !== "orig" ? timingMatch(l) : null; return m == null ? [] : [[`${m}%`, `timing match, ${LANG[l] || l}`]]; })(),
     [mmss(r.sec_total), preparedSource ? "local validation" : serialValidation ? "serial validation" : "start to finish"]
   ].map(([n, l], i) => i === 1 && fixed ? `<button type="button" class="stat go" id="show-fixed" title="Show the lines the agent fixed"><b>${esc(n)}</b><span>${l} · <u>show</u></span></button>` : `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
   const go = $("#show-fixed");

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r25">
+<link rel="stylesheet" href="style.css?v=r26">
 </head>
 <body>
 <header class="bar">
@@ -62,7 +62,7 @@
               <button type="button" id="fc-remove" aria-label="Remove this file">Remove</button>
             </div>
           </div>
-          <p class="to">Dub into (up to four)</p>
+          <p class="to">Dub into (up to ten)</p>
           <div class="chips" id="langs" role="group" aria-label="Target languages">
             <label><input type="checkbox" value="en" checked><span>English</span></label>
             <label><input type="checkbox" value="zh-Hans" checked><span lang="zh-Hans">中文</span></label>
@@ -73,6 +73,7 @@
             <label><input type="checkbox" value="ko"><span lang="ko">한국어</span></label>
             <select id="more-langs" aria-label="Add another language"><option value="">More languages…</option></select>
           </div>
+          <label class="ctx"><span>About this video <small>optional</small></span><textarea id="context" rows="2" maxlength="600" placeholder="Names and terms to keep, who is speaking. e.g. VibeRick is my company. Keep “Claude Code” in English."></textarea></label>
           <div class="go"><small id="form-help">Free in preview: the first three minutes. Takes about nine. The video’s own language is skipped, and results are public by link.</small><button type="submit" id="go" class="pill">Start dubbing</button></div>
           <div id="pending-create" hidden><p id="pending-create-description"></p><button type="button" id="resume-create" class="pill g small">Resume saved request</button></div>
           <p class="err" id="err" role="alert" hidden></p>
@@ -394,7 +395,7 @@ Code 我们就来动手做个个人主页吧</pre>
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r25"></script>
-<script type="module" src="app.js?v=r25"></script>
+<script type="module" src="showcase.js?v=r26"></script>
+<script type="module" src="app.js?v=r26"></script>
 </body>
 </html>

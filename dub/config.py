@@ -28,7 +28,7 @@ from .languages import LANGUAGES  # noqa: E402
 
 LANGS = {code: name for code, (name, _) in LANGUAGES.items()}   # every target Gemini TTS speaks
 DEFAULT_LANGS = ("ko", "en", "ja", "zh-Hans")                     # when a job names none
-MAX_LANGS_PER_JOB = 4
+MAX_LANGS_PER_JOB = 10
 CHIRP_CODES = {"ko": "ko-KR", "en": "en-US", "ja": "ja-JP", "zh-Hans": "cmn-Hans-CN"}
 
 
