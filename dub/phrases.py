@@ -27,10 +27,18 @@ _lock = threading.Lock()
 
 
 @cache
-def _bundle():
+def _load_bundle():
     import torch  # noqa: F401  heavy: only when phrase timing is on
     from torchaudio.pipelines import MMS_FA
     return MMS_FA, MMS_FA.get_model(with_star=False).eval(), MMS_FA.get_dict()
+
+
+def _bundle():
+    # The lock only guards the first load (four language threads would otherwise load the model four times).
+    # Inference itself runs without it: the eval-mode model is read-only, and languages aligning one at a
+    # time made placement ~1.8x slower (same output, byte for byte; docs/research/2026-11-28-gpu-separation.md).
+    with _lock:
+        return _load_bundle()
 
 
 @cache
@@ -80,7 +88,7 @@ def _align(wave16, token_groups: list[list[str]]) -> list[list[tuple[float, floa
     if not flat:
         return None
     ids = [d[c] for t in flat for c in t]
-    with _lock, torch.inference_mode():
+    with torch.inference_mode():
         emission, _ = model(wave16[None])
     if emission.shape[1] < len(ids) + 1:
         return None
