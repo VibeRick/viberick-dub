@@ -1,0 +1,871 @@
+{
+ "seconds": 17.05,
+ "tracks": [
+  {
+   "code": "ko",
+   "name": "한국어",
+   "file": null,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 3.08,
+     "text": "AX 컨설팅을 하기도 했고 그다음에 그 올해 초에 그 구글 그 Gemini,"
+    },
+    {
+     "from": 3.08,
+     "to": 4.85,
+     "text": "DeepMind에서 그"
+    },
+    {
+     "from": 4.97,
+     "to": 7.81,
+     "text": "구- 서울에서 엄청 큰 해커톤을 하나 열었어요."
+    },
+    {
+     "from": 8.13,
+     "to": 13.57,
+     "text": "국내에서 한 1,500명 이상이 지원을 했고, 이제 그중에서 제가 탑 3"
+    },
+    {
+     "from": 12.99,
+     "to": 13.57,
+     "text": "를"
+    },
+    {
+     "from": 14.33,
+     "to": 17.05,
+     "text": "해서 어 아주 크게 좀 수상을 했습니다."
+    }
+   ]
+  },
+  {
+   "code": "en",
+   "name": "English",
+   "file": "intro/dub.en.m4a",
+   "ok": 25,
+   "lines": 25,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 2.68,
+     "text": "and early this year, at Google, Gemini,"
+    },
+    {
+     "from": 2.68,
+     "to": 4.51,
+     "text": "and DeepMind, well,"
+    },
+    {
+     "from": 4.91,
+     "to": 7.23,
+     "text": "held a huge hackathon in Seoul."
+    },
+    {
+     "from": 8.13,
+     "to": 10.83,
+     "text": "Over 1, 500 people in Korea applied,"
+    },
+    {
+     "from": 10.83,
+     "to": 11.57,
+     "text": "and I made"
+    },
+    {
+     "from": 12.59,
+     "to": 13.69,
+     "text": "the top three,"
+    },
+    {
+     "from": 14.39,
+     "to": 16.47,
+     "text": "and took home a major award."
+    }
+   ]
+  },
+  {
+   "code": "zh-Hans",
+   "name": "中文",
+   "file": "intro/dub.zh-Hans.m4a",
+   "ok": 25,
+   "lines": 25,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 4.0,
+     "text": "另外今年年初 在谷歌Gemini还有DeepMind"
+    },
+    {
+     "from": 4.91,
+     "to": 7.62,
+     "text": "在首尔办了一场超大型的黑客松。"
+    },
+    {
+     "from": 8.13,
+     "to": 11.74,
+     "text": "韩国有一千五百多人报名，而我进了"
+    },
+    {
+     "from": 12.59,
+     "to": 13.66,
+     "text": "前三名，"
+    },
+    {
+     "from": 14.39,
+     "to": 16.45,
+     "text": "还拿了一个很大的奖。"
+    }
+   ]
+  },
+  {
+   "code": "ms",
+   "name": "Bahasa Melayu",
+   "file": "intro/dub.ms.m4a",
+   "ok": 25,
+   "lines": 25,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 0.46,
+     "text": "kemudian awal tahun ini,"
+    },
+    {
+     "from": 0.46,
+     "to": 3.93,
+     "text": "pihak Google Gemini dan DeepMind ada"
+    },
+    {
+     "from": 4.91,
+     "to": 7.24,
+     "text": "menganjurkan sebuah hackathon yang sangat"
+    },
+    {
+     "from": 7.24,
+     "to": 8.09,
+     "text": "besar di Seoul."
+    },
+    {
+     "from": 8.17,
+     "to": 10.95,
+     "text": "Lebih seribu lima ratus orang di Korea memohon,"
+    },
+    {
+     "from": 10.95,
+     "to": 12.24,
+     "text": "dan saya berjaya masuk"
+    },
+    {
+     "from": 12.59,
+     "to": 13.64,
+     "text": "tiga teratas,"
+    },
+    {
+     "from": 14.39,
+     "to": 16.46,
+     "text": "dan memenangi anugerah yang besar."
+    }
+   ]
+  },
+  {
+   "code": "ta",
+   "name": "தமிழ்",
+   "file": "intro/dub.ta.m4a",
+   "ok": 25,
+   "lines": 25,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 0.74,
+     "text": "அதுமட்டுமில்லாம இந்த வருஷத் தொடக்கத்துல,"
+    },
+    {
+     "from": 0.74,
+     "to": 4.48,
+     "text": "அந்த கூகுள் Gemini மற்றும் DeepMind நடத்தின ஒரு"
+    },
+    {
+     "from": 4.91,
+     "to": 7.5,
+     "text": "சியோல்ல ஒரு பெரிய hackathon நடத்தினாங்க."
+    },
+    {
+     "from": 8.13,
+     "to": 10.64,
+     "text": "கொரியாவுல ஆயிரத்து ஐந்நூறுக்கும் மேல பேர்"
+    },
+    {
+     "from": 10.64,
+     "to": 11.68,
+     "text": "விண்ணப்பிச்சாங்க,"
+    },
+    {
+     "from": 11.68,
+     "to": 12.23,
+     "text": "அதுல நான்"
+    },
+    {
+     "from": 12.59,
+     "to": 14.0,
+     "text": "டாப் 3-ல வந்து,"
+    },
+    {
+     "from": 14.39,
+     "to": 15.83,
+     "text": "ஒரு பெரிய விருது வாங்கினேன்."
+    }
+   ]
+  },
+  {
+   "code": "hi",
+   "name": "हिन्दी",
+   "file": "intro/dub.hi.m4a",
+   "ok": 25,
+   "lines": 26,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 1.02,
+     "text": "और इसके बाद इसी साल शुरू में Google"
+    },
+    {
+     "from": 1.02,
+     "to": 3.77,
+     "text": "DeepMind और Gemini वालों ने मिलकर"
+    },
+    {
+     "from": 4.91,
+     "to": 7.65,
+     "text": "सियोल में एक बहुत बड़ा जेमिनी हैकथॉन रखा था।"
+    },
+    {
+     "from": 7.73,
+     "to": 10.11,
+     "text": "पूरे कोरिया से पंद्रह सौ से ज़्यादा लोगों"
+    },
+    {
+     "from": 10.11,
+     "to": 11.15,
+     "text": "ने अप्लाई किया था,"
+    },
+    {
+     "from": 11.15,
+     "to": 12.19,
+     "text": "और मैं टॉप तीन में"
+    },
+    {
+     "from": 12.59,
+     "to": 13.3,
+     "text": "आया"
+    },
+    {
+     "from": 14.39,
+     "to": 16.36,
+     "text": "और मुझे एक बड़ा अवॉर्ड भी मिला।"
+    }
+   ]
+  },
+  {
+   "code": "ja",
+   "name": "日本語",
+   "file": "intro/dub.ja.m4a",
+   "ok": 26,
+   "lines": 26,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 0.11,
+     "text": "DeepMind Geminiが"
+    },
+    {
+     "from": 4.91,
+     "to": 8.37,
+     "text": "ソウルで大規模なGeminiハッカソンが開催され、"
+    },
+    {
+     "from": 8.45,
+     "to": 12.26,
+     "text": "韓国中から千五百人以上が応募した中、トップ３"
+    },
+    {
+     "from": 12.59,
+     "to": 14.01,
+     "text": "に入り、"
+    },
+    {
+     "from": 14.39,
+     "to": 16.5,
+     "text": "大きな賞をいただくことができました。"
+    }
+   ]
+  },
+  {
+   "code": "es",
+   "name": "Español",
+   "file": "intro/dub.es.m4a",
+   "ok": 26,
+   "lines": 26,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 1.88,
+     "text": "y también a inicios de este año Google"
+    },
+    {
+     "from": 1.88,
+     "to": 3.97,
+     "text": "DeepMind junto con Gemini"
+    },
+    {
+     "from": 4.91,
+     "to": 8.18,
+     "text": "organizó un hackatón gigante de Gemini en Seúl."
+    },
+    {
+     "from": 8.26,
+     "to": 10.45,
+     "text": "Postularon más de mil quinientas personas"
+    },
+    {
+     "from": 10.45,
+     "to": 12.86,
+     "text": "de todo el país y logré quedar entre los tres"
+    },
+    {
+     "from": 12.59,
+     "to": 13.42,
+     "text": "primeros,"
+    },
+    {
+     "from": 14.39,
+     "to": 16.5,
+     "text": "llevándome un premio muy importante."
+    }
+   ]
+  },
+  {
+   "code": "fr",
+   "name": "Français",
+   "file": "intro/dub.fr.m4a",
+   "ok": 24,
+   "lines": 26,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 0.78,
+     "text": "puis en ce début d'année,"
+    },
+    {
+     "from": 0.78,
+     "to": 4.22,
+     "text": "du côté de Google DeepMind et de Gemini,"
+    },
+    {
+     "from": 4.22,
+     "to": 4.82,
+     "text": "ils ont"
+    },
+    {
+     "from": 4.91,
+     "to": 7.85,
+     "text": "a organisé un immense hackathon Gemini à Séoul."
+    },
+    {
+     "from": 7.93,
+     "to": 9.63,
+     "text": "Plus de mille cinq cents personnes de"
+    },
+    {
+     "from": 9.63,
+     "to": 10.86,
+     "text": "toute la Corée ont postulé,"
+    },
+    {
+     "from": 10.86,
+     "to": 12.29,
+     "text": "et j'ai fini dans le top trois,"
+    },
+    {
+     "from": 12.59,
+     "to": 14.2,
+     "text": "ce qui"
+    },
+    {
+     "from": 14.39,
+     "to": 17.05,
+     "text": "m'a valu de remporter un prix très prestigieux."
+    }
+   ]
+  },
+  {
+   "code": "id",
+   "name": "Bahasa Indonesia",
+   "file": "intro/dub.id.m4a",
+   "ok": 24,
+   "lines": 24,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 0.69,
+     "text": "lalu pada awal tahun ini,"
+    },
+    {
+     "from": 0.69,
+     "to": 4.85,
+     "text": "dari pihak Google Gemini dan DeepMind waktu itu"
+    },
+    {
+     "from": 4.91,
+     "to": 7.0,
+     "text": "mengadakan hackathon Gemini yang sangat"
+    },
+    {
+     "from": 7.0,
+     "to": 7.81,
+     "text": "besar di Seoul."
+    },
+    {
+     "from": 7.89,
+     "to": 10.3,
+     "text": "Lebih dari seribu lima ratus orang dari"
+    },
+    {
+     "from": 10.3,
+     "to": 11.78,
+     "text": "seluruh Korea mendaftar,"
+    },
+    {
+     "from": 11.78,
+     "to": 13.51,
+     "text": "dan saya berhasil masuk tiga"
+    },
+    {
+     "from": 12.59,
+     "to": 13.54,
+     "text": "besar,"
+    },
+    {
+     "from": 14.39,
+     "to": 17.04,
+     "text": "lalu berhasil meraih penghargaan bergengsi."
+    }
+   ]
+  },
+  {
+   "code": "de",
+   "name": "Deutsch",
+   "file": "intro/dub.de.m4a",
+   "ok": 24,
+   "lines": 24,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 1.56,
+     "text": "und Anfang dieses Jahres haben Google"
+    },
+    {
+     "from": 1.56,
+     "to": 4.18,
+     "text": "Gemini und DeepMind bei uns"
+    },
+    {
+     "from": 4.91,
+     "to": 7.41,
+     "text": "veranstaltete in Seoul einen riesigen"
+    },
+    {
+     "from": 7.41,
+     "to": 8.55,
+     "text": "Gemini-Hackathon."
+    },
+    {
+     "from": 8.63,
+     "to": 10.72,
+     "text": "Über eintausendfünfhundert Leute aus ganz"
+    },
+    {
+     "from": 10.72,
+     "to": 12.04,
+     "text": "Korea haben sich beworben,"
+    },
+    {
+     "from": 12.04,
+     "to": 13.82,
+     "text": "und ich schaffte es in die Top Drei"
+    },
+    {
+     "from": 12.59,
+     "to": 13.42,
+     "text": "und habe"
+    },
+    {
+     "from": 14.39,
+     "to": 16.49,
+     "text": "dort einen bedeutenden Preis gewonnen."
+    }
+   ]
+  },
+  {
+   "code": "pt",
+   "name": "Português",
+   "file": "intro/dub.pt.m4a",
+   "ok": 23,
+   "lines": 24,
+   "cues": [
+    {
+     "from": 4.91,
+     "to": 7.89,
+     "text": "organizou um enorme hackathon do Gemini em Seul."
+    },
+    {
+     "from": 7.97,
+     "to": 9.88,
+     "text": "Mais de mil e quinhentas pessoas de toda"
+    },
+    {
+     "from": 9.88,
+     "to": 11.03,
+     "text": "a Coreia se inscreveram,"
+    },
+    {
+     "from": 11.03,
+     "to": 12.23,
+     "text": "e eu fiquei entre os três"
+    },
+    {
+     "from": 12.59,
+     "to": 13.63,
+     "text": "primeiros,"
+    },
+    {
+     "from": 14.39,
+     "to": 16.16,
+     "text": "conquistando um grande prêmio."
+    }
+   ]
+  },
+  {
+   "code": "vi",
+   "name": "Tiếng Việt",
+   "file": "intro/dub.vi.m4a",
+   "ok": 24,
+   "lines": 24,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 0.45,
+     "text": "rồi đợt đầu năm nay đó bạn,"
+    },
+    {
+     "from": 0.45,
+     "to": 3.59,
+     "text": "bên phía chương trình của Google Gemini,"
+    },
+    {
+     "from": 3.59,
+     "to": 4.85,
+     "text": "DeepMind tổ chức nè,"
+    },
+    {
+     "from": 4.91,
+     "to": 7.38,
+     "text": "đã tổ chức một cuộc thi hackathon Gemini"
+    },
+    {
+     "from": 7.38,
+     "to": 8.36,
+     "text": "rất lớn ở Seoul."
+    },
+    {
+     "from": 8.44,
+     "to": 10.61,
+     "text": "Hơn một nghìn năm trăm người khắp Hàn"
+    },
+    {
+     "from": 10.61,
+     "to": 11.61,
+     "text": "Quốc đã tham gia,"
+    },
+    {
+     "from": 11.61,
+     "to": 12.9,
+     "text": "và mình đã lọt vào tốp"
+    },
+    {
+     "from": 12.59,
+     "to": 13.46,
+     "text": "ba,"
+    },
+    {
+     "from": 14.39,
+     "to": 16.73,
+     "text": "sau đó xuất sắc giành được một giải thưởng lớn."
+    }
+   ]
+  },
+  {
+   "code": "th",
+   "name": "ไทย",
+   "file": "intro/dub.th.m4a",
+   "ok": 20,
+   "lines": 20,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 1.64,
+     "text": "แล้วก็เมื่อช่วงต้นปีที่ผ่านมา ทางฝั่ง"
+    },
+    {
+     "from": 1.64,
+     "to": 3.57,
+     "text": "Google กับทาง Gemini,"
+    },
+    {
+     "from": 3.57,
+     "to": 4.85,
+     "text": "DeepMind นั้นเขาก็"
+    },
+    {
+     "from": 4.91,
+     "to": 7.76,
+     "text": "ได้จัดงานแฮกกาธอน Gemini ครั้งใหญ่ขึ้นที่โซลครับ"
+    },
+    {
+     "from": 7.84,
+     "to": 11.11,
+     "text": "มีคนในเกาหลีสมัครเข้ามามากกว่าหนึ่งพันห้าร"
+    },
+    {
+     "from": 11.11,
+     "to": 15.0,
+     "text": "้อยคน แล้วผมก็ติดท็อปสาม จนคว้ารางวัลใหญ่มาได้ครับ"
+    }
+   ]
+  },
+  {
+   "code": "ar",
+   "name": "العربية",
+   "file": "intro/dub.ar.m4a",
+   "ok": 20,
+   "lines": 20,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 3.23,
+     "text": "السنة الجديدة، نظمت Google بالتعاون مع"
+    },
+    {
+     "from": 3.23,
+     "to": 4.81,
+     "text": "Gemini وDeepMind"
+    },
+    {
+     "from": 4.91,
+     "to": 8.25,
+     "text": "نظمت غوغل ديب مايند هاكاثون جيميني ضخماً في سيول،"
+    },
+    {
+     "from": 8.33,
+     "to": 11.95,
+     "text": "حيث تقدم إليه أكثر من ألف وخمسمئة شخص من"
+    },
+    {
+     "from": 11.95,
+     "to": 15.65,
+     "text": "أنحاء كوريا، وكنت أنا ضمن الثلاثة الأوائل"
+    },
+    {
+     "from": 15.65,
+     "to": 17.05,
+     "text": "وفزت بجائزة كبرى."
+    }
+   ]
+  },
+  {
+   "code": "ru",
+   "name": "Русский",
+   "file": "intro/dub.ru.m4a",
+   "ok": 20,
+   "lines": 20,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 2.39,
+     "text": "а еще в начале года команды Google Gemini"
+    },
+    {
+     "from": 2.39,
+     "to": 4.74,
+     "text": "вместе с DeepMind провели"
+    },
+    {
+     "from": 4.91,
+     "to": 7.65,
+     "text": "провели в Сеуле грандиозный хакатон по Gemini."
+    },
+    {
+     "from": 7.73,
+     "to": 9.95,
+     "text": "По всей Корее заявки подали больше"
+    },
+    {
+     "from": 9.95,
+     "to": 11.45,
+     "text": "полутора тысяч человек,"
+    },
+    {
+     "from": 11.45,
+     "to": 13.14,
+     "text": "и я вошёл в тройку лучших,"
+    },
+    {
+     "from": 13.14,
+     "to": 14.52,
+     "text": "взяв крупную награду."
+    }
+   ]
+  },
+  {
+   "code": "tr",
+   "name": "Türkçe",
+   "file": "intro/dub.tr.m4a",
+   "ok": 20,
+   "lines": 20,
+   "cues": [
+    {
+     "from": 0.0,
+     "to": 0.99,
+     "text": "Gemini ve DeepMind ekibiyle"
+    },
+    {
+     "from": 4.91,
+     "to": 7.85,
+     "text": "Seul'de devasa bir Gemini hackathonu düzenledi."
+    },
+    {
+     "from": 7.93,
+     "to": 10.28,
+     "text": "Kore genelinden bin beş yüzü aşkın kişi"
+    },
+    {
+     "from": 10.28,
+     "to": 12.69,
+     "text": "başvurdu ve ben de ilk üçe girerek büyük"
+    },
+    {
+     "from": 12.69,
+     "to": 13.77,
+     "text": "bir ödül kazandım."
+    }
+   ]
+  }
+ ],
+ "others": [
+  "Italiano",
+  "繁體中文",
+  "粵語",
+  "বাংলা",
+  "తెలుగు",
+  "मराठी",
+  "ગુજરાતી",
+  "ಕನ್ನಡ",
+  "മലയാളം",
+  "ਪੰਜਾਬੀ",
+  "Filipino",
+  "Polski",
+  "Nederlands",
+  "فارسی",
+  "עברית",
+  "Kiswahili",
+  "Afrikaans",
+  "Akan",
+  "አማርኛ",
+  "Հայերեն",
+  "অসমীয়া",
+  "अवधी",
+  "Basa Bali",
+  "Башҡорт",
+  "Euskara",
+  "Беларуская",
+  "Ichibemba",
+  "भोजपुरी",
+  "Bosanski",
+  "Basa Ugi",
+  "Български",
+  "မြန်မာ",
+  "Català",
+  "Cebuano",
+  "کوردی",
+  "छत्तीसगढ़ी",
+  "Qırımtatar",
+  "Hrvatski",
+  "Čeština",
+  "Dansk",
+  "Julakan",
+  "རྫོང་ཁ",
+  "مصري",
+  "Eesti",
+  "Suomi",
+  "Galego",
+  "Luganda",
+  "ქართული",
+  "Ελληνικά",
+  "Avañeʼẽ",
+  "Kreyòl ayisyen",
+  "Монгол",
+  "Hausa",
+  "Magyar",
+  "Íslenska",
+  "Igbo",
+  "Ilokano",
+  "Basa Jawa",
+  "Taqbaylit",
+  "Kikamba",
+  "कॉशुर",
+  "Қазақша",
+  "ខ្មែរ",
+  "Gĩkũyũ",
+  "Ikinyarwanda",
+  "Kikongo",
+  "Кыргызча",
+  "ລາວ",
+  "Latgalīšu",
+  "Lingála",
+  "Lietuvių",
+  "Lëtzebuergesch",
+  "Македонски",
+  "मगही",
+  "मैथिली",
+  "Malti",
+  "ꯃꯤꯇꯩꯂꯣꯟ",
+  "Baso Minang",
+  "Mizo ṭawng",
+  "नेपाली",
+  "Fulfulde",
+  "Azərbaycanca",
+  "Sesotho sa Leboa",
+  "Oʻzbekcha",
+  "Norsk bokmål",
+  "Norsk nynorsk",
+  "Chinyanja",
+  "Occitan",
+  "ଓଡ଼ିଆ",
+  "Pangasinan",
+  "دری",
+  "Română",
+  "ᱥᱟᱱᱛᱟᱲᱤ",
+  "Српски",
+  "سنڌي",
+  "සිංහල",
+  "Slovenčina",
+  "Slovenščina",
+  "Soomaali",
+  "پښتو",
+  "Sesotho",
+  "Latviešu",
+  "SiSwati",
+  "Svenska",
+  "Тоҷикӣ",
+  "ትግርኛ",
+  "Shqip",
+  "ئۇيغۇرچە"
+ ]
+}

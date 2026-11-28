@@ -1,0 +1,281 @@
+WEBVTT
+
+1
+00:00:00.141 --> 00:00:02.605
+Hey, hello. Jaeho here.
+
+2
+00:00:03.421 --> 00:00:06.334
+Uh, in today's video, with Claude Code,
+
+3
+00:00:06.334 --> 00:00:09.472
+we are going to build your own site today.
+
+4
+00:00:10.001 --> 00:00:13.129
+As you can see, this is VibeRick,
+
+5
+00:00:13.129 --> 00:00:16.637
+which is run by me, an AI consulting,
+
+6
+00:00:16.637 --> 00:00:19.481
+my AI consulting landing page.
+
+7
+00:00:19.561 --> 00:00:21.288
+And this too, well,
+
+8
+00:00:22.742 --> 00:00:25.096
+was built using only natural language,
+
+9
+00:00:25.096 --> 00:00:27.264
+really quickly, in less than a day,
+
+10
+00:00:27.264 --> 00:00:27.821
+actually.
+
+11
+00:00:28.761 --> 00:00:31.663
+Take a look, lots of slick UI motions,
+
+12
+00:00:31.663 --> 00:00:33.954
+past projects that I have run,
+
+13
+00:00:33.954 --> 00:00:36.626
+case studies and all of that stuff,
+
+14
+00:00:36.626 --> 00:00:39.910
+well arranged across this modern home page.
+
+15
+00:00:41.301 --> 00:00:43.758
+And so, from the design, uh, well,
+
+16
+00:00:43.758 --> 00:00:45.636
+planning out the concepts,
+
+17
+00:00:45.636 --> 00:00:47.804
+optimizing for mobile screens,
+
+18
+00:00:47.804 --> 00:00:51.056
+and all the way to deploying live right here,
+
+19
+00:00:51.056 --> 00:00:52.284
+let's try it all.
+
+20
+00:00:55.001 --> 00:00:57.108
+Yeah, and to start off,
+
+21
+00:00:57.108 --> 00:00:59.673
+to briefly introduce myself,
+
+22
+00:00:59.673 --> 00:01:02.329
+since this is my first video,
+
+23
+00:01:02.329 --> 00:01:03.795
+uh first of all,
+
+24
+00:01:03.795 --> 00:01:07.459
+I work with AI and handle it quite well,
+
+25
+00:01:07.539 --> 00:01:08.751
+designing, building,
+
+26
+00:01:08.751 --> 00:01:10.327
+and running real products.
+
+27
+00:01:11.361 --> 00:01:11.843
+Well,
+
+28
+00:01:11.843 --> 00:01:15.699
+I've done AI and AX corporate consulting
+
+29
+00:01:15.699 --> 00:01:17.819
+for various companies,
+
+30
+00:01:17.819 --> 00:01:21.579
+and early this year, at Google, Gemini,
+
+31
+00:01:21.579 --> 00:01:23.410
+and DeepMind, well,
+
+32
+00:01:25.262 --> 00:01:27.581
+held a huge hackathon in Seoul.
+
+33
+00:01:28.482 --> 00:01:31.177
+Over 1, 500 people in Korea applied,
+
+34
+00:01:31.177 --> 00:01:31.925
+and I made
+
+35
+00:01:32.941 --> 00:01:34.045
+the top three,
+
+36
+00:01:34.742 --> 00:01:36.816
+and took home a major award.
+
+37
+00:01:38.220 --> 00:01:40.160
+Then the Google Korea team,
+
+38
+00:01:40.160 --> 00:01:42.961
+about my project and service made right
+
+39
+00:01:42.961 --> 00:01:44.254
+at that hackathon,
+
+40
+00:01:44.254 --> 00:01:46.194
+on their blog, wrote it up,
+
+41
+00:01:46.194 --> 00:01:48.924
+and I had built a simple webtoon maker
+
+42
+00:01:48.924 --> 00:01:50.648
+tool back in that event.
+
+43
+00:01:51.886 --> 00:01:53.111
+Yeah, so
+
+44
+00:01:53.191 --> 00:01:53.867
+Right,
+
+45
+00:01:53.867 --> 00:01:59.161
+and I with Claude Code will build this product.
+
+46
+00:01:59.241 --> 00:01:59.464
+Oh,
+
+47
+00:01:59.464 --> 00:02:02.807
+we'll create the home page using Claude Code,
+
+48
+00:02:02.807 --> 00:02:04.516
+so uh, well, right now,
+
+49
+00:02:04.516 --> 00:02:07.339
+I will just assume that folks watching
+
+50
+00:02:07.339 --> 00:02:09.717
+this have an active subscription
+
+51
+00:02:10.783 --> 00:02:12.901
+and we'll move forward under that assumption.
+
+52
+00:02:13.921 --> 00:02:15.868
+Yeah, so inside Claude Code,
+
+53
+00:02:15.868 --> 00:02:17.049
+if you look here,
+
+54
+00:02:17.049 --> 00:02:19.900
+you'll find Home and Code sections, yeah,
+
+55
+00:02:19.900 --> 00:02:21.985
+you must go into the Code tab,
+
+56
+00:02:21.985 --> 00:02:24.697
+and then download the desktop app right
+
+57
+00:02:24.697 --> 00:02:25.809
+to your machine.
+
+58
+00:02:26.281 --> 00:02:29.478
+OK, then, installed up to this point,
+
+59
+00:02:29.478 --> 00:02:31.897
+I will assume as we move on.
+
+60
+00:02:33.001 --> 00:02:34.342
+Yeah, and so,
+
+61
+00:02:34.342 --> 00:02:38.672
+in case you haven't got Claude Code ready,
+
+62
+00:02:38.672 --> 00:02:39.188
+then,
+
+63
+00:02:41.224 --> 00:02:42.789
+you can just search for it on Google.
+
+64
+00:02:43.062 --> 00:02:46.319
+get the Claude desktop app, set up.
+
+65
+00:02:46.561 --> 00:02:48.264
+And then, well, yeah,
+
+66
+00:02:48.264 --> 00:02:51.021
+whether you run on Mac or Windows,
+
+67
+00:02:51.021 --> 00:02:53.859
+it doesn't matter, just install it,
+
+68
+00:02:53.859 --> 00:02:56.453
+launch that desktop application,
+
+69
+00:02:56.453 --> 00:02:59.616
+complete the payment plan right inside,
+
+70
+00:02:59.616 --> 00:03:00.021
+yeah,

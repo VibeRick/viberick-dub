@@ -1,0 +1,273 @@
+WEBVTT
+
+1
+00:00:00.141 --> 00:00:02.559
+Ya, halo. Shin Jae-ho.
+
+2
+00:00:03.421 --> 00:00:06.461
+Nah, di video ini, lewat Claude Code,
+
+3
+00:00:06.461 --> 00:00:09.254
+kita bikin situs web kita sendiri.
+
+4
+00:00:10.001 --> 00:00:13.087
+Bisa dilihat ini yang saya bangun,
+
+5
+00:00:13.087 --> 00:00:15.629
+VibeRick, itu AI, konsultan,
+
+6
+00:00:15.629 --> 00:00:18.897
+landing page milik agensi konsultan.
+
+7
+00:00:19.443 --> 00:00:21.144
+Jadi ini, ya,
+
+8
+00:00:22.742 --> 00:00:24.927
+cuma pakai teks, sangatlah cepat,
+
+9
+00:00:24.927 --> 00:00:27.708
+bahkan belum sehari, udah berhasil dibuat.
+
+10
+00:00:28.861 --> 00:00:31.917
+Bisa dilihat ada beragam animasi,
+
+11
+00:00:31.917 --> 00:00:34.602
+proyek yang pernah saya buat,
+
+12
+00:00:34.602 --> 00:00:36.917
+contoh kasus semacam itu,
+
+13
+00:00:36.917 --> 00:00:39.417
+tersusun rapi di situs ini.
+
+14
+00:00:41.301 --> 00:00:44.318
+Maka, mulai dari desainnya, eh, ya,
+
+15
+00:00:44.318 --> 00:00:46.990
+perencanaannya, tampilan di HP,
+
+16
+00:00:46.990 --> 00:00:51.299
+lalu sampai kita sebarkan ke alamat situs aslinya,
+
+17
+00:00:51.299 --> 00:00:52.161
+kita coba.
+
+18
+00:00:55.001 --> 00:00:56.660
+Nah, sebelum mulai,
+
+19
+00:00:56.660 --> 00:00:59.717
+izinkan saya mengenalkan diri dulu,
+
+20
+00:00:59.717 --> 00:01:02.249
+karena ini video pertama, eh,
+
+21
+00:01:02.249 --> 00:01:04.607
+saya orangnya memang sangat
+
+22
+00:01:05.642 --> 00:01:08.929
+ahli di AI, saya merancang sendiri produk,
+
+23
+00:01:08.929 --> 00:01:10.338
+buat, lalu kelola.
+
+24
+00:01:11.361 --> 00:01:11.987
+Em, ya,
+
+25
+00:01:11.987 --> 00:01:15.563
+saat ini sempat beri konsultasi AI serta
+
+26
+00:01:15.563 --> 00:01:17.351
+AX ke banyak bisnis,
+
+27
+00:01:17.351 --> 00:01:19.586
+lalu pada awal tahun ini,
+
+28
+00:01:19.586 --> 00:01:23.788
+dari pihak Google Gemini dan DeepMind waktu itu
+
+29
+00:01:25.262 --> 00:01:27.354
+mengadakan hackathon Gemini yang sangat
+
+30
+00:01:27.354 --> 00:01:28.159
+besar di Seoul.
+
+31
+00:01:28.239 --> 00:01:30.650
+Lebih dari seribu lima ratus orang dari
+
+32
+00:01:30.650 --> 00:01:32.134
+seluruh Korea mendaftar,
+
+33
+00:01:32.134 --> 00:01:33.865
+dan saya berhasil masuk tiga
+
+34
+00:01:32.941 --> 00:01:33.891
+besar,
+
+35
+00:01:34.742 --> 00:01:37.389
+lalu berhasil meraih penghargaan bergengsi.
+
+36
+00:01:38.380 --> 00:01:39.909
+Pihak Google Korea,
+
+37
+00:01:39.909 --> 00:01:43.048
+proyek dari hackathon itu sempat mereka
+
+38
+00:01:43.048 --> 00:01:44.657
+ulas tuntas di blog,
+
+39
+00:01:44.657 --> 00:01:45.543
+dituliskan,
+
+40
+00:01:45.543 --> 00:01:48.440
+saya buat layanan simpel untuk bikin
+
+41
+00:01:48.440 --> 00:01:50.452
+cerita bergambar webtoon.
+
+42
+00:01:51.886 --> 00:01:53.001
+Nah, jadi,
+
+43
+00:01:53.121 --> 00:01:53.462
+ya,
+
+44
+00:01:53.462 --> 00:01:59.380
+lalu saya bakal pakai Claude Code buat bikin produk.
+
+45
+00:01:59.380 --> 00:02:04.159
+Maksudnya, web pakai Claude Code, jadi eh,
+
+46
+00:02:05.301 --> 00:02:06.258
+sekarang ini,
+
+47
+00:02:06.258 --> 00:02:09.130
+saya anggap teman-teman yang nonton ini
+
+48
+00:02:09.130 --> 00:02:11.707
+sudah langganan yang berbayar untuk
+
+49
+00:02:11.707 --> 00:02:13.106
+Claude Code-nya ya.
+
+50
+00:02:13.921 --> 00:02:16.725
+Ya, nah di dalam Claude Code-nya,
+
+51
+00:02:16.725 --> 00:02:19.614
+ada pilihan Beranda sama Kode, ya,
+
+52
+00:02:19.614 --> 00:02:22.417
+kalian harus pilih masuk ke Kode,
+
+53
+00:02:22.417 --> 00:02:25.816
+lalu unduh aplikasi desktop-nya juga ya.
+
+54
+00:02:26.281 --> 00:02:26.483
+Ya,
+
+55
+00:02:26.483 --> 00:02:28.842
+jadi saya anggap kalian semua sudah
+
+56
+00:02:28.842 --> 00:02:32.347
+selesai pasang sampai di tahap yang sekarang ini ya.
+
+57
+00:02:33.001 --> 00:02:33.346
+Nah,
+
+58
+00:02:33.346 --> 00:02:36.706
+jadi kalau misalkan belum sempat pasang
+
+59
+00:02:36.706 --> 00:02:38.860
+Claude Code di perangkat,
+
+60
+00:02:38.860 --> 00:02:39.118
+itu
+
+61
+00:02:41.224 --> 00:02:43.332
+bisa cari saja di Google.
+
+62
+00:02:43.412 --> 00:02:46.471
+Claude, program desktop, instal.
+
+63
+00:02:46.561 --> 00:02:47.987
+Nanti ya, itu, ya,
+
+64
+00:02:47.987 --> 00:02:50.997
+entah pakai MacBook atau Windows tidak
+
+65
+00:02:50.997 --> 00:02:52.898
+masalah sama sekali kok,
+
+66
+00:02:52.898 --> 00:02:54.165
+nah instal saja,
+
+67
+00:02:54.165 --> 00:02:57.017
+buka aplikasi desktopnya terus bayar
+
+68
+00:02:57.017 --> 00:02:59.393
+biaya langganannya di sana ya,

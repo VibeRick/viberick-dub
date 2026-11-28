@@ -1,0 +1,269 @@
+WEBVTT
+
+1
+00:00:00.141 --> 00:00:02.504
+Ya, hai, Jaeho Shin.
+
+2
+00:00:03.421 --> 00:00:06.709
+Em, dalam video ini, guna Claude Code,
+
+3
+00:00:06.709 --> 00:00:09.046
+kita bina laman sendiri ya.
+
+4
+00:00:10.001 --> 00:00:14.438
+Inilah VibeRick yang saya sedang jalankan,
+
+5
+00:00:14.438 --> 00:00:19.192
+iaitu agensi landing page firma rundingan AI.
+
+6
+00:00:19.443 --> 00:00:21.729
+Ini pun, cuma
+
+7
+00:00:22.742 --> 00:00:24.562
+guna teks biasa, pantas,
+
+8
+00:00:24.562 --> 00:00:26.761
+dalam masa tak sampai sehari,
+
+9
+00:00:26.761 --> 00:00:27.898
+berjaya dibina.
+
+10
+00:00:28.761 --> 00:00:31.732
+Bila diperhatikan ada pelbagai animasi yang elok,
+
+11
+00:00:31.732 --> 00:00:34.521
+projek lepas yang pernah saya jayakan sendiri,
+
+12
+00:00:34.521 --> 00:00:37.068
+kemudian ada juga contoh kes yang penting,
+
+13
+00:00:37.068 --> 00:00:40.100
+tersusun kemas dalam laman web yang saya buat ini.
+
+14
+00:00:41.301 --> 00:00:44.384
+Maka, dari segi reka bentuknya, em, kan,
+
+15
+00:00:44.384 --> 00:00:47.467
+dari aspek susun atur, versi mudah alih,
+
+16
+00:00:47.467 --> 00:00:50.164
+sampailah penyiaran terus ke domain
+
+17
+00:00:50.164 --> 00:00:51.628
+alamat web sebenar,
+
+18
+00:00:51.628 --> 00:00:53.324
+jom kita buat bersama.
+
+19
+00:00:55.001 --> 00:00:56.587
+Ya, pertamanya sekali,
+
+20
+00:00:56.587 --> 00:00:59.469
+saya ingin berkongsi tentang profil diri
+
+21
+00:00:59.469 --> 00:01:02.280
+kerana inilah video pengenalan pertama,
+
+22
+00:01:02.280 --> 00:01:02.496
+em,
+
+23
+00:01:02.496 --> 00:01:05.235
+secara asasnya saya amat berpengalaman
+
+24
+00:01:05.235 --> 00:01:07.109
+tinggi dalam menguasai AI,
+
+25
+00:01:07.363 --> 00:01:09.936
+saya mereka, membina dan urus produk.
+
+26
+00:01:11.361 --> 00:01:11.650
+Em,
+
+27
+00:01:11.650 --> 00:01:15.602
+saya ada buat khidmat rundingan AX dan AI
+
+28
+00:01:15.602 --> 00:01:17.047
+untuk syarikat,
+
+29
+00:01:17.047 --> 00:01:19.360
+kemudian awal tahun ini,
+
+30
+00:01:19.360 --> 00:01:22.830
+pihak Google Gemini dan DeepMind ada
+
+31
+00:01:25.262 --> 00:01:27.591
+menganjurkan sebuah hackathon yang sangat
+
+32
+00:01:27.591 --> 00:01:28.443
+besar di Seoul.
+
+33
+00:01:28.523 --> 00:01:31.296
+Lebih seribu lima ratus orang di Korea memohon,
+
+34
+00:01:31.296 --> 00:01:32.594
+dan saya berjaya masuk
+
+35
+00:01:32.941 --> 00:01:33.994
+tiga teratas,
+
+36
+00:01:34.742 --> 00:01:36.807
+dan memenangi anugerah yang besar.
+
+37
+00:01:38.220 --> 00:01:40.685
+Pihak Google Korea sendiri ada tulis
+
+38
+00:01:40.685 --> 00:01:43.013
+tentang projek yang saya bina masa
+
+39
+00:01:43.013 --> 00:01:45.478
+hackathon tersebut dalam blog rasmi,
+
+40
+00:01:45.478 --> 00:01:46.299
+dan masa tu,
+
+41
+00:01:46.299 --> 00:01:48.901
+saya telah membina sebuah perkhidmatan
+
+42
+00:01:48.901 --> 00:01:50.476
+untuk hasilkan webtoon.
+
+43
+00:01:51.886 --> 00:01:52.588
+Jadi?
+
+44
+00:01:53.121 --> 00:01:54.598
+ya, dan juga,
+
+45
+00:01:54.598 --> 00:01:59.141
+saya guna Claude Code untuk buat produk.
+
+46
+00:01:59.221 --> 00:02:02.628
+Ah, kita guna Claude Code buat laman, maka,
+
+47
+00:02:02.628 --> 00:02:04.768
+em, buat masa sekarang ini,
+
+48
+00:02:04.768 --> 00:02:07.779
+saya andaikan semua penonton sudah ada
+
+49
+00:02:07.779 --> 00:02:10.948
+langganan akaun berbayar Claude Code ini
+
+50
+00:02:11.028 --> 00:02:13.165
+sudah ada, baru kita teruskan ini.
+
+51
+00:02:13.921 --> 00:02:16.079
+Ya, jadi buka Claude Code,
+
+52
+00:02:16.079 --> 00:02:19.648
+ada pilihan Home dan juga Code di situ, ya,
+
+53
+00:02:19.648 --> 00:02:22.469
+anda perlu masuk ke bahagian Code,
+
+54
+00:02:22.469 --> 00:02:25.457
+kemudian muat turun desktop app itu.
+
+55
+00:02:26.281 --> 00:02:26.764
+Baiklah,
+
+56
+00:02:26.764 --> 00:02:29.236
+saya anggap anda sudah siap pasang sampai
+
+57
+00:02:29.236 --> 00:02:30.141
+ke langkah ini.
+
+58
+00:02:33.001 --> 00:02:34.071
+Ya, jadi,
+
+59
+00:02:34.071 --> 00:02:39.304
+jika ada yang belum pasang Claude Code lagi,
+
+60
+00:02:39.304 --> 00:02:39.661
+em,
+
+61
+00:02:41.224 --> 00:02:42.642
+taip terus di Google.
+
+62
+00:02:43.062 --> 00:02:46.449
+Desktop app Claude, jom.
+
+63
+00:02:46.561 --> 00:02:48.277
+Lepas tu, em, ya,
+
+64
+00:02:48.277 --> 00:02:52.618
+sama ada di Mac atau Windows tiada masalah,
+
+65
+00:02:52.618 --> 00:02:53.829
+pasang saja,
+
+66
+00:02:53.829 --> 00:02:58.675
+buka desktop app itu dan buat langganan di sana,
+
+67
+00:02:58.675 --> 00:02:58.978
+ya,

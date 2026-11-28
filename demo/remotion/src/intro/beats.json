@@ -1,0 +1,12 @@
+{
+ "linear": [
+  {"code": "ko", "from": 0, "caption": "올해 초에 구글 Gemini, DeepMind에서"},
+  {"code": "en", "from": 4.85},
+  {"code": "zh-Hans", "from": 8.05},
+  {"code": "ms", "from": 12.45}
+ ],
+ "linearEnd": 16.9,
+ "cascadeFrom": 8.05,
+ "cascadeSeconds": 7,
+ "endSeconds": 3
+}

@@ -1,0 +1,293 @@
+WEBVTT
+
+1
+00:00:00.141 --> 00:00:02.733
+Hi, hallo. Shin Jae-ho.
+
+2
+00:00:03.421 --> 00:00:03.631
+Äh,
+
+3
+00:00:03.631 --> 00:00:06.435
+in diesem Video heute bauen wir hier mit
+
+4
+00:00:06.435 --> 00:00:09.870
+Claude Code eine eigene persönliche Homepage auf.
+
+5
+00:00:10.001 --> 00:00:12.162
+Das hier ist jetzt im Grunde die
+
+6
+00:00:12.162 --> 00:00:15.134
+Landingpage von meinem Unternehmen VibeRick,
+
+7
+00:00:15.134 --> 00:00:18.309
+unserer ganzen AI- Beratungsagentur für Kunden.
+
+8
+00:00:19.443 --> 00:00:20.439
+Und auch das habe ich
+
+9
+00:00:22.742 --> 00:00:24.699
+nur mit Prompting, wirklich sehr,
+
+10
+00:00:24.699 --> 00:00:26.004
+extrem schnell gebaut,
+
+11
+00:00:26.004 --> 00:00:28.020
+noch an einem einzigen Arbeitstag.
+
+12
+00:00:28.861 --> 00:00:29.743
+Wie ihr seht,
+
+13
+00:00:29.743 --> 00:00:32.458
+sind hier verschiedene Animationen drin,
+
+14
+00:00:32.458 --> 00:00:34.630
+meine eigenen früheren Projekte,
+
+15
+00:00:34.630 --> 00:00:36.937
+dann Fallstudien, all so was, ähm,
+
+16
+00:00:36.937 --> 00:00:40.059
+ist hier schön übersichtlich zusammengestellt.
+
+17
+00:00:41.301 --> 00:00:44.637
+Also, vom Design anfangen, äh, na, Konzept,
+
+18
+00:00:44.637 --> 00:00:47.198
+mobile Ansicht fürs Handy bis zum
+
+19
+00:00:47.198 --> 00:00:49.448
+Deployment auf echter Domain,
+
+20
+00:00:49.448 --> 00:00:51.077
+das machen wir alles.
+
+21
+00:00:55.001 --> 00:00:55.238
+Ja,
+
+22
+00:00:55.238 --> 00:00:59.353
+und vorab noch ein paar Worte kurz zu meiner Person,
+
+23
+00:00:59.353 --> 00:01:02.677
+denn das ist heute mein allererstes Video:
+
+24
+00:01:02.677 --> 00:01:05.209
+Äh, ich arbeite mit AI sehr viel
+
+25
+00:01:05.642 --> 00:01:07.816
+kann extrem gut damit umgehen, baue,
+
+26
+00:01:07.816 --> 00:01:10.172
+entwickle und betreibe eigene Produkte.
+
+27
+00:01:11.361 --> 00:01:11.652
+Äh,
+
+28
+00:01:11.652 --> 00:01:15.041
+ich berate momentan viele Firmen zu
+
+29
+00:01:15.041 --> 00:01:16.881
+moderner AI und AX,
+
+30
+00:01:16.881 --> 00:01:20.463
+und Anfang dieses Jahres haben Google
+
+31
+00:01:20.463 --> 00:01:23.078
+Gemini und DeepMind bei uns
+
+32
+00:01:25.262 --> 00:01:27.757
+veranstaltete in Seoul einen riesigen
+
+33
+00:01:27.757 --> 00:01:28.904
+Gemini-Hackathon.
+
+34
+00:01:28.984 --> 00:01:31.069
+Über eintausendfünfhundert Leute aus ganz
+
+35
+00:01:31.069 --> 00:01:32.392
+Korea haben sich beworben,
+
+36
+00:01:32.392 --> 00:01:34.172
+und ich schaffte es in die Top Drei
+
+37
+00:01:32.941 --> 00:01:33.772
+und habe
+
+38
+00:01:34.742 --> 00:01:36.839
+dort einen bedeutenden Preis gewonnen.
+
+39
+00:01:38.380 --> 00:01:40.883
+Die Leute von Google Korea haben dann
+
+40
+00:01:40.883 --> 00:01:42.101
+über mein Projekt,
+
+41
+00:01:42.101 --> 00:01:43.860
+das ich dort gebaut hatte,
+
+42
+00:01:43.860 --> 00:01:46.160
+einen Blogartikel geschrieben, ja,
+
+43
+00:01:46.160 --> 00:01:48.798
+und zwar ging es um einen Webdienst zum
+
+44
+00:01:48.798 --> 00:01:51.031
+einfachen Erstellen von Webtoons.
+
+45
+00:01:51.886 --> 00:01:53.606
+Genau, und
+
+46
+00:01:53.686 --> 00:01:53.941
+Ja,
+
+47
+00:01:53.941 --> 00:01:57.255
+und nun bauen wir heute mit Claude Code
+
+48
+00:01:57.255 --> 00:01:59.550
+ein neues Produkt zusammen.
+
+49
+00:01:59.550 --> 00:02:03.374
+Oder besser gesagt eine Page mit Claude Code,
+
+50
+00:02:03.374 --> 00:02:03.969
+und äh,
+
+51
+00:02:05.301 --> 00:02:07.503
+ich gehe jetzt bei euch allen hier
+
+52
+00:02:07.503 --> 00:02:09.252
+einfach mal fest davon aus,
+
+53
+00:02:09.252 --> 00:02:11.779
+dass ihr schon ein aktives Abo habt und
+
+54
+00:02:11.779 --> 00:02:13.398
+es direkt anwenden könnt.
+
+55
+00:02:13.921 --> 00:02:16.909
+Ja, also wenn ihr auf Claude Code geht,
+
+56
+00:02:16.909 --> 00:02:20.128
+seht ihr da Home und Code zur Auswahl, ja,
+
+57
+00:02:20.128 --> 00:02:22.350
+da klickt ihr bitte auf Code,
+
+58
+00:02:22.350 --> 00:02:25.798
+und ladet euch dann die Desktop-App herunter.
+
+59
+00:02:26.281 --> 00:02:29.241
+Ja, gut, ich nehme an dieser Stelle mal an,
+
+60
+00:02:29.241 --> 00:02:32.407
+dass ihr dieses Tool bereits installiert habt.
+
+61
+00:02:33.001 --> 00:02:33.380
+Gut,
+
+62
+00:02:33.380 --> 00:02:37.268
+falls ihr aber Claude Code noch gar nicht
+
+63
+00:02:37.268 --> 00:02:38.880
+installiert habt,
+
+64
+00:02:38.880 --> 00:02:39.259
+tja,
+
+65
+00:02:41.224 --> 00:02:42.910
+tippt es doch einfach ganz schnell kurz
+
+66
+00:02:42.910 --> 00:02:43.558
+bei Google ein.
+
+67
+00:02:43.638 --> 00:02:46.098
+Claude App Desktop-Version holen.
+
+68
+00:02:46.561 --> 00:02:49.262
+Und dann geht das auf MacBook wie auf
+
+69
+00:02:49.262 --> 00:02:51.160
+Windows völlig problemlos,
+
+70
+00:02:51.160 --> 00:02:54.006
+das macht überhaupt keinen Unterschied,
+
+71
+00:02:54.006 --> 00:02:55.028
+einfach laden,
+
+72
+00:02:55.028 --> 00:02:57.510
+die Desktop-Applikation aufmachen,
+
+73
+00:02:57.510 --> 00:03:00.211
+schnell euer Abo buchen und dann, ja,
