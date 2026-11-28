@@ -33,6 +33,10 @@ MEDIA_DEMUXERS = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,wav,ogg,flac,aac,avi
 SAFE_INPUT = ["-protocol_whitelist", "file", "-format_whitelist", MEDIA_DEMUXERS]
 
 
+class SourceError(ValueError):
+    """A problem with the video the user gave us; the message is written for them and shown as is."""
+
+
 def kind(url: str) -> str:
     if url.startswith(UPLOAD_PREFIX) and ".." not in url:
         return "upload"
@@ -40,7 +44,7 @@ def kind(url: str) -> str:
         return "youtube"
     if urlparse(url).scheme in ("http", "https"):
         return "link"
-    raise ValueError("Use an uploaded file, a public link to a media file, or a YouTube link.")
+    raise SourceError("Use an uploaded file, a public link to a media file, or a YouTube link.")
 
 
 def video_id(url: str) -> str:
@@ -95,10 +99,10 @@ def _public(url: str) -> None:
     """Refuse links that resolve to private, loopback, link-local (metadata server) or otherwise internal hosts."""
     u = urlparse(url)
     if u.scheme not in ("http", "https") or not u.hostname:
-        raise ValueError("Use an http(s) link.")
+        raise SourceError("Use an http(s) link.")
     for info in socket.getaddrinfo(u.hostname, u.port or (443 if u.scheme == "https" else 80)):
         if not ipaddress.ip_address(info[4][0]).is_global:
-            raise ValueError("That link points to a private address.")
+            raise SourceError("That link points to a private address.")
 
 
 def _download_link(url: str, dst: Path) -> None:
@@ -115,10 +119,10 @@ def _download_link(url: str, dst: Path) -> None:
                 for chunk in r.iter_bytes(1 << 20):
                     n += len(chunk)
                     if n > MAX_BYTES:
-                        raise ValueError("The file is larger than 2 GB.")
+                        raise SourceError("The file is larger than 2 GB.")
                     f.write(chunk)
             return
-    raise ValueError("Too many redirects.")
+    raise SourceError("Too many redirects.")
 
 
 def _file(url: str, run_dir: Path, max_sec: float | None) -> dict:
@@ -136,10 +140,10 @@ def _file(url: str, run_dir: Path, max_sec: float | None) -> dict:
     probe = json.loads(subprocess.run(["ffprobe", "-v", "error", *SAFE_INPUT, "-print_format", "json", "-show_format",
                                        "-show_streams", str(raw_p)], capture_output=True, text=True).stdout or "{}")
     if not probe.get("format"):
-        raise ValueError("That file isn't a video or audio format we can read.")
+        raise SourceError("That file isn't a video or audio format we can read.")
     streams = probe.get("streams", [])
     if not any(s.get("codec_type") == "audio" for s in streams):
-        raise ValueError("The file has no audio track.")
+        raise SourceError("The file has no audio track.")
     cut = ["-t", str(max_sec + 2)] if max_sec else []
     mp4 = run_dir / "source.mp4"
     if any(s.get("codec_type") == "video" for s in streams):
@@ -169,9 +173,9 @@ def fetch(url: str, run_dir: Path, max_sec: float | None = None) -> dict:
     raw = _youtube(url, run_dir, max_sec) if kind(url) == "youtube" else _file(url, run_dir, max_sec)
     duration = raw.get("duration")
     if raw.get("is_live") or raw.get("live_status") in {"is_live", "is_upcoming", "post_live"}:
-        raise ValueError("Live streams are not supported. Use a finished video with a known duration.")
+        raise SourceError("Live streams are not supported. Use a finished video with a known duration.")
     if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration <= 0:
-        raise ValueError("This video's duration is unavailable. Use a finished video with a known duration.")
+        raise SourceError("This video's duration is unavailable. Use a finished video with a known duration.")
     for args, name in ((["-ac", "2", "-ar", "48000"], "source.wav"),
                        (["-ac", "1", "-ar", "16000", "-c:a", "flac"], "source.stt.flac")):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(run_dir / "source.mp4"), "-vn",
