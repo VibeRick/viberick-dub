@@ -231,7 +231,7 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
     (out / f"subs.{lang}.srt").write_text(srt)
     (out / f"subs.{lang}.vtt").write_text(subs.vtt(srt))
     if (run_dir / "source.mp4").exists():
-        _ff("-i", str(run_dir / "source.mp4"), "-i", str(out / f"dub.{lang}.m4a"), "-map", "0:v", "-map", "1:a",
+        _ff("-i", str(run_dir / "source.mp4"), "-i", str(out / f"dub.{lang}.m4a"), "-map", "0:v?", "-map", "1:a",   # "?" = audio-only uploads still get a playable mp4
             "-c", "copy", "-movflags", "+faststart", str(out / f"video.{lang}.mp4"))
     rep = {"lang": lang, "src": src, "lines": len(rows), "ok": sum(r["ok"] for r in rows),
            "first_pass_ok": sum(1 for r in rows if [a["do"] for a in r["actions"]].count("check") == 1 and r["ok"]),
@@ -376,7 +376,7 @@ def _place_v2(run_dir, us, rows, plan, lang, d, total, bed, rep, log) -> dict:
     (out / f"subs.{lang}.srt").write_text(srt)
     (out / f"subs.{lang}.vtt").write_text(subs.vtt(srt))
     if (run_dir / "source.mp4").exists():
-        _ff("-i", str(run_dir / "source.mp4"), "-i", str(out / f"dub.{lang}.m4a"), "-map", "0:v", "-map", "1:a",
+        _ff("-i", str(run_dir / "source.mp4"), "-i", str(out / f"dub.{lang}.m4a"), "-map", "0:v?", "-map", "1:a",   # "?" = audio-only uploads still get a playable mp4
             "-c", "copy", "-movflags", "+faststart", str(out / f"video.{lang}.mp4"))
     rep = {**rep, "lines": len(rows), "ok": sum(r["ok"] for r in rows), **drift}
     (d.parent / f"{lang}.json").write_text(json.dumps({"report": rep, "rows": rows}, ensure_ascii=False, indent=1))
