@@ -820,7 +820,7 @@ function renderTranscript() {
   const tx = $("#tx"), dubbed = state.track !== "orig";
   $("#line-dock").prepend($("#line-detail"));
   const fixedCount = rs.filter(r => !r.ok || repaired(r)).length;
-  $("#only-label").textContent = `Fixed or flagged by the agent · ${fixedCount}`;
+  $("#only-label").textContent = `Fixed in ${l === "orig" ? "this track" : LANG[l] || l} · ${fixedCount}`;
   const only = $("#only-fixed").checked;
   tx.innerHTML = rs.map((r, i) => {
     if (only && r.ok && !repaired(r) && !(state.picked && i === state.selected)) return "";
@@ -868,7 +868,8 @@ $("#video").addEventListener("error", () => {
 });
 
 function renderTimeline() {
-  const ls = Object.keys(state.lines);
+  const want = state.job?.langs || [];
+  const ls = Object.keys(state.lines).sort((a, b) => ((want.indexOf(a) + 1) || 99) - ((want.indexOf(b) + 1) || 99));
   if (!ls.length) return;
   $("#timeline-wrap").hidden = false;
   const d = duration();
@@ -1276,7 +1277,7 @@ function renderStats() {
   const recovered = Number.isFinite(first) ? ok - first : fixed;
   $("#stats").innerHTML = [
     [`${ok}/${all}`, "lines passed the listening check"],
-    [`${recovered}`, "fixed by the agent"],
+    [`${recovered}`, "fixed by the agent, all languages"],
     [`${all-ok}`, "need you"],
     [mmss(r.sec_total), preparedSource ? "local validation" : serialValidation ? "serial validation" : "start to finish"]
   ].map(([n, l], i) => i === 1 && fixed ? `<button type="button" class="stat go" id="show-fixed" title="Show the lines the agent fixed"><b>${esc(n)}</b><span>${l} · <u>show</u></span></button>` : `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");

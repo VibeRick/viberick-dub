@@ -724,3 +724,16 @@ body.dragging .drop { background: var(--s2); }
 }
 .wins { margin: 0 0 24px; }
 .wins b { color: var(--ink); }
+
+/* studio on touch screens and phones */
+@media (hover: none) { .abhint { display: none !important; } }
+@media (max-width: 900px) {
+  .deck { flex-wrap: wrap; }
+  .tracks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; flex-basis: 100%; padding-bottom: 2px; }
+  .tracks::-webkit-scrollbar { display: none; }
+  .tracks button { flex: none; }
+}
+@media (max-width: 600px) {
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .stat span { white-space: normal; }
+}
