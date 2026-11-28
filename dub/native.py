@@ -180,10 +180,11 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
         events.log(run_dir, "line", lang=lang, id=x["u"]["id"], do=do, **kw)
 
     tfile = d / "native.texts.json"
-    if tfile.exists():
-        d2 = json.loads(tfile.read_text())
-    else:
-        d2 = _ask(
+    d2 = json.loads(tfile.read_text()) if tfile.exists() else None
+    if d2 and sum(1 for t in d2.get("lines", []) if t.get("text", "").strip()) < len(L):
+        d2 = None   # an incomplete answer cached by an older build: ask again
+    for _ in range(3 if d2 is None else 0):   # the model sometimes stops after a few lines: ask again, keep every line it gave
+        got = _ask(
             f"You adapt a {sname} YouTube video into {lname} for a dub.\n\n<context>\n{D['context']}\nTone: {D['tone']}\n</context>\n\n"
             f"<channel>\n{_meta(info)}\n</channel>\n\n<instructions>\n"
             f"note: first, as a dubbing director would: register = how the speaker should address the audience in {lname}; culture = things in "
@@ -201,6 +202,15 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
                     "required": ["register", "culture"]},
                 "lines": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "integer"}, "text": {"type": "string"}},
                                                      "required": ["id", "text"]}}}, "required": ["note", "lines"]}, think="medium")
+        if d2 is None:
+            d2 = got
+        else:
+            have = {t["id"] for t in d2["lines"] if t.get("text", "").strip()}
+            d2["lines"] += [t for t in got.get("lines", []) if t["id"] not in have and t.get("text", "").strip()]
+        if {t["id"] for t in d2["lines"] if t.get("text", "").strip()} >= {x["u"]["id"] for x in L}:
+            break
+        events.log(run_dir, "retranslate", lang=lang, have=len(d2["lines"]), lines=len(L))
+    if d2 and sum(1 for x in L if any(t["id"] == x["u"]["id"] and t.get("text", "").strip() for t in d2["lines"])) == len(L):
         tfile.write_text(json.dumps(d2, ensure_ascii=False, indent=1))
     tr = {t["id"]: t["text"].strip() for t in d2["lines"]}
     if sum(1 for x in L if tr.get(x["u"]["id"])) < 0.9 * len(L):

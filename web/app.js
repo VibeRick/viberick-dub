@@ -1303,6 +1303,8 @@ function evText(e) {
       return ["stage", `Brief: ${e.terms} term rules · ${String(e.summary).split(". ")[0]}.`];
     case "directed":
       return ["stage", `Gemini 4 watched the video and made ${e.lines} lines, one complete thought each · tone: ${e.tone}`];
+    case "retranslate":
+      return ["stage", `${L}Gemini answered ${e.have} of ${e.lines} lines; asked again for the rest`];
     case "native_fallback":
       return ["stage", `${L}the classic engine took over${e.stage ? " (" + e.stage + ")" : ""}`];
     case "translated":
