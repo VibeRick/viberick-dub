@@ -26,6 +26,11 @@ _YT = re.compile(r"^https?://([a-z0-9-]+\.)?(youtube\.com|youtu\.be)/", re.I)
 UPLOAD_BUCKET = os.environ.get("DUB_UPLOAD_BUCKET", "viberick-dub-uploads")
 UPLOAD_PREFIX = f"gs://{UPLOAD_BUCKET}/uploads/"
 MAX_BYTES = 2 * 1024 ** 3
+# Untrusted files are opened only by these demuxers, over the local-file protocol only. Playlist and script
+# formats (hls, concat, ffmetadata, subtitles …) can make ffmpeg read other files on the box, including
+# /proc/self/environ, which holds the API keys, so they never get a chance to load.
+MEDIA_DEMUXERS = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,wav,ogg,flac,aac,avi,mpegts,asf"
+SAFE_INPUT = ["-protocol_whitelist", "file", "-format_whitelist", MEDIA_DEMUXERS]
 
 
 def kind(url: str) -> str:
@@ -128,8 +133,10 @@ def _file(url: str, run_dir: Path, max_sec: float | None) -> dict:
             obj).download_to_filename(raw_p)
     else:
         _download_link(url, raw_p)
-    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format",
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", *SAFE_INPUT, "-print_format", "json", "-show_format",
                                        "-show_streams", str(raw_p)], capture_output=True, text=True).stdout or "{}")
+    if not probe.get("format"):
+        raise ValueError("That file isn't a video or audio format we can read.")
     streams = probe.get("streams", [])
     if not any(s.get("codec_type") == "audio" for s in streams):
         raise ValueError("The file has no audio track.")
@@ -137,13 +144,13 @@ def _file(url: str, run_dir: Path, max_sec: float | None) -> dict:
     mp4 = run_dir / "source.mp4"
     if any(s.get("codec_type") == "video" for s in streams):
         # Copy when the codecs fit an mp4; otherwise re-encode once (H.264/AAC) so the player and muxer can use it.
-        if subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw_p), *cut, "-map", "0:v:0", "-map", "0:a:0",
+        if subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *SAFE_INPUT, "-i", str(raw_p), *cut, "-map", "0:v:0", "-map", "0:a:0",
                            "-c", "copy", "-movflags", "+faststart", str(mp4)]).returncode != 0:
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw_p), *cut, "-map", "0:v:0", "-map", "0:a:0",
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *SAFE_INPUT, "-i", str(raw_p), *cut, "-map", "0:v:0", "-map", "0:a:0",
                             "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", "-movflags", "+faststart", str(mp4)],
                            check=True)
     else:  # audio only: still produce source.mp4 so later steps find the audio in one place
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw_p), *cut, "-vn", "-c:a", "aac", str(mp4)],
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *SAFE_INPUT, "-i", str(raw_p), *cut, "-vn", "-c:a", "aac", str(mp4)],
                        check=True)
     raw_p.unlink()
     title = Path(name).stem.replace("_", " ")[:120] or "Uploaded video"

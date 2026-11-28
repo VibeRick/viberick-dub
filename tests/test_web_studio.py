@@ -38,6 +38,7 @@ assert.equal(parsePendingCreate(JSON.stringify({...pending,ownerToken:'short'}))
 assert.equal(makePendingCreate(canonical,pending,()=>{throw Error('must reuse')},()=>{throw Error('must reuse')}),pending);
 assert.notEqual(makePendingCreate(canonicalCreateBody('https://youtu.be/new',['en']),pending,()=> 'request-two',()=>new Uint8Array(32).fill(171)).key,pending.key);
 const recordedMode=false;
+const demoHeaders=()=>({});
 const PENDING_CREATE_KEY='pending';
 let pendingCreate=null,creating=false;
 const elements=new Map();
@@ -129,3 +130,10 @@ assert.equal(languageOutcome(job,'en',{rows:[{ok:true},{}]}).flags,1);
 assert.equal(languageOutcome({...job,report:{failures:[{lang:'ja'}]}},'ja').label,'Unavailable');
 '''
     subprocess.run([shutil.which("node"), "-e", script], check=True, capture_output=True, text=True)
+
+
+def test_upload_put_sends_back_the_signed_headers_and_presenter_key():
+    """The signed PUT URL covers x-goog-content-length-range; dropping it makes every upload fail with 403."""
+    js = (Path(__file__).resolve().parents[1] / "web" / "app.js").read_text()
+    assert "Object.entries(u.headers || {}).forEach(([k, v]) => x.setRequestHeader(k, v))" in js
+    assert '"/api/uploads", {method: "POST", headers: {"Content-Type": "application/json", ...demoHeaders()}' in js

@@ -41,6 +41,19 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
   "'": "&#39;"
 } [c]));
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2,"0")}`;
+// Presenter key: open the site once with ?key=… and later requests skip the shared daily caps.
+const DEMO_KEY = (() => {
+  try {
+    const q = new URLSearchParams(location.search), k = q.get("key");
+    if (k) {
+      localStorage.setItem("dub-demo-key", k);
+      q.delete("key");
+      history.replaceState({}, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+    }
+    return localStorage.getItem("dub-demo-key") || "";
+  } catch { return ""; }
+})();
+const demoHeaders = () => DEMO_KEY ? {"X-Demo-Key": DEMO_KEY} : {};
 const safeUrl = value => {
   if (typeof value !== "string" || !value.trim()) return "";
   try {
@@ -173,6 +186,7 @@ async function createFromBody(requestBody) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...demoHeaders(),
         "Idempotency-Key": saved.key,
         "X-Job-Token": saved.ownerToken
       },
@@ -205,7 +219,7 @@ async function uploadFile(file) {
   $("#go").disabled = true;
   try {
     const type = file.type || "application/octet-stream";
-    const r = await fetch("/api/uploads", {method: "POST", headers: {"Content-Type": "application/json"},
+    const r = await fetch("/api/uploads", {method: "POST", headers: {"Content-Type": "application/json", ...demoHeaders()},
       body: JSON.stringify({filename: file.name, content_type: type, size: file.size})});
     const u = await r.json();
     if (!r.ok) throw Error(typeof u.detail === "string" ? u.detail : "Could not start the upload.");
@@ -213,6 +227,8 @@ async function uploadFile(file) {
       const x = new XMLHttpRequest();
       x.open("PUT", u.upload_url);
       x.setRequestHeader("Content-Type", u.content_type);
+      // The signed URL covers these headers (the approved size), so the PUT must send them back unchanged.
+      Object.entries(u.headers || {}).forEach(([k, v]) => x.setRequestHeader(k, v));
       x.upload.onprogress = e => { if (e.lengthComputable) status.textContent = `Uploading ${file.name}… ${Math.round(e.loaded / e.total * 100)}%`; };
       x.onload = () => x.status < 300 ? resolve() : reject(Error(`Upload failed (${x.status}).`));
       x.onerror = () => reject(Error("Upload failed. Check the connection and try again."));
@@ -914,6 +930,7 @@ function renderEditor(r, l) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...demoHeaders(),
         "X-Job-Token": token
       },
       body: JSON.stringify(body)

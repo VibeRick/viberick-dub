@@ -80,3 +80,21 @@ def test_youtube_with_proxy_never_tries_direct(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError):
         fetch.fetch("https://youtu.be/bc3_IC_5P_I", tmp_path)
     assert calls and all("--proxy" in c for c in calls)
+
+
+def test_untrusted_files_open_only_with_media_demuxers(tmp_path, monkeypatch):
+    """A playlist disguised as a video must not get ffmpeg to read other files on the box."""
+    import shutil
+    import pytest
+    if not shutil.which("ffprobe"):
+        pytest.skip("ffprobe not installed")
+    secret = tmp_path / "secret.txt"
+    secret.write_text("GEMINI_API_KEY=x")
+    evil = tmp_path / "in" / "evil.mp4"
+    evil.parent.mkdir()
+    evil.write_text(f"ffconcat version 1.0\nfile '{secret}'\n")
+    monkeypatch.setattr(fetch, "_download_link", lambda url, dst: shutil.copy(evil, dst))
+    run = tmp_path / "run"
+    run.mkdir()
+    with pytest.raises(ValueError, match="format"):
+        fetch._file("https://example.com/evil.mp4", run, None)
