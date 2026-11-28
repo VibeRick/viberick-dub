@@ -16,3 +16,21 @@ Reading:
 - Pauses kept falls in both new-build runs. Watch it as a guard metric.
 
 Landing: `web/index.html` `.gap` block shows these, labelled "in testing".
+
+## Product run, Gemini 4 engine (2026-11-28 22:08 KST)
+
+Job `ObxjRToDAa0-58e8879b338e5cb6` on the dev worker (`DUB_ENGINE=native`), Jaeho's tutorial, first 3 min, 7 languages.
+Gap = `silent_while` from `quality-eval/yt-autodub/vad_sync.py` (job `vocals.wav` vs `dub/<lang>.voice.wav`, from the job workspace).
+
+| Language | Previous engine (job ObxjRToDAa0-ad1a91) | Gemini 4 engine | IoU new |
+|---|---|---|---|
+| en | 26.0% | 17.0% | 0.726 |
+| zh-Hans | 25.4% | 12.1% | 0.778 |
+| ms | 25.4% | 13.9% | 0.758 |
+| ta | 26.4% | 14.2% | 0.758 |
+| hi | – | 15.0% | 0.747 |
+| es | – | 15.5% | 0.743 |
+| ja | – | 13.3% | 0.762 |
+
+Same four languages: mean 25.8% before, 14.3% now. Job report: 149/154 lines on time, line fill 94–96%, 93 rewrites kept,
+12:31 start to finish. One run (n=1).

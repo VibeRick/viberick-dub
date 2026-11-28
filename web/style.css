@@ -767,3 +767,5 @@ body.dragging .drop { background: var(--s2); }
 @keyframes tk-in { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .wp .tk-bar i, .wp .tk li, .wp .fitbar i { animation: none !important; } }
 @media (max-width: 600px) { .tk li { grid-template-columns: 7.5em 1fr 3.2em; } }
+.gap-same { margin: 14px 0 0; font-size: 15px; color: var(--ink-2); }
+.gap-same b { color: var(--ink); font-weight: 600; }

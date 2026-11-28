@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r28">
+<link rel="stylesheet" href="style.css?v=r29">
 </head>
 <body>
 <header class="bar">
@@ -150,7 +150,7 @@
             </div>
             <div class="voice">
               <div><b>0.80</b><span>How closely the voice in the video matched the consent recording. Below the bar, the clone is not used.</span></div>
-              <div><b>94–96%</b><span>Of the time you talk, the dub is talking too. Seven languages, same clip.</span></div>
+              <div><b>94–96%</b><span>How long each dubbed line runs against the time you took to say it. Seven languages.</span></div>
             </div>
           </div>
           <div class="wp" role="tabpanel" hidden>
@@ -218,7 +218,7 @@
     <section id="measured">
       <div class="sh"><h2>Measured, not eyeballed</h2></div>
       <div class="st-facts wins">
-        <div><b>94–96%</b><span>of the speaker’s talking time filled by the dub, in all seven languages</span></div>
+        <div><b>94–96%</b><span>of each line’s time matched by its dub, in all seven languages</span></div>
         <div><b>Hears and sees</b><span>“파이플릭” on the audio became “VibeRick” from the screen</span></div>
         <div><b>Measured, rewritten</b><span>Each miss goes back with its seconds</span></div>
       </div>
@@ -230,19 +230,21 @@
         <ol class="gap-bars">
           <li><span>A top creator's uploaded professional dubs<small>2 language pairs</small></span><i style="--w:26.7%"></i><b>8%</b></li>
           <li><span>YouTube auto-dub<small>12 pairs, ranges 0–29%</small></span><i style="--w:50%"></i><b>15%</b></li>
-          <li class="now"><span>VibeRick Dub, live build<small>4 pairs, measured on the same clips as their dubs</small></span><i style="--w:72%"></i><b>19–24%</b></li>
-          <li class="next"><span>VibeRick Dub, Gemini 4 engine<small>Same NASA podcast into Korean: 22.9% on the live build</small></span><i style="--w:35.7%"></i><b>10.7%</b></li>
+          <li class="now"><span>VibeRick Dub, previous engine<small>8 pairs: two NASA clips, and my tutorial in 4 languages</small></span><i style="--w:75%"></i><b>19–26%</b></li>
+          <li class="next"><span>VibeRick Dub, Gemini 4 engine<small>8 pairs: my tutorial in 7 languages from one real job, and the NASA podcast</small></span><i style="--w:46.7%"></i><b>11–17%</b></li>
         </ol>
+        <p class="gap-same"><b>Same video, same four languages:</b> 26% before, 14% now.</p>
         <small class="gap-note">Same speech detector for every system. Third-party videos measured, never shown.</small>
       </div>
       <div class="speed">
         <p class="wp-k">Wall-clock time on Cloud Run, real jobs</p>
         <ol>
-          <li><span>25-second clip → 1 language</span><i style="--w:17.3%"></i><time>1:35</time></li>
-          <li><span>3-minute explainer → 2 languages</span><i style="--w:75.8%"></i><time>6:56</time></li>
-          <li><span>3-minute two-host podcast → 3 languages</span><i style="--w:99.6%"></i><time>9:07</time></li>
-          <li><span>3-minute tutorial → 4 languages</span><i style="--w:100%"></i><time>9:09</time></li>
-          <li class="gpu"><span>Same tutorial, separation on an L4 GPU</span><i style="--w:84.8%"></i><time>7:46</time></li>
+          <li><span>25-second clip → 1 language</span><i style="--w:12.6%"></i><time>1:35</time></li>
+          <li><span>3-minute explainer → 2 languages</span><i style="--w:55.4%"></i><time>6:56</time></li>
+          <li><span>3-minute two-host podcast → 3 languages</span><i style="--w:72.8%"></i><time>9:07</time></li>
+          <li><span>3-minute tutorial → 4 languages</span><i style="--w:73.1%"></i><time>9:09</time></li>
+          <li class="gpu"><span>Same tutorial, separation on an L4 GPU</span><i style="--w:62%"></i><time>7:46</time></li>
+          <li class="gpu"><span>Same tutorial → 7 languages, Gemini 4 engine</span><i style="--w:100%"></i><time>12:31</time></li>
         </ol>
       </div>
     </section>
@@ -372,7 +374,7 @@ Code 我们就来动手做个个人主页吧</pre>
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r28"></script>
-<script type="module" src="app.js?v=r28"></script>
+<script type="module" src="showcase.js?v=r29"></script>
+<script type="module" src="app.js?v=r29"></script>
 </body>
 </html>
