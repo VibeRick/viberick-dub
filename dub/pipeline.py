@@ -471,7 +471,8 @@ def main(url: str, to: list[str] | None = None, max_sec: float | None = None, se
     if TIMING_V2 and (run_dir / "vocals.wav").exists():   # align the source while the cast and brief are made
         ThreadPoolExecutor(1).submit(_source_phrases, run_dir, us, src)
     consent = config.ACTIVE["voice"] == config.VOICE_ID
-    cast = _cached(run_dir / "cast.json", lambda: speakers.cast(us, vocals, config.VOICE_ID, consent, run_dir))
+    cast = _cached(run_dir / "cast.json", lambda: speakers.cast(us, vocals, config.VOICE_ID, consent, run_dir,
+                                                                   native.people(run_dir) if directed else None))
     for u in us:
         u["voice"] = cast[u.get("spk") or "1"]["voice"]
     events.log(run_dir, "cast", speakers=[{"spk": s, **c} for s, c in cast.items()])

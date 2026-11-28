@@ -126,20 +126,27 @@ def fold_slivers(units: list[dict]) -> list[dict]:
     return units
 
 
-def cast(units: list[dict], vocals: Path | None, clone: str, consent: bool, run_dir: Path) -> dict[str, dict]:
+def cast(units: list[dict], vocals: Path | None, clone: str, consent: bool, run_dir: Path,
+         picks: dict[str, dict] | None = None) -> dict[str, dict]:
     """{spk: {"voice", "why", "seconds", "match"}}. Consent is two locks: the channel has a consent recording
-    on file, and the speaker's voice verifies against it. Gemini casts presets for everyone else."""
+    on file, and the speaker's voice verifies against it. Everyone else gets a preset: the director's pick (picks) when it
+    watched the video, otherwise Gemini listens to a few seconds of the speaker."""
     scores = verify_speakers(units, vocals, run_dir) if consent else None
     base = default_cast(units, clone, consent, scores=scores)
     tt = talk_time(units)
     out = {s: {"voice": v, "why": "creator's cloned voice (consent on file, voice verified)" if v == clone
                else "rotation", "seconds": round(tt[s], 1),
                **({"match": scores[s]} if scores and s in scores else {})} for s, v in base.items()}
+    taken = {v for v in base.values() if v == clone}
+    for s, row in out.items():   # the director saw and heard the speakers: its choice needs no second listen
+        pick = (picks or {}).get(s)
+        if row["voice"] != clone and pick and pick.get("voice") in PRESETS and pick["voice"] not in taken:
+            row.update(voice=pick["voice"], why=pick.get("why") or "director", by="director")
+            taken.add(pick["voice"])
     if not vocals or not vocals.exists():
         return out
-    taken = {v for v in base.values() if v == clone}
     for s, row in out.items():
-        if row["voice"] == clone:
+        if row["voice"] == clone or row.get("by") == "director":
             continue
         smp = _sample(vocals, units, s, run_dir / f"spk_{s}.ogg")
         if not smp:

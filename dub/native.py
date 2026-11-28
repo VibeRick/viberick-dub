@@ -21,7 +21,7 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 
-from . import config, events, rate, voice
+from . import config, events, rate, speakers, voice
 
 MODEL = os.environ.get("DUB_NATIVE_MODEL", "gemini-4-hydrogen")
 MAX_SEC = float(os.environ.get("DUB_NATIVE_MAX_SEC", "600"))   # longer videos use the classic engine (the clip is sent inline)
@@ -107,7 +107,11 @@ def direct(run_dir: Path, words: list[dict], info: dict, src: str, total: float)
         "do not end a line; never end one before its verb arrives. Usually 2-12 seconds, never over 20. One speaker per line: when "
         "another person starts talking, start a new line. When the speaker stops for more than 1 second inside a sentence and each "
         "part can be said on its own (items of a list, a beat for effect), make the parts separate lines, so the dub pauses where the "
-        "speaker does. speaker = the label of who says it.\n"
+        "speaker does. speaker = the label of who says it. The labels come from the "
+        "recogniser and can be wrong: it sometimes gives one person two labels. Look at who is talking and use ONE label for each real "
+        "person, the label that person had first.\n"
+        f"people: every real person who speaks, once. speaker = their label. voice = the dubbing voice from this list closest to how they "
+        f"look and sound (gender first, then age and energy), a different voice for each person: {speakers.PRESETS}. why: one short phrase.\n"
         f"text: what the speaker meant in that line, in clean {name}. Fix misheard words from what you hear and see; write names and brands "
         "in their official spelling. Remove fillers and false starts. Keep every fact, the tense, and how sure or modest the speaker sounds.\n"
         "style: empty when the line is said in the video's usual tone. Fill it only when the voice clearly changes for that line: a short "
@@ -116,6 +120,8 @@ def direct(run_dir: Path, words: list[dict], info: dict, src: str, total: float)
         "tone: the voice across the video, as 2-5 English words a voice actor could follow. Tone only, never speed.\n</instructions>\n\n<words>\n"
         + "\n".join(f'{w["i"]}|{w["w"]}|{w["s"]}|{w["spk"]}' for w in W) + "\n</words>",
         {"type": "object", "properties": {"context": {"type": "string"}, "tone": {"type": "string"},
+            "people": {"type": "array", "items": {"type": "object", "properties": {"speaker": {"type": "string"},
+                "voice": {"type": "string", "enum": list(speakers.PRESETS)}, "why": {"type": "string"}}, "required": ["speaker", "voice"]}},
             "lines": {"type": "array", "items": {"type": "object", "properties": {
                 "first_word": {"type": "integer"}, "last_word": {"type": "integer"}, "speaker": {"type": "string"},
                 "text": {"type": "string"}, "style": {"type": "string"}}, "required": ["first_word", "last_word", "speaker", "text"]}}},
@@ -139,9 +145,18 @@ def direct(run_dir: Path, words: list[dict], info: dict, src: str, total: float)
         u["id"] = i
         nxt = us[i + 1]["start"] if i + 1 < len(us) else total
         u["slot"] = round(max(0.6, min(nxt, u["end"] + 0.8, total) - u["start"]), 3)
-    cache.write_text(json.dumps({"context": d1["context"], "tone": d1["tone"], "model": MODEL, "units": us}, ensure_ascii=False, indent=1))
+    used = {u["spk"] for u in us}
+    people = {x["speaker"]: {"voice": x["voice"], "why": (x.get("why") or "chosen by the director from the video")[:120]}
+              for x in d1.get("people") or [] if x.get("speaker") in used}
+    cache.write_text(json.dumps({"context": d1["context"], "tone": d1["tone"], "model": MODEL, "people": people, "units": us}, ensure_ascii=False, indent=1))
     events.log(run_dir, "directed", lines=len(us), tone=d1["tone"])
     return us
+
+
+def people(run_dir: Path) -> dict:
+    """{speaker label: {"voice", "why"}} as the director cast them while watching the video."""
+    f = run_dir / "direct.json"
+    return json.loads(f.read_text()).get("people") or {} if f.exists() else {}
 
 
 def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dict]:
