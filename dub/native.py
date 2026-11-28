@@ -35,6 +35,22 @@ _client = None
 _lock = threading.Lock()
 
 
+ROUNDS = (1, 2, 3)   # rewrite rounds for lines still off their time
+
+
+def _trim(path: Path) -> float:
+    """Cut leading and trailing silence off a take (keeps 20 ms / 60 ms) and return its new length in seconds."""
+    tmp = path.with_suffix(".trim.wav")
+    edge = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence={k}:detection=peak"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-af",
+                    f"{edge.format(k=0.02)},areverse,{edge.format(k=0.06)},areverse", "-c:a", "pcm_s16le", str(tmp)], check=True)
+    if voice.duration(tmp) > 0.2:
+        tmp.replace(path)
+    else:
+        tmp.unlink(missing_ok=True)
+    return round(voice.duration(path), 2)
+
+
 def enabled(total: float) -> bool:
     return os.environ.get("DUB_ENGINE", "") == "native" and total <= MAX_SEC
 
@@ -138,8 +154,9 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
         goal = round(u["end"] - u["start"], 2)   # how long the speaker takes for this line, pauses included
         nxt = next((y["start"] for y in us[i + 1:] if y.get("spk") == u.get("spk")), u["end"] + 0.6)
         room = max(nxt - 0.12 - u["start"], 0.3)
-        L.append({"u": u, "goal": goal, "lo": min(0.90 * goal, 0.9 * room), "hi": min(1.05 * goal, 0.97 * room),
-                  "aim": min(0.98 * goal, 0.95 * room), "acts": []})
+        # aim at the whole line: the dub should end where the speaker ends (it starts where the speaker starts)
+        L.append({"u": u, "goal": goal, "lo": min(0.94 * goal, 0.92 * room), "hi": min(1.06 * goal, 0.99 * room),
+                  "aim": min(1.0 * goal, 0.97 * room), "acts": []})
 
     def act(x, do, **kw):
         x["acts"].append({"do": do, **kw})
@@ -182,7 +199,8 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
     def speak(x, text, pace, path):
         key = f'{lang}@{pace}@{x["u"].get("style", "")}'
         config.LANGS[key] = config.LANGS[lang] + PACES[pace][0] + f', voice: {x["u"].get("style") or D["tone"]}'
-        return round(voice.synth(text, path, voice_id=x["u"].get("voice"), lang=key), 2)
+        voice.synth(text, path, voice_id=x["u"].get("voice"), lang=key)
+        return _trim(path)   # measured without the silence the voice leaves before and after the words
 
     def first(x, pace="normal"):
         again_ = "dur" in x
@@ -200,7 +218,7 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
     with ThreadPoolExecutor(12) as ex:
         list(ex.map(lambda x: first(x, pace), rest))
     rounds = [{"round": "pace", "probe_lines": len(probe), "probe_ratio": round(whole, 3), "pace": pace, "rewritten": 0, "spoken": len(rest), "kept": len(rest)}]
-    for rnd in (1, 2):
+    for rnd in ROUNDS:
         whole = sum(x["dur"] for x in live) / sum(x["aim"] for x in live)
         new_pace = pace     # only the lines still off, rewritten by their own measured difference
         todo = [x for x in live if off(x, x["dur"])]
