@@ -2,8 +2,8 @@
 
   direct()  once per video: Gemini watches the clip and groups Chirp's words into lines by word index, with the
             video's context and tone. The code turns the indexes into seconds, so no time is ever written by a model.
-  dub()     once per language: translate every line once -> speak every line -> measure.
-            Whole dub too short or too long: every line again at one other pace, same words.
+  dub()     once per language: translate every line once -> speak the first four lines and measure them ->
+            one pace for the video (slightly faster / normal / slightly slower) -> speak every line at that pace.
             Lines still off: text rewritten by the measured difference and spoken again, kept only if closer (twice at most).
             Last: a tempo change of at most 10 %.
 
@@ -184,24 +184,27 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
         config.LANGS[key] = config.LANGS[lang] + PACES[pace][0] + f', voice: {x["u"].get("style") or D["tone"]}'
         return round(voice.synth(text, path, voice_id=x["u"].get("voice"), lang=key), 2)
 
-    def first(x):
-        x["dur"] = speak(x, x["tr"], "normal", raw(x))
-        act(x, "synth", dur=x["dur"], slot=x["u"]["slot"], pre=False)
+    def first(x, pace="normal"):
+        again_ = "dur" in x
+        x["dur"] = speak(x, x["tr"], pace, raw(x))
+        act(x, "resynth" if again_ else "synth", dur=x["dur"], slot=x["u"]["slot"], pre=False, pace=pace)
 
+    # Pace from the first four lines: on nine measured runs they chose the same pace as speaking the whole video did,
+    # so the rest is spoken once, already at that pace.
+    probe = [x for x in live if x["goal"] >= MINFIT][:4]
     with ThreadPoolExecutor(12) as ex:
-        list(ex.map(first, live))
-    pace, rounds = "normal", []
-    for rnd in ("pace", 1, 2):
-        whole = sum(x["dur"] for x in live) / sum(x["aim"] for x in live)   # 1.0 = the dub takes as long as the speakers do
-        if rnd == "pace":   # every line again at one other pace, same words
-            new_pace = min(PACES, key=lambda p: (abs(whole * PACES[p][1] - 1), p != "normal"))
-            if new_pace == pace:
-                continue
-            todo, new = [], {x["u"]["id"]: x["tr"] for x in live}
-        else:               # only the lines still off, rewritten by their own measured difference
-            new_pace = pace
-            todo = [x for x in live if off(x, x["dur"])]
-            new = {x["u"]["id"]: x["tr"] for x in todo}
+        list(ex.map(first, probe))
+    whole = sum(x["dur"] for x in probe) / sum(x["aim"] for x in probe) if probe else 1.0   # 1.0 = as long as the speakers take
+    pace = min(PACES, key=lambda p: (abs(whole * PACES[p][1] - 1), p != "normal"))
+    rest = live if pace != "normal" else [x for x in live if "dur" not in x]
+    with ThreadPoolExecutor(12) as ex:
+        list(ex.map(lambda x: first(x, pace), rest))
+    rounds = [{"round": "pace", "probe_lines": len(probe), "probe_ratio": round(whole, 3), "pace": pace, "rewritten": 0, "spoken": len(rest), "kept": len(rest)}]
+    for rnd in (1, 2):
+        whole = sum(x["dur"] for x in live) / sum(x["aim"] for x in live)
+        new_pace = pace     # only the lines still off, rewritten by their own measured difference
+        todo = [x for x in live if off(x, x["dur"])]
+        new = {x["u"]["id"]: x["tr"] for x in todo}
         if not new:
             break
         if todo:
