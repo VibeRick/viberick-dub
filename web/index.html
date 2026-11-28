@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r24">
+<link rel="stylesheet" href="style.css?v=r25">
 </head>
 <body>
 <header class="bar">
@@ -238,32 +238,11 @@
     </section>
 
     <section id="measured">
-      <div class="sh"><h2>Measured, not eyeballed</h2><p>Numbers from real cloud jobs.</p></div>
+      <div class="sh"><h2>Measured, not eyeballed</h2></div>
       <div class="st-facts wins">
-        <div><b>95–98%</b><span>of the speaker’s talking time filled by the dub, line by line. 92–97% measured from the waveform. Next build.</span></div>
-        <div><b>Hears and sees</b><span>Gemini takes the audio and video itself. “파이플릭” on the soundtrack became “VibeRick” from the screen.</span></div>
-        <div><b>Measure, rewrite, re-speak</b><span>Up to two rounds per video. Each miss goes back with its seconds, not a guess.</span></div>
-      </div>
-      <div class="meas">
-        <div class="mtable">
-          <p class="wp-k">Same 3-minute NASA podcast into French, three runs each</p>
-          <table>
-            <thead><tr><th></th><th>Slot timing</th><th>Phrase timing <span>(live)</span></th></tr></thead>
-            <tbody>
-              <tr><td>Speech overlap with the original, median</td><td>0.53</td><td><b>0.77</b></td></tr>
-              <tr><td>Pauses in the original kept in the dub</td><td>38%</td><td><b>79%</b></td></tr>
-              <tr><td>Speaker talks while the dub is silent</td><td>46%</td><td><b>27%</b></td></tr>
-              <tr><td>Fillers and reactions kept, of 28</td><td>6</td><td><b>20</b></td></tr>
-            </tbody>
-          </table>
-          <small>Human film and TV dubbing: 0.73 overlap (Brannon et al., 2023).</small>
-        </div>
-        <div class="mcards">
-          <div><b>0</b><span>of 676 lines sped up to fit. Long lines are rewritten, not stretched.</span></div>
-          <div><b>6.9% · 7.0% · 0.0%</b><span>Hindi, Tamil, Spanish dubs transcribed back by Chirp 3</span></div>
-          <div><b>1 worker per video</b><span>Its own Cloud Run Job. Languages run side by side.</span></div>
-          <div><b>$0.04–0.08</b><span>per minute and language, at Google list prices</span></div>
-        </div>
+        <div><b>95–98%</b><span>of the speaker’s talking time filled by the dub</span></div>
+        <div><b>Hears and sees</b><span>“파이플릭” on the audio became “VibeRick” from the screen</span></div>
+        <div><b>Measured, rewritten</b><span>Each miss goes back with its seconds</span></div>
       </div>
       <div class="gap">
         <div class="gap-h">
@@ -276,12 +255,7 @@
           <li class="now"><span>VibeRick Dub, live build<small>4 pairs, measured on the same clips as their dubs</small></span><i style="--w:72%"></i><b>19–24%</b></li>
           <li class="next"><span>Next build, in testing<small>Same NASA podcast into Korean: 22.9% before</small></span><i style="--w:35.7%"></i><b>10.7%</b></li>
         </ol>
-        <div class="gap-how">
-          <div><b>Gemini 4 marks the lines</b><span>like a dubbing director.</span></div>
-          <div><b>One pace per video</b><span>so the voice stays even.</span></div>
-          <div><b>Rewrite what misses</b><span>Tempo moves 10% at most.</span></div>
-        </div>
-        <small class="gap-note">Not 0%: translation changes length, and even professional dubs leave 8%. Silero VAD on the separated voice, 10 ms frames, same metric for every system. Next build: single runs. Third-party videos measured, never shown.</small>
+        <small class="gap-note">Same speech detector for every system. Third-party videos measured, never shown.</small>
       </div>
       <div class="speed">
         <p class="wp-k">Wall-clock time on Cloud Run, real jobs</p>
@@ -299,11 +273,10 @@
       <div class="files">
         <div>
           <h2>Files you can upload tonight</h2>
-          <p>Video, audio track and subtitles for every language.</p>
-          <ul class="flist">
-            <li><code>video.en.mp4</code><span>Picture with the English voice over the original music</span></li>
-            <li><code>dub.en.m4a</code><span>Audio track to add as a YouTube language</span></li>
-            <li><code>subs.en.srt</code> <code>subs.en.vtt</code><span>Subtitles, one per language, plus the original</span></li>
+                    <ul class="flist">
+            <li><code>video.en.mp4</code></li>
+            <li><code>dub.en.m4a</code></li>
+            <li><code>subs.en.srt</code> <code>subs.en.vtt</code></li>
           </ul>
           <a class="pill g" href="?job=ObxjRToDAa0-ad1a91">Open this job and download</a>
         </div>
@@ -421,7 +394,7 @@ Code 我们就来动手做个个人主页吧</pre>
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r24"></script>
-<script type="module" src="app.js?v=r24"></script>
+<script type="module" src="showcase.js?v=r25"></script>
+<script type="module" src="app.js?v=r25"></script>
 </body>
 </html>
