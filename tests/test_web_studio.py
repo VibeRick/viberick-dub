@@ -135,5 +135,5 @@ assert.equal(languageOutcome({...job,report:{failures:[{lang:'ja'}]}},'ja').labe
 def test_upload_put_sends_back_the_signed_headers_and_presenter_key():
     """The signed PUT URL covers x-goog-content-length-range; dropping it makes every upload fail with 403."""
     js = (Path(__file__).resolve().parents[1] / "web" / "app.js").read_text()
-    assert "Object.entries(u.headers || {}).forEach(([k, v]) => x.setRequestHeader(k, v))" in js
+    assert "Object.entries(u.headers || {}).forEach(([k, v]) => { if (!/^(host|content-type)$/i.test(k)) x.setRequestHeader(k, v); })" in js
     assert '"/api/uploads", {method: "POST", headers: {"Content-Type": "application/json", ...demoHeaders()}' in js

@@ -212,37 +212,93 @@ async function createFromBody(requestBody) {
 }
 // Upload: the API signs a PUT URL, the browser sends the file straight to the bucket, and the job then uses
 // the returned gs:// source in place of a link.
+const MAX_UPLOAD = 2 * 1024 ** 3;
+const size = n => n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(1)} GB` : n >= 1024 ** 2 ? `${Math.round(n / 1024 ** 2)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+let uploadXhr = null;
+function clearFile() {
+  uploadXhr?.abort();
+  uploadXhr = null;
+  $("#src").dataset.mode = "";
+  $("#filecard").hidden = true;
+  $("#url").value = "";
+  $("#file").value = "";
+  $("#go").disabled = false;
+}
 async function uploadFile(file) {
-  const status = $("#upload-status");
-  status.hidden = false;
-  status.textContent = `Uploading ${file.name}…`;
+  const status = $("#upload-status"), fill = $("#fc-fill");
+  const audio = file.type.startsWith("audio/") || /\.(mp3|wav|m4a|aac|flac|ogg|opus)$/i.test(file.name);
+  $("#err").hidden = true;
+  if (!audio && !file.type.startsWith("video/") && !/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(file.name)) {
+    $("#err").textContent = "That is not a video or audio file.";
+    $("#err").hidden = false;
+    return;
+  }
+  if (file.size > MAX_UPLOAD) {
+    $("#err").textContent = `That file is ${size(file.size)}. The limit is 2 GB.`;
+    $("#err").hidden = false;
+    return;
+  }
+  uploadXhr?.abort();
+  $("#src").dataset.mode = "file";
+  $("#filecard").hidden = false;
+  $("#filecard").dataset.state = "up";
+  $("#fc-kind").textContent = audio ? "Audio" : "Video";
+  $("#fc-name").textContent = file.name;
+  $("#url").value = "";
+  fill.style.width = "0%";
+  status.textContent = `Uploading · ${size(file.size)}`;
   $("#go").disabled = true;
   try {
     const type = file.type || "application/octet-stream";
     const r = await fetch("/api/uploads", {method: "POST", headers: {"Content-Type": "application/json", ...demoHeaders()},
       body: JSON.stringify({filename: file.name, content_type: type, size: file.size})});
-    const u = await r.json();
+    const u = await r.json().catch(() => ({}));
     if (!r.ok) throw Error(typeof u.detail === "string" ? u.detail : "Could not start the upload.");
     await new Promise((resolve, reject) => {
-      const x = new XMLHttpRequest();
+      const x = uploadXhr = new XMLHttpRequest();
       x.open("PUT", u.upload_url);
       x.setRequestHeader("Content-Type", u.content_type);
       // The signed URL covers these headers (the approved size), so the PUT must send them back unchanged.
-      Object.entries(u.headers || {}).forEach(([k, v]) => x.setRequestHeader(k, v));
-      x.upload.onprogress = e => { if (e.lengthComputable) status.textContent = `Uploading ${file.name}… ${Math.round(e.loaded / e.total * 100)}%`; };
+      Object.entries(u.headers || {}).forEach(([k, v]) => { if (!/^(host|content-type)$/i.test(k)) x.setRequestHeader(k, v); });
+      x.upload.onprogress = e => { if (!e.lengthComputable) return; const pct = Math.round(e.loaded / e.total * 100); fill.style.width = pct + "%"; status.textContent = `Uploading · ${pct}% of ${size(file.size)}`; };
       x.onload = () => x.status < 300 ? resolve() : reject(Error(`Upload failed (${x.status}).`));
       x.onerror = () => reject(Error("Upload failed. Check the connection and try again."));
+      x.onabort = () => reject(Error("aborted"));
       x.send(file);
     });
     $("#url").value = u.source;
-    status.textContent = `Uploaded ${file.name}. Choose languages and start dubbing.`;
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
+    fill.style.width = "100%";
+    $("#filecard").dataset.state = "ok";
+    status.textContent = `Uploaded · ${size(file.size)}. Choose languages and start dubbing.`;
     $("#go").disabled = false;
+  } catch (error) {
+    if (error.message === "aborted") return;
+    $("#filecard").dataset.state = "err";
+    status.textContent = error.message;
+    $("#go").disabled = false;
+  } finally {
+    renderPendingCreate();
   }
 }
 $("#file").addEventListener("change", e => { if (e.target.files[0]) uploadFile(e.target.files[0]); });
+$("#fc-remove").addEventListener("click", () => { clearFile(); $("#url").focus(); });
+// Drop anywhere on the page: a file dragged onto the browser should never navigate away from the form.
+let dragDepth = 0;
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
+addEventListener("dragenter", e => { if (!hasFiles(e) || $("#landing").hidden) return; e.preventDefault(); dragDepth++; document.body.classList.add("dragging"); });
+addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener("dragleave", e => { if (!hasFiles(e)) return; if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); } });
+addEventListener("drop", e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove("dragging");
+  if ($("#landing").hidden || recordedMode) return;
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  $("#try").scrollIntoView({behavior: "smooth", block: "center"});
+  uploadFile(file);
+});
 const MAX_LANGS = 4;
 function addLangOption(code, checked) {
   let input = document.querySelector(`#langs input[value="${CSS.escape(code)}"]`);
@@ -424,7 +480,11 @@ function renderJob() {
   $("#source-caption-note").textContent = j.source_captioned === false ?
     "Caption-free source. Choose below-video or on-video captions without overlapping the original speech captions." :
     "Text burned into the original video cannot be removed by this player. For a clean dub, use a source without burned-in captions.";
-  $("#j-yt").href = safeUrl(j.url);
+  // Uploads have no public source page; other links are named for what they are.
+  const yt = /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(j.url || ""), web = /^https?:\/\//.test(j.url || "");
+  $("#j-yt").hidden = !web;
+  $("#j-yt").textContent = yt ? "Source on YouTube" : "Source link";
+  if (web) $("#j-yt").href = safeUrl(j.url);
   const context = [],
     concise = [];
   if (j.source_interval && Number.isFinite(j.source_interval.start) && Number.isFinite(j.source_interval.end)) concise.push(`${Math.round(j.source_interval.end-j.source_interval.start)}-second excerpt`);
@@ -454,7 +514,9 @@ function renderJob() {
   $("#studio").dataset.phase = running ? (hasLines ? "partial" : "working") : j.status === "error" && !hasLines ? "failed" : "done";
   if (!tabChosen) setTab(hasLines && !running ? "script" : "agent");
   $("#ph-why").textContent = running ? stageWhy(j.stage) : "";
-  $("#ph-img").src = safeUrl(j.thumbnail || "");
+  const thumb = safeUrl(j.thumbnail || "");
+  $("#ph-img").hidden = !thumb;   // uploads have no thumbnail; never show a broken image
+  if (thumb) $("#ph-img").src = thumb; else $("#ph-img").removeAttribute("src");
   $("#ph-text").textContent = j.status === "error" ? "This job failed. Please create a new job." :
     !j.stage || j.stage === "Queued" ? "Starting a worker" : j.stage;
   if (j.outputs) {
@@ -613,6 +675,16 @@ function selectTrack(l) {
   if (l !== "orig") state.lineLang = l;
   renderTracks();
 }
+
+// O flips between the original and the last dub at the same moment.
+let lastDub = null;
+addEventListener("keydown", e => {
+  if (e.key.toLowerCase() !== "o" || e.metaKey || e.ctrlKey || e.altKey || $("#studio").hidden) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return;
+  const out = state.job?.outputs || {};
+  if (state.track !== "orig") { if (!out["video.orig.mp4"]) return; lastDub = state.track; selectTrack("orig"); }
+  else { const l = lastDub || state.lineLang; if (!l || !out[`video.${l}.mp4`]) return; selectTrack(l); }
+});
 
 function setVideo(url, vtt) {
   const v = $("#video");
@@ -1131,7 +1203,7 @@ function renderLog() {
     if (i === 5) {
       if (!problems.length) return "";
       const idx = p => { const i = rows(p.lang).findIndex(r => r.id === p.id); return i >= 0 ? i : Number(p.id) || 0; };
-      return `<ol class="stg-ev fixes">${sentBack.map(p => `<li><button type="button" data-l="${esc(p.lang)}" data-id="${esc(p.id)}"><span class="who">${esc(LANG[p.lang] || p.lang)} · line ${idx(p) + 1}</span><span class="what">${esc(p.issue || "Sent back by the listening check.")}</span><i class="mark ${p.lastOk ? "fix" : "flag"}">${p.lastOk ? "Redone, passed" : running && p.lastOk === null ? "Redoing" : "Needs you"}</i></button></li>`).join("")}</ol><p class="stg-note">${problems.length - sentBack.length} lines passed on the first listen.${sentBack.length ? " Click a line to open it in the script." : ""}</p>`;
+      return `<ol class="stg-ev fixes">${sentBack.map(p => `<li><button type="button" data-l="${esc(p.lang)}" data-id="${esc(p.id)}"><span class="who">${esc(LANG[p.lang] || p.lang)} · line ${idx(p) + 1}</span><span class="what">${esc(p.issue || "Sent back by the listening check.")}</span><i class="mark ${p.lastOk || running ? "fix" : "flag"}">${p.lastOk ? "Redone, passed" : running ? "Redoing" : "Needs you"}</i></button></li>`).join("")}</ol><p class="stg-note">${problems.length - sentBack.length} lines passed on the first listen.${sentBack.length ? " Click a line to open it in the script." : ""}</p>`;
     }
     const list = groups[i].filter(e => e.kind !== "line").map(e => { const label = evText(e); return label ? `<li><time>${mmss(Math.max(0, e.t - t0))}</time><span>${esc(label[1])}</span></li>` : ""; }).join("");
     return list ? `<ol class="stg-ev">${list}</ol>` : "";
@@ -1162,7 +1234,32 @@ function renderLog() {
 function renderSteps() {
   $("#steps").hidden = true;
   renderLog();
+  renderBoard();
 }
+// One card per target language while the job runs: where that language is in translate, speak, check, mix.
+function renderBoard() {
+  const j = state.job, el = $("#board");
+  const running = !recordedMode && (!j || ["queued", "running"].includes(j.status));
+  const langs = j?.langs || [];
+  if (!running || !langs.length) { el.innerHTML = ""; return; }
+  const ev = state.events, problems = lineProblems();
+  const scriptReady = ev.some(e => e.kind === "brief");
+  el.innerHTML = langs.map(l => {
+    const tr = ev.find(e => e.kind === "translated" && e.lang === l), vo = ev.find(e => e.kind === "voiced" && e.lang === l), done = ev.find(e => e.kind === "language_done" && e.lang === l);
+    const mine = problems.filter(p => p.lang === l), back = mine.filter(p => p.bad), fixed = back.filter(p => p.lastOk).length;
+    const lines = Number(vo?.lines || tr?.lines) || 0;
+    const step = done ? 4 : vo ? 2 : tr ? 1 : 0;
+    const ready = done && j.outputs?.[`video.${l}.mp4`];
+    const text = done ? `${lines} lines, all heard back.${back.length ? ` <em>${fixed} redone by the agent.</em>` : ""}${ready ? "" : " Mixing over the music."}` :
+      vo ? `Listening back: ${mine.filter(p => p.lastOk).length} of ${lines} checked.${back.length ? ` <em>${back.length} sent back.</em>` : ""}` :
+      tr ? `${lines} lines rewritten to fit. Speaking them now.` :
+      scriptReady ? "Rewriting each line to fit the seconds it was said in." : "Waiting for the script. The agent is still listening to the original.";
+    const label = done ? (ready ? "Ready" : "Mixing") : vo ? "Checking" : tr ? "Speaking" : scriptReady ? "Translating" : "Waiting";
+    return `<div class="lb ${ready ? "ready" : ""}"><div class="lb-h"><b lang="${esc(l)}">${esc(LANG[l] || l)}</b><span>${label}</span></div><div class="lb-steps">${[0, 1, 2, 3].map(i => `<i class="${i < step ? "on" : i === step && (scriptReady || i > 0) ? "now" : ""}"></i>`).join("")}</div><p>${text}</p>${ready ? `<button type="button" data-l="${esc(l)}">Play ${esc(LANG[l] || l)}</button>` : ""}</div>`;
+  }).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { selectTrack(b.dataset.l); $("#video").play?.().catch(() => {}); });
+}
+
 
 function renderStats() {
   const r = state.job?.report;

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r17">
+<link rel="stylesheet" href="style.css?v=r21">
 </head>
 <body>
 <header class="bar">
@@ -19,7 +19,7 @@
   <nav>
     <a href="/#samples">Samples</a>
     <a href="/#how">How it works</a>
-    <a href="/#cloud">Google Cloud</a>
+    <a href="/#cloud">Under the hood</a>
   </nav>
   <a href="/#try" class="pill nav-create">Dub a video</a>
 </header>
@@ -32,7 +32,7 @@
         <h1>Your video in 125 languages, in your own voice</h1>
         <div class="cta"><a class="pill" href="#try">Dub a video</a><button type="button" class="pill g" id="watch">Watch it switch</button></div>
       </div>
-      <p>Paste a YouTube link and get it back dubbed. The translation is timed to the way you speak, the voice is yours, and every line is checked by ear before you see it.</p>
+      <p>Paste a link or drop in a file and get it back dubbed. The translation is timed to the way you speak, the voice is yours, and every line is checked by ear before you see it.</p>
     </div>
 
     <div class="hero-stage" id="hero">
@@ -48,12 +48,20 @@
         <form id="new" class="tool" autocomplete="off">
           <h2 class="tool-title">Dub a video</h2>
           <label class="sr" for="url">Video link</label>
-          <div class="src-row">
-            <input id="url" type="url" required placeholder="Paste a YouTube or video link" aria-describedby="form-help err">
-            <label class="pill g" for="file" id="file-btn">Upload a file</label>
+          <div class="src" id="src">
+            <input id="url" type="text" inputmode="url" required placeholder="Paste a YouTube or video link" aria-describedby="form-help err">
+            <label class="drop" for="file" id="drop">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 15v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><b>or drop a video or audio file here</b><small>MP4, MOV, WebM, MP3, WAV, M4A. Up to 2 GB. Audio alone works too.</small></span>
+              <span class="pill g small">Choose a file</span>
+            </label>
             <input id="file" type="file" accept="video/*,audio/*" hidden>
+            <div class="filecard" id="filecard" hidden>
+              <span class="fc-kind" id="fc-kind">Video</span>
+              <span class="fc-main"><b id="fc-name"></b><small id="upload-status" role="status"></small><i class="fc-bar"><i id="fc-fill"></i></i></span>
+              <button type="button" id="fc-remove" aria-label="Remove this file">Remove</button>
+            </div>
           </div>
-          <p class="upnote" id="upload-status" hidden></p>
           <p class="to">Dub into (up to four)</p>
           <div class="chips" id="langs" role="group" aria-label="Target languages">
             <label><input type="checkbox" value="en" checked><span>English</span></label>
@@ -72,11 +80,35 @@
       </div>
     </section>
 
+    <section id="why">
+      <div class="why">
+        <h2>Most of your audience doesn’t speak your language. Dubbing was priced for studios.</h2>
+        <div class="why-n">
+          <div><b>25%+</b><span>of watch time came from viewers in other languages, for YouTube creators who added dubbed audio tracks.</span><a href="https://blog.youtube/news-and-events/multi-language-audio/" target="_blank" rel="noopener">YouTube, 2023</a></div>
+          <div><b>$20–60</b><span>per finished minute is the average price of human dubbing, with days of turnaround and somebody else’s voice.</span><a href="https://www.checksub.com/blog/dubbing-price-guide" target="_blank" rel="noopener">Checksub dubbing price guide</a></div>
+          <div class="us"><b>$0.04–0.08</b><span>per minute and language here, back in minutes, in your own voice, as files for any platform.</span><a href="#measured">How we measured it</a></div>
+        </div>
+      </div>
+    </section>
+
     <section id="samples">
       <div class="sh"><h2>More than one speaker. Music underneath. Still works.</h2><p>Two NASA recordings, dubbed start to finish with nobody editing. Pick a language on each.</p></div>
       <div class="pair">
-        <div><div class="sq" id="podcast"><video playsinline preload="metadata"></video><div class="route"><span>English</span><i>·</i><span class="to">original</span></div><div class="over"></div></div><p class="cardcap"><b>Houston We Have a Podcast.</b> Each host gets a different voice, and the theme music keeps playing under them.</p></div>
-        <div><div class="sq" id="tour"><video playsinline preload="metadata"></video><div class="route"><span>English</span><i>·</i><span class="to">original</span></div><div class="over"></div></div><p class="cardcap"><b>Space station tour.</b> Recorded in orbit, with the station humming in the background.</p></div>
+        <div><div class="sq" id="podcast"><video playsinline preload="metadata"></video><div class="route"><span>English</span><i>·</i><span class="to">original</span></div><div class="cap sm" aria-live="off"></div><div class="over"></div></div><p class="cardcap"><b>Houston We Have a Podcast.</b> Each host gets a different voice, and the theme music keeps playing under them.</p></div>
+        <div><div class="sq" id="tour"><video playsinline preload="metadata"></video><div class="route"><span>English</span><i>·</i><span class="to">original</span></div><div class="cap sm" aria-live="off"></div><div class="over"></div></div><p class="cardcap"><b>Space station tour.</b> Recorded in orbit, with the station humming in the background.</p></div>
+      </div>
+    </section>
+
+    <section id="stems">
+      <div class="sh"><h2>It takes the voice out and keeps everything else</h2><p>Music, sound effects and the room stay where they were. Only the words are replaced: a laugh or a reaction is cut from the speaker’s own voice track and put back. Tap a lane to hear it on its own.</p></div>
+      <div class="stems" id="stemsbox">
+        <div class="st-video"><video muted playsinline preload="auto" src="showcase/stems/picture.mp4"></video><div class="cap sm" aria-live="off"></div><button type="button" class="bigplay" aria-label="Play"></button></div>
+        <div class="st-lanes" role="group" aria-label="Hear one layer"><button type="button" class="lane-b" data-k="orig" aria-pressed="true"><span class="lane-t"><b>Original</b><small>Voice, music and launch audio, as uploaded</small></span><span class="wave" data-k="orig"><i class="ph"></i></span></button><button type="button" class="lane-b" data-k="vocals" aria-pressed="false"><span class="lane-t"><b>Voice only</b><small>Lifted out by htdemucs. Transcription and timing work on this</small></span><span class="wave" data-k="vocals"><i class="ph"></i></span></button><button type="button" class="lane-b" data-k="bed" aria-pressed="false"><span class="lane-t"><b>Music and effects</b><small>Everything that is not speech, kept for the dub</small></span><span class="wave" data-k="bed"><i class="ph"></i></span></button><button type="button" class="lane-b" data-k="dub" aria-pressed="false"><span class="lane-t"><b>Spanish dub</b><small>Gemini’s Spanish voice over the same music and effects</small></span><span class="wave" data-k="dub"><i class="ph"></i></span></button></div>
+      </div>
+      <div class="st-facts">
+        <div><b>0–2.4%</b><span>of the original words still audible in the music and effects, across four real videos, heard back by Chirp 3. On a three-minute challenge video with loud music, effects and shouting: 2 of 455.</span></div>
+        <div><b>29–38 s</b><span>to separate 15 minutes of audio on an NVIDIA L4 on Cloud Run, against 8 to 11 minutes on the 4-vCPU worker. Same model either way, and the CPU path takes over if the GPU is busy.</span></div>
+        <div><b>Chosen by ear</b><span>MelBand RoFormer scored 0.5–1.5 dB better on music, but left up to 94% of the words ghosting under the dub. htdemucs left almost none.</span></div>
       </div>
     </section>
 
@@ -102,6 +134,11 @@
               <div><span>Voice</span><div class="lane" data-real="src"></div></div>
               <div class="m"><span>Music</span><div class="lane"><i style="left:0;width:100%"></i></div></div>
             </div>
+            <div class="briefcard">
+              <p class="wp-k">Then it wrote itself a brief, before translating a word</p>
+              <p>“A tutorial on building and deploying a website with Claude Code, for beginners with no coding background. The speaker shows his own AI consulting landing page, built quickly from plain-language prompts.”</p>
+              <small>10 names and terms were fixed up front, so every language spells them the same way.</small>
+            </div>
             <p class="wp-f"><b>314</b> words timed <b>91</b> lines <b>1</b> speaker</p>
           </div>
           <div class="wp" role="tabpanel" hidden>
@@ -116,6 +153,14 @@
             <p class="wp-f">Each bar is the 6.1 seconds until the next sentence starts. Every version ends before it.</p>
           </div>
           <div class="wp" role="tabpanel" hidden>
+            <p class="wp-k">The same sentence, five times. Press play on each.</p>
+            <div class="same">
+              <button type="button" data-a="showcase/same/ko.m4a"><i></i><span><b lang="ko">한국어</b><small>original</small></span></button>
+              <button type="button" data-a="showcase/same/en.m4a"><i></i><span><b>English</b><small>dub</small></span></button>
+              <button type="button" data-a="showcase/same/zh-Hans.m4a"><i></i><span><b lang="zh-Hans">中文</b><small>dub</small></span></button>
+              <button type="button" data-a="showcase/same/ms.m4a"><i></i><span><b>Melayu</b><small>dub</small></span></button>
+              <button type="button" data-a="showcase/same/ta.m4a"><i></i><span><b lang="ta">தமிழ்</b><small>dub</small></span></button>
+            </div>
             <p class="wp-k">The first 70 seconds, original against the English dub</p>
             <div class="bars big">
               <div><span>You</span><div class="lane" data-real="src"></div></div>
@@ -143,29 +188,131 @@
       </div>
     </section>
 
-    <section>
-      <div class="nums">
-        <div><b>125</b><span>languages</span></div>
-        <div><b>0.77</b><span>timing match with the original speaker. Human dubbing scores 0.73.</span></div>
-        <div><b>366 / 369</b><span>lines passed the listening check on a 15-minute video</span></div>
-        <div><b>&lt; 10¢</b><span>per dubbed minute</span></div>
-      </div>
-    </section>
-
     <section id="examples">
       <div class="sh"><h2>Open a finished dub in the studio</h2><p>Every line, every language, and each one the agent redid.</p></div>
       <div class="cards" id="cards"><p class="muted">Loading…</p></div>
       <button type="button" class="pill g" id="sample-open" hidden disabled>Open the studio</button>
     </section>
 
-    <section id="cloud">
-      <div class="sh"><h2>Runs on Google Cloud</h2><p>Serverless from the page to the last file. Each video gets its own worker, and the studio follows it live through Firestore.</p></div>
-      <div class="gc">
-        <div><b>Firebase Hosting</b><span>This site and the studio</span></div>
-        <div><b>Cloud Run</b><span>Takes the link, starts the job</span></div>
-        <div><b>Cloud Run Jobs</b><span>One worker per video</span></div>
-        <div><b>Gemini 3.8 Flash · Gemini TTS · Chirp 3</b><span>Hears, translates, speaks, checks</span></div>
-        <div><b>Firestore · Cloud Storage</b><span>Live progress and finished files</span></div>
+    <section id="cloud" class="run">
+      <div class="sh"><h2>Scroll through the agent’s real run</h2><p>Every line below was written to Firestore by one real job: a three-minute Korean video into four languages. Scroll and the clock moves. The diagram shows which part of Google Cloud is working.</p></div>
+      <div class="gem">
+        <p class="gem-h">Gemini does five of the jobs, from audio in to audio out</p>
+        <ol>
+          <li><b>Hears the recording</b><span>Gemini 3.8 Flash takes the audio itself, not only a transcript, and fixes names the transcriber misheard.</span></li>
+          <li><b>Plans the dub</b><span>Writes the brief, fixes the terms, and picks a matching voice for every speaker who is not the creator.</span></li>
+          <li><b>Rewrites to the second</b><span>Each line gets a syllable budget from the voice’s measured rate. Misses go back with the numbers.</span></li>
+          <li><b>Speaks in your voice</b><span>Gemini TTS voice replication, cloned once with recorded consent. Every take is SynthID watermarked.</span></li>
+          <li><b>Judges by ear</b><span>Listens to every dubbed line for language, words, meaning and length, then sends failures back.</span></li>
+        </ol>
+      </div>
+      <div class="run-track" id="run">
+        <div class="run-pin">
+          <div class="run-side">
+            <div class="run-clock"><b id="run-t">0:00</b><span>after the download</span></div>
+            <svg class="run-map" id="run-map" viewBox="0 0 560 470" role="img" aria-label="Architecture: the studio on Firebase Hosting calls the API on Cloud Run, which starts one Cloud Run Job per video. The job calls Chirp 3, demucs, Gemini 3.8 Flash and Gemini TTS, writes every event to Firestore, which the studio reads live, and publishes files to Cloud Storage.">
+              <g class="edges">
+                <path data-e="api" d="M240 52H320"/><path data-e="run" d="M430 84V112H280V140"/>
+                <path data-e="chirp" d="M280 212V250H72V290"/><path data-e="sep" d="M280 250H210V290"/><path data-e="gemini" d="M280 250H348V290"/><path data-e="tts" d="M348 250H486V290"/>
+                <path data-e="fs" d="M190 212V230H141V400"/><path data-e="gcs" d="M370 212V230H417V400"/>
+                <path data-e="live" class="live" d="M20 429H4V52H20"/>
+              </g>
+              <g class="nodes">
+                <g data-n="studio"><rect x="20" y="20" width="220" height="64" rx="12"/><text x="36" y="47">Studio</text><text class="s" x="36" y="67">Firebase Hosting</text></g>
+                <g data-n="api"><rect x="320" y="20" width="220" height="64" rx="12"/><text x="336" y="47">API</text><text class="s" x="336" y="67">Cloud Run</text></g>
+                <g data-n="run"><rect x="170" y="140" width="220" height="72" rx="12"/><text x="186" y="170">Agent worker</text><text class="s" x="186" y="192">Cloud Run Job, one per video</text></g>
+                <g data-n="chirp"><rect x="10" y="290" width="125" height="64" rx="12"/><text x="22" y="317">Chirp 3</text><text class="s" x="22" y="337">words, speakers</text></g>
+                <g data-n="sep"><rect x="148" y="290" width="125" height="64" rx="12"/><text x="160" y="317">demucs</text><text class="s" x="160" y="337">voice vs music</text></g>
+                <g data-n="gemini"><rect x="286" y="290" width="125" height="64" rx="12"/><text x="298" y="317">Gemini 3.8 Flash</text><text class="s" x="298" y="337">listens, writes, judges</text></g>
+                <g data-n="tts"><rect x="424" y="290" width="125" height="64" rx="12"/><text x="436" y="317">Gemini TTS</text><text class="s" x="436" y="337">your voice</text></g>
+                <g data-n="fs"><rect x="20" y="400" width="220" height="58" rx="12"/><text x="36" y="425">Firestore</text><text class="s" x="36" y="444">every event, read live</text></g>
+                <g data-n="gcs"><rect x="320" y="400" width="220" height="58" rx="12"/><text x="336" y="425">Cloud Storage</text><text class="s" x="336" y="444">MP4, M4A, SRT, VTT</text></g>
+              </g>
+            </svg>
+            <p class="run-now" id="run-now" aria-live="polite"></p>
+            <dl class="run-count"><div><dt>Caught by ear</dt><dd id="run-bad">0</dd></div><div><dt>Rewrites and retakes</dt><dd id="run-fix">0</dd></div><div><dt>Languages ready</dt><dd id="run-ok">0 / 4</dd></div></dl>
+          </div>
+          <div class="run-logbox"><ol class="run-log" id="run-log"></ol></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="measured">
+      <div class="sh"><h2>Measured, not eyeballed</h2><p>Timing is checked by forced alignment of both voice tracks, and every dubbed line is transcribed back by a second model. These are the numbers from real cloud jobs.</p></div>
+      <div class="meas">
+        <div class="mtable">
+          <p class="wp-k">Same 3-minute NASA podcast into French, three runs each</p>
+          <table>
+            <thead><tr><th></th><th>Slot timing</th><th>Phrase timing <span>(live)</span></th></tr></thead>
+            <tbody>
+              <tr><td>Speech overlap with the original, median</td><td>0.53</td><td><b>0.77</b></td></tr>
+              <tr><td>Pauses in the original kept in the dub</td><td>38%</td><td><b>79%</b></td></tr>
+              <tr><td>Speaker talks while the dub is silent</td><td>46%</td><td><b>27%</b></td></tr>
+              <tr><td>Fillers and reactions kept, of 28</td><td>6</td><td><b>20</b></td></tr>
+            </tbody>
+          </table>
+          <small>Human film and TV dubbing scores 0.73 on the same overlap measure (Brannon et al., 2023). Different content, so a reference point, not a head-to-head.</small>
+        </div>
+        <div class="mcards">
+          <div><b>0</b><span>lines sped up to fit, across 13 runs and 676 lines. When a line runs long, Gemini rewrites it with the numbers. The audio is never stretched.</span></div>
+          <div><b>6.9% · 7.0% · 0.0%</b><span>median character error when Chirp 3 transcribes the Hindi, Tamil and Spanish dubs back. A second model, checking the first.</span></div>
+          <div><b>1 worker per video</b><span>Each video starts its own Cloud Run Job execution and its languages run side by side, so one busy video never slows another. A two-host 3-minute podcast into three languages took 9 min 7 s.</span></div>
+          <div><b>$0.04–0.08</b><span>per dubbed minute and language: Gemini, TTS, Chirp 3 and Cloud Run at Google list prices.</span></div>
+        </div>
+      </div>
+      <div class="speed">
+        <p class="wp-k">Wall-clock time on Cloud Run, real jobs. Languages run side by side: four took about as long as three.</p>
+        <ol>
+          <li><span>25-second clip → 1 language</span><i style="--w:17.3%"></i><time>1:35</time></li>
+          <li><span>3-minute explainer → 2 languages</span><i style="--w:75.8%"></i><time>6:56</time></li>
+          <li><span>3-minute two-host podcast → 3 languages</span><i style="--w:99.6%"></i><time>9:07</time></li>
+          <li><span>3-minute tutorial → 4 languages</span><i style="--w:100%"></i><time>9:09</time></li>
+          <li class="gpu"><span>Same tutorial, separation on an L4 GPU</span><i style="--w:84.8%"></i><time>7:46</time></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="files">
+      <div class="files">
+        <div>
+          <h2>Files you can upload tonight</h2>
+          <p>For every language: the dubbed video, an audio track for YouTube’s multi-language audio, and subtitles timed to the dub, not to the original.</p>
+          <ul class="flist">
+            <li><code>video.en.mp4</code><span>Picture with the English voice over the original music</span></li>
+            <li><code>dub.en.m4a</code><span>Audio track to add as a YouTube language</span></li>
+            <li><code>subs.en.srt</code> <code>subs.en.vtt</code><span>Subtitles, one per language, plus the original</span></li>
+          </ul>
+          <a class="pill g" href="?job=ObxjRToDAa0-ad1a91">Open this job and download</a>
+        </div>
+        <div class="srt">
+          <div class="srt-tabs" role="tablist" aria-label="Subtitle file"><button type="button" role="tab" aria-selected="true" data-srt="en">subs.en.srt</button><button type="button" role="tab" aria-selected="false" data-srt="zh">subs.zh-Hans.srt</button></div>
+<pre data-srt="en">1
+00:00:00,141 --> 00:00:02,605
+Hey, hello. Jaeho here.
+
+2
+00:00:03,421 --> 00:00:06,334
+Uh, in today's video, with Claude Code,
+
+3
+00:00:06,334 --> 00:00:09,472
+we are going to build your own site today.
+
+4
+00:00:10,001 --> 00:00:13,129
+As you can see, this is VibeRick,</pre>
+<pre data-srt="zh" lang="zh-Hans" hidden>1
+00:00:00,141 --> 00:00:02,878
+喂 你好啊 我是申在浩
+
+2
+00:00:03,421 --> 00:00:06,642
+嗯 在今天的视频里 用Claude
+
+3
+00:00:06,642 --> 00:00:10,052
+Code 我们就来动手做个个人主页吧</pre>
+        </div>
       </div>
     </section>
 
@@ -211,6 +358,8 @@
       </div>
       <p id="result-summary" class="result-summary" role="status"></p>
       <p class="caption-note" id="source-caption-note" hidden></p>
+      <div class="board" id="board" aria-label="Languages in progress"></div>
+      <p class="abhint" id="abhint">Press <kbd>O</kbd> to flip between the original and the dub at the same moment.</p>
       <p class="meanwhile" id="meanwhile">A three-minute video takes about nine minutes. <a href="/#examples">Open a finished dub</a> while this one runs. This page keeps updating, and the link works later.</p>
     </div>
 
@@ -249,7 +398,7 @@
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r17"></script>
-<script type="module" src="app.js?v=r17"></script>
+<script type="module" src="showcase.js?v=r21"></script>
+<script type="module" src="app.js?v=r21"></script>
 </body>
 </html>
