@@ -696,3 +696,29 @@ body.dragging .drop { background: var(--s2); }
 }
 .speed li.gpu span { font-weight: 600; }
 .speed li.gpu i::after { background: var(--pass); }
+
+/* ── the gap: one headline timing number ── */
+.gap { margin-top: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--s1); padding: 26px 24px 22px; }
+.gap-h h3 { margin: 6px 0 0; font: 500 28px/1.15 var(--display); letter-spacing: -.03em; max-width: 26ch; }
+.gap-h p:not(.wp-k) { margin: 10px 0 0; color: var(--ink-2); font-size: 15px; max-width: 64ch; }
+.gap-bars { list-style: none; margin: 18px 0 0; padding: 0; }
+.gap-bars li { display: grid; grid-template-columns: 300px minmax(0, 1fr) 78px; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.gap-bars small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 2px; }
+.gap-bars i { height: 12px; border-radius: 99px; background: var(--s3); position: relative; overflow: hidden; }
+.gap-bars i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--ink-3); border-radius: 99px; }
+.gap-bars b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gap-bars li.now i::after { background: var(--ink); }
+.gap-bars li.next span { font-weight: 600; }
+.gap-bars li.next i::after { background: var(--pass); }
+.gap-bars li.next b { color: var(--pass); }
+.gap-how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+.gap-how div { border-top: 1px solid var(--ink); padding-top: 12px; }
+.gap-how b { display: block; font-weight: 600; font-size: 15px; }
+.gap-how span { display: block; margin-top: 6px; color: var(--ink-2); font-size: 13.5px; }
+.gap-note { display: block; margin-top: 18px; color: var(--ink-3); font-size: 12.5px; line-height: 1.5; max-width: 90ch; }
+@media (max-width: 900px) {
+  .gap-bars li { grid-template-columns: minmax(0, 1fr) 70px; }
+  .gap-bars i { grid-column: 1 / -1; grid-row: 2; }
+  .gap-how { grid-template-columns: 1fr; }
+  .gap-h h3 { font-size: 23px; }
+}

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r21">
+<link rel="stylesheet" href="style.css?v=r22">
 </head>
 <body>
 <header class="bar">
@@ -254,11 +254,30 @@
           <small>Human film and TV dubbing scores 0.73 on the same overlap measure (Brannon et al., 2023). Different content, so a reference point, not a head-to-head.</small>
         </div>
         <div class="mcards">
-          <div><b>0</b><span>lines sped up to fit, across 13 runs and 676 lines. When a line runs long, Gemini rewrites it with the numbers. The audio is never stretched.</span></div>
+          <div><b>0</b><span>lines sped up to fit in the live build, across 13 runs and 676 lines. When a line runs long, Gemini rewrites it with the numbers. The build in testing below allows up to 10% only where a rewrite still misses.</span></div>
           <div><b>6.9% · 7.0% · 0.0%</b><span>median character error when Chirp 3 transcribes the Hindi, Tamil and Spanish dubs back. A second model, checking the first.</span></div>
           <div><b>1 worker per video</b><span>Each video starts its own Cloud Run Job execution and its languages run side by side, so one busy video never slows another. A two-host 3-minute podcast into three languages took 9 min 7 s.</span></div>
           <div><b>$0.04–0.08</b><span>per dubbed minute and language: Gemini, TTS, Chirp 3 and Cloud Run at Google list prices.</span></div>
         </div>
+      </div>
+      <div class="gap">
+        <div class="gap-h">
+          <p class="wp-k">The number we chase: the gap</p>
+          <h3>How often the speaker is talking and the dub is silent.</h3>
+          <p>Viewers notice that gap first, so it is the one timing number we optimise. Lower is better. We measure every system the same way: speech detection on the separated voice track, 10 ms at a time, on the same clips.</p>
+        </div>
+        <ol class="gap-bars">
+          <li><span>A top creator's uploaded professional dubs<small>2 language pairs</small></span><i style="--w:26.7%"></i><b>8%</b></li>
+          <li><span>YouTube auto-dub<small>12 pairs, ranges 0–29%</small></span><i style="--w:50%"></i><b>15%</b></li>
+          <li class="now"><span>VibeRick Dub, live build<small>4 pairs, measured on the same clips as their dubs</small></span><i style="--w:72%"></i><b>19–24%</b></li>
+          <li class="next"><span>Next build, in testing<small>Same NASA podcast into Korean: 22.9% before</small></span><i style="--w:35.7%"></i><b>10.7%</b></li>
+        </ol>
+        <div class="gap-how">
+          <div><b>Gemini watches the clip</b><span>and decides where each line starts and ends, the way a dubbing director marks a script.</span></div>
+          <div><b>One pace for the whole video</b><span>Every line is spoken once and measured. If the language runs long or short overall, the whole video gets one pace, so the voice stays even.</span></div>
+          <div><b>Rewrite only what still misses</b><span>Lines still off by more than the room they have are rewritten, at most twice. Tempo moves 10% at most.</span></div>
+        </div>
+        <small class="gap-note">Why not 0%: translation changes length, and even the professional dubs leave 8%. Our target is YouTube's level, about 10%. Where the next build still misses: a Korean speaker who pauses 51 times in 3 minutes, dubbed into English, lands at 17.9%. The fix we are testing places each phrase at the speaker's own pause, using the alignment the live build already runs. Next-build numbers are single runs; third-party videos were measured, never shown.</small>
       </div>
       <div class="speed">
         <p class="wp-k">Wall-clock time on Cloud Run, real jobs. Languages run side by side: four took about as long as three.</p>
@@ -398,7 +417,7 @@ Code 我们就来动手做个个人主页吧</pre>
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r21"></script>
-<script type="module" src="app.js?v=r21"></script>
+<script type="module" src="showcase.js?v=r22"></script>
+<script type="module" src="app.js?v=r22"></script>
 </body>
 </html>
