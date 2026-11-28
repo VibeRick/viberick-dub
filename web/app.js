@@ -51,6 +51,7 @@ const safeUrl = value => {
   }
 };
 const motion = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+let userScrolled = 0;
 let unsub = [],
   generation = 0,
   mediaGeneration = 0,
@@ -149,7 +150,7 @@ function renderPendingCreate() {
     $("#pending-create-description").textContent = `Saved request: ${body.url} (${body.langs.map(lang=>LANG[lang]||lang).join(", ")})`;
   }
   $("#resume-create").disabled = creating;
-  if (!creating) $("#go").textContent = pendingCreate ? (currentCreateBody() === pendingCreate.body ? "Resume this request" : "Start different dub") : "Create my dubs";
+  if (!creating) $("#go").textContent = pendingCreate ? (currentCreateBody() === pendingCreate.body ? "Resume this request" : "Start different dub") : "Start dubbing";
 }
 async function createFromBody(requestBody) {
   if (recordedMode || creating) return;
@@ -218,7 +219,7 @@ async function uploadFile(file) {
       x.send(file);
     });
     $("#url").value = u.source;
-    status.textContent = `Uploaded ${file.name}. Choose languages and create your dubs.`;
+    status.textContent = `Uploaded ${file.name}. Choose languages and start dubbing.`;
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -286,9 +287,17 @@ function open(id) {
   $("#studio").hidden = false;
   document.body.classList.add("in-studio");
   heroPause();
-  $("#log").innerHTML = "";
-  $("#tx").innerHTML = '<li class="muted pad">Transcript is not ready yet.</li>';
-  $("#inspector").innerHTML = '<p class="muted">Choose a segment when transcript data is ready.</p>';
+  openStages = null;
+  renderLog();
+  $("#j-title").textContent = "Opening…";
+  $("#j-status").textContent = "Connecting";
+  $("#ph-text").textContent = "Starting a worker";
+  $("#line-dock").prepend($("#line-detail"));
+  $("#tx").innerHTML = '<li class="muted pad">The script appears here once the video has been transcribed and translated.</li>';
+  $("#inspector").innerHTML = "";
+  $("#studio").dataset.phase = "working";
+  setTab("agent");
+  tabChosen = false;
   ["#lines-wrap", "#timeline-wrap"].forEach(s => $(s).hidden = true);
   ["#stats", "#tracks", "#downloads", "#result-summary"].forEach(s => $(s).innerHTML = "");
   const v = $("#video");
@@ -323,7 +332,6 @@ function open(id) {
   unsub.push(onSnapshot(query(collection(ref, "events"), orderBy("t")), snap => {
     if (gen !== generation) return;
     state.events = snap.docs.map(d => d.data());
-    renderLog();
     renderSteps();
     renderInspector();
   }, failed));
@@ -331,6 +339,7 @@ function open(id) {
     if (gen !== generation) return;
     state.lines = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
     renderContent();
+    renderJob();
     restoreOwnerPreview(id, gen);
   }, failed));
 }
@@ -382,7 +391,7 @@ function openLocal(L) {
   $(".hero").hidden = true;
   $("#examples").hidden = true;
   $("#how").hidden = true;
-  document.querySelectorAll('.bar nav a[href="#how"], .bar nav a[href="#examples"]').forEach(link => link.hidden = true);
+  document.querySelectorAll('.bar nav a').forEach(link => link.hidden = true);
   $("#studio").hidden = false;
   document.body.classList.add("in-studio");
   renderJob();
@@ -419,15 +428,19 @@ function renderJob() {
     queued: liveStatus(j),
     running: liveStatus(j)
   })[j.status] || j.status;
-  $("#activity-mode").textContent = running ? "Live events from this job. Completed languages become playable as they finish." : j.status === "error" ? "Recorded activity from a failed job. Any available language outputs can still be reviewed." : "Recorded activity from this job. Automated checks may still require human review.";
+  $("#activity-mode").textContent = running ? "Live. Each step fills in as the agent finishes it, and a language becomes playable as soon as it is mixed." : j.status === "error" ? "This job stopped before the end. Here is how far the agent got." : "What the agent did on this video, step by step. Open a step to see the detail.";
   $("#live-dot").classList.toggle("live", running);
   if (recordedMode) {
     $("#j-status").textContent = "Recorded local run · Review mode";
     $("#activity-mode").textContent = "Archived events from the supplied run. This view does not start generation or connect to live job data.";
   }
+  const hasLines = Object.keys(state.lines).length > 0;
+  $("#studio").dataset.phase = running ? (hasLines ? "partial" : "working") : j.status === "error" && !hasLines ? "failed" : "done";
+  if (!tabChosen) setTab(hasLines && !running ? "script" : "agent");
+  $("#ph-why").textContent = running ? stageWhy(j.stage) : "";
   $("#ph-img").src = safeUrl(j.thumbnail || "");
   $("#ph-text").textContent = j.status === "error" ? "This job failed. Please create a new job." :
-    !j.stage || j.stage === "Queued" ? "Starting a Cloud Run worker… usually under a minute" : j.stage + "…";
+    !j.stage || j.stage === "Queued" ? "Starting a worker" : j.stage;
   if (j.outputs) {
     renderTracks();
     renderStats();
@@ -437,6 +450,33 @@ function renderJob() {
 }
 
 // Mirrors the server's stale rule (server/app.py: QUEUE_TIMEOUT_SEC 600, LEASE_SEC 180).
+let tabChosen = false;
+function setTab(name) {
+  $("#studio").dataset.tab = name;
+  document.querySelectorAll(".sheet-tabs [role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
+}
+document.querySelectorAll(".sheet-tabs [role=tab]").forEach(b => b.onclick = () => {
+  tabChosen = true;
+  setTab(b.dataset.tab);
+});
+// One plain sentence about what the agent is doing right now, so a wait reads as work.
+function stageWhy(stage) {
+  const s = String(stage || "").toLowerCase();
+  const table = [
+    ["download", "Fetching the first three minutes of the video."],
+    ["transcrib", "Chirp 3 is timing every word and telling the speakers apart."],
+    ["separat", "Lifting the voice off the music, so the music can stay under the dub."],
+    ["proofread", "Gemini listens to the audio and corrects names and jargon in the transcript."],
+    ["brief", "Gemini writes the brief every translation follows: topic, tone, and how each term is rendered."],
+    ["translat", "Each sentence is rewritten to fit the time the speaker actually took."],
+    ["generat", "Speaking every line in the matched voice."],
+    ["speech", "Speaking every line in the matched voice."],
+    ["check", "Gemini listens to each spoken line and sends back the ones that are wrong."],
+    ["mix", "Placing the lines on the original timeline over the music."],
+  ];
+  return (table.find(([k]) => s.includes(k)) || [0, "A Cloud Run worker is starting just for this video. This takes a minute or two."])[1];
+}
+
 function looksStalled(j) {
   const now = Date.now() / 1000;
   if (j.status === "queued") return now > (j.created || now) + 600;
@@ -584,12 +624,21 @@ function seek(t) {
 }
 
 function choose(l, i) {
+  state.picked = !(state.picked && state.selected === i && (l === state.track || l === activeLang()));
   state.selected = i;
+  userScrolled = Date.now() + 20000;
   if (l !== state.track) selectTrack(l);
   const r = rows(l === "orig" ? activeLang() : l)[i];
   if (r) seek(interval(r, l === "orig")[0]);
+  renderTranscript();
   renderInspector();
   renderTimeline();
+  if (state.picked) {
+    tabChosen = true;
+    setTab("script");
+    const li = $("#tx").querySelector("li.open");
+    if (li) $("#tx").scrollTop = li.offsetTop - $("#tx").offsetTop - 6;
+  }
 }
 
 function applySubs() {
@@ -603,7 +652,6 @@ function applySubs() {
 $("#caption-mode").onchange = applySubs;
 $("#source-subs").onchange = highlight;
 $("#timeline-seek").oninput = e => seek(+e.target.value);
-let userScrolled = 0;
 $("#tx").onwheel = () => userScrolled = Date.now();
 $("#tx").ontouchmove = () => userScrolled = Date.now();
 
@@ -640,7 +688,11 @@ function speakerIdentity(row, speakers) {
 }
 
 function speakerIds() {
-  return [...new Set(Object.values(state.lines).flatMap(data => (data.rows || []).filter(row => row.spk != null).map(row => String(row.spk))))].sort();
+  const count = new Map();
+  const first = Object.values(state.lines)[0]?.rows || [];
+  first.forEach(row => row.spk != null && count.set(String(row.spk), (count.get(String(row.spk)) || 0) + 1));
+  // A one-line "speaker" in a long script is a diarization sliver, not a second person.
+  return [...count].filter(([, n]) => n > 1 || first.length < 8).map(([id]) => id).sort();
 }
 
 function speakerFor(row) {
@@ -655,7 +707,7 @@ function speakerColor(id) {
 }
 
 function multiSpeaker() {
-  return new Set(Object.values(state.lines).flatMap(data => (data.rows || []).map(row => String(row.spk ?? "")))).size > 1;
+  return speakerIds().length > 1;
 }
 
 function speakerBadge(row) {
@@ -667,7 +719,7 @@ function renderSpeakers() {
   const seen = new Map();
   Object.values(state.lines).forEach(data => (data.rows || []).forEach(row => {
     const person = speakerFor(row);
-    if (person) seen.set(person.id, person);
+    if (person && speakerIds().includes(person.id)) seen.set(person.id, person);
   }));
   const host = $("#speaker-legend");
   host.hidden = seen.size < 2;
@@ -675,10 +727,22 @@ function renderSpeakers() {
 }
 
 function renderTranscript() {
-  const rs = rows(activeLang());
+  const l = activeLang(), rs = rows(l);
   if (!rs.length) return;
-  $("#tx").innerHTML = rs.map((r, i) => `<li data-i="${i}"><button type="button" data-i="${i}"><time>${mmss(interval(r,state.track==="orig")[0])}</time><span>${speakerBadge(r)}<span class="srctext">${esc(r.src)}</span>${state.track!=="orig"?`<span class="dubtext">${esc(r.text)}</span>`:""}</span></button></li>`).join("");
-  $("#tx").querySelectorAll("button").forEach(b => b.onclick = () => choose(state.track, +b.dataset.i));
+  const tx = $("#tx"), dubbed = state.track !== "orig";
+  $("#line-dock").prepend($("#line-detail"));
+  const fixedCount = rs.filter(r => !r.ok || repaired(r)).length;
+  $("#only-label").textContent = `Fixed or flagged by the agent · ${fixedCount}`;
+  const only = $("#only-fixed").checked;
+  tx.innerHTML = rs.map((r, i) => {
+    if (only && r.ok && !repaired(r) && !(state.picked && i === state.selected)) return "";
+    const change = lineChanges(r);
+    const mark = !r.ok ? '<i class="mark flag">Needs you</i>' : change.recovered ? '<i class="mark fix">Fixed by the agent</i>' : change.timing ? '<i class="mark">Retimed</i>' : change.translation ? '<i class="mark">Rewritten</i>' : "";
+    const open = state.picked && i === state.selected;
+    return `<li data-i="${i}" class="${open?"open":""} ${!r.ok?"flagged":change.recovered?"fixed":""}"><button type="button" data-i="${i}" aria-expanded="${open}"><time>${mmss(interval(r,!dubbed)[0])}</time><span class="cue">${speakerBadge(r)}${dubbed?`<span class="dubtext">${esc(r.text)}</span>`:""}<span class="srctext">${esc(r.src)}</span></span>${mark}</button></li>`;
+  }).join("") || '<li class="muted pad">Nothing needed fixing in this language.</li>';
+  tx.querySelectorAll("button").forEach(b => b.onclick = () => choose(state.track, +b.dataset.i));
+  if (state.picked) tx.querySelector(`li[data-i="${state.selected}"]`)?.append($("#line-detail"));
 }
 
 function highlight() {
@@ -704,16 +768,8 @@ function highlight() {
   document.querySelectorAll(".playhead").forEach(x => x.style.left = `${Math.min(100,t/duration()*100)}%`);
   if (idx !== state.txNow) {
     state.txNow = idx;
-    // While playing, the inspector follows the spoken line unless the creator is editing one.
-    const editing = $("#inspector").contains(document.activeElement) || $("#line-editor")?.querySelector("audio, .draft");
-    if (idx >= 0 && !v.paused && !editing && idx !== state.selected) {
-      state.selected = idx;
-      renderInspector();
-      document.querySelectorAll(".interval.selected").forEach(x => x.classList.remove("selected"));
-      document.querySelectorAll(`.interval[data-l="${CSS.escape(state.track)}"][data-i="${idx}"]`).forEach(x => x.classList.add("selected"));
-    }
     const li = $("#tx").querySelector(`li[data-i="${idx}"]`);
-    if (li && Date.now() - userScrolled > 4000) $("#tx").scrollTop = li.offsetTop - $("#tx").clientHeight / 3;
+    if (li && !state.picked && Date.now() - userScrolled > 4000) $("#tx").scrollTop = li.offsetTop - $("#tx").clientHeight / 3;
   }
 }
 $("#video").addEventListener("timeupdate", highlight);
@@ -730,11 +786,11 @@ function renderTimeline() {
   const d = duration();
   $("#timeline-seek").max = d;
   const exact = ls.every(l => rows(l).every(timed));
-  $("#timing-note").textContent = exact ? "Source speech intervals and measured dubbed placement. Amber marks a recovered failed check; a dotted underline marks a timing refinement. Select a line to inspect its actions." : "Older runs show recorded source intervals on each lane, not measured dub placement or waveforms. Amber marks a recovered failed check; a dotted underline marks a timing refinement.";
+  $("#timing-note").textContent = exact ? "Where each line is spoken, original against every dub. Red is a line the agent fixed. Click a block to open it." : "Source timing for each line. Red is a line the agent fixed. Click a block to open it.";
   $("#ruler").innerHTML = Array.from({
     length: 7
   }, (_, i) => `<span style="left:${i/6*100}%">${mmss(d*i/6)}</span>`).join("");
-  $("#lanes").innerHTML = ["orig", ...ls].map(l => `<div class="timeline-lane"><div class="lane-name">${esc(l==="orig"?"Original":LANG[l]||l)}<small>${l==="orig"?"Source speech":rows(l).every(timed)?"Measured placement":"Source intervals"}</small></div><div class="lane-slots">${rows(l==="orig"?ls[0]:l).map((r,i)=>{const [a,b]=interval(r,l==="orig");const change=timelineChange(r,l==="orig");const person=speakerFor(r);return `<button class="interval ${l} ${change.className} ${state.selected===i&&state.track===l?"selected":""}" style="${person?`--speaker:${speakerColor(person.id)};border-top:3px solid var(--speaker);`:""}left:${Math.max(0,a/d*100)}%;width:${Math.max(.2,(Math.min(d,b)-a)/d*100)}%" data-l="${esc(l)}" data-i="${i}" aria-label="${esc(l==="orig"?"Original":LANG[l]||l)} line ${i+1}${person?", "+esc(person.name):""}, ${mmss(a)}${change.label?", "+change.label:""}">${b-a>5&&person&&multiSpeaker()?esc(person.name.split(" ")[0])+" · ":""}${b-a>3?i+1:""}</button>`;}).join("")}<div class="playhead"></div></div></div>`).join("");
+  $("#lanes").innerHTML = ["orig", ...ls].map(l => `<div class="timeline-lane"><div class="lane-name">${esc(l==="orig"?"Original":LANG[l]||l)}<small>${l==="orig"?"Source speech":rows(l).every(timed)?"Measured placement":"Source intervals"}</small></div><div class="lane-slots">${rows(l==="orig"?ls[0]:l).map((r,i)=>{const [a,b]=interval(r,l==="orig");const change=timelineChange(r,l==="orig");const person=speakerFor(r);return `<button class="interval ${l} ${change.className} ${state.selected===i&&state.track===l?"selected":""}" style="${person&&multiSpeaker()?`--speaker:${speakerColor(person.id)};border-top:3px solid var(--speaker);`:""}left:${Math.max(0,a/d*100)}%;width:${Math.max(.2,(Math.min(d,b)-a)/d*100)}%" data-l="${esc(l)}" data-i="${i}" aria-label="${esc(l==="orig"?"Original":LANG[l]||l)} line ${i+1}${person?", "+esc(person.name):""}, ${mmss(a)}${change.label?", "+change.label:""}">${b-a>5&&person&&multiSpeaker()?esc(person.name.split(" ")[0])+" · ":""}${b-a>3?i+1:""}</button>`;}).join("")}<div class="playhead"></div></div></div>`).join("");
   $("#lanes").querySelectorAll("button").forEach(b => b.onclick = () => choose(b.dataset.l, +b.dataset.i));
   highlight();
 }
@@ -800,16 +856,35 @@ function canAcceptPreview(preview, acknowledged) {
   return preview?.status === "ready" && (preview.row?.ok === true || acknowledged === true);
 }
 
+function lineStory(hist) {
+  const out = [];
+  let takes = 0;
+  for (const a of hist) {
+    if (a.do === "synth") { takes++; out.push(["", takes === 1 ? "First take spoken" : "Spoken again"]); }
+    else if (a.do === "resynth") { takes++; out.push(["fix", "Spoken again"]); }
+    else if (a.do === "check") out.push(a.ok ? ["ok", takes > 1 || out.some(x => x[0] === "bad") ? "Gemini listened again: correct" : "Gemini listened: correct"] : ["bad", "Gemini heard a problem", a.issue || "needs review"]);
+    else if (a.do === "retranslate") out.push(["fix", "Rewritten", a.text ? `“${a.text}”` : ""]);
+    else if (a.do === "shorten") out.push(["fix", "Ran long, rewritten shorter", a.text ? `“${a.text}”` : ""]);
+    else if (a.do === "lengthen") out.push(["fix", "Left a gap, rewritten longer", a.text ? `“${a.text}”` : ""]);
+    else if (a.do === "flag" || a.do === "translation_flag") out.push(["bad", "Left for you", a.issue || "the agent could not fix this line"]);
+  }
+  return out;
+}
+
 function renderInspector() {
   const l = activeLang(),
     rs = rows(l);
   if (!rs.length) return;
   state.selected = Math.min(state.selected, rs.length - 1);
   const r = rs[state.selected];
-  $("#inspect-label").textContent = `${LANG[l]||l} · line ${state.selected+1}`;
+  $("#inspect-label").textContent = `Line ${state.selected+1} · ${LANG[l]||l}`;
   const actions = state.events.filter(a => a.kind === "line" && a.lang === l && a.id === (r.id ?? state.selected));
   const hist = actions.length ? actions : r.actions || [];
-  $("#inspector").innerHTML = `${speakerBadge(r)}<p class="inspect-source">${esc(r.src)}</p><p class="inspect-target">${esc(r.text)}</p><div class="inspect-facts"><span>Source slot <b>${Number(r.slot||0).toFixed(2)} s</b></span><span>Clip duration <b>${Number(r.dur||0).toFixed(2)} s</b></span><span>Tempo <b>${Number(r.tempo||1).toFixed(3)}×</b></span></div><p class="verdict ${r.ok?"pass":"flag"}">${r.ok?"Passed automated listening check":"Flagged for review"}${r.issue?": "+esc(r.issue):""}</p><ol class="repair-history">${hist.map(a=>{const t=a.t?`<time>Run +${mmss(a.t-(state.events[0]?.t||a.t))}</time>`:"";const text=lineActionLabel(a);return `<li>${t}${esc(text)}</li>`;}).join("")}</ol><p class="caption-note">Automated verification is not a human quality rating. Listen before publishing.</p><div id="failed-auditions"></div><div id="line-editor"></div>`;
+  const story = lineStory(hist);
+  const eventful = story.some(x => x[0] === "bad" || x[0] === "fix");
+  const slot = Number(r.slot || 0), dur = Number(r.dur || 0), tempo = Number(r.tempo || 1);
+  const fit = slot > 0 ? `<div class="fit"><div class="fit-bar"><i style="width:${Math.min(100, dur / slot * 100).toFixed(1)}%"></i></div><span><b>${dur.toFixed(1)} s</b> spoken in the <b>${slot.toFixed(1)} s</b> the speaker took${Math.abs(tempo - 1) > .005 ? ` · ${tempo > 1 ? "sped up" : "slowed"} ${Math.round(Math.abs(tempo - 1) * 100)}%` : ""}</span></div>` : "";
+  $("#inspector").innerHTML = `${fit}${eventful ? `<ol class="story">${story.map(([c, t, d]) => `<li class="${c}"><b>${esc(t)}</b>${d ? `<span>${esc(d)}</span>` : ""}</li>`).join("")}</ol>` : ""}<p class="verdict ${r.ok?"pass":"flag"}">${r.ok ? eventful ? "Fixed by the agent, then passed the listening check" : "Passed the listening check on the first take" : "Needs you"}${r.issue?": "+esc(r.issue):""}</p><div id="failed-auditions"></div><div id="line-editor"></div><p class="caption-note">The listening check is automatic. Listen yourself before you publish.</p>`;
   renderFailedAuditions(r);
   renderEditor(r, l);
 }
@@ -832,7 +907,7 @@ function renderEditor(r, l) {
   const ready = draft.preview?.status === "ready";
   const failed = draft.preview?.status === "error";
   const status = draft.message || (busy ? "Generating a draft preview. The published track stays unchanged." : ready ? "Preview is ready. Listen before accepting this change." : "");
-  host.innerHTML = `<form class="edit-form"><label for="edit-text">Edit this translated line</label><textarea id="edit-text" ${busy||ready||failed?"disabled":""}>${esc(draft.text)}</textarea><p class="caption-note">Generate a draft preview, then listen and accept it. This uses voice generation. ${j.edits_remaining??5} preview attempts remaining for this job.</p><button type="submit" ${busy||ready||failed||j.edits_remaining===0?"disabled":""}>${busy?"Generating preview…":"Generate preview"}</button><p class="edit-status" role="status">${esc(status)}</p>${ready?'<p class="label">Current audio</p><audio id="current-audio" aria-label="Current published language audio" controls preload="metadata"></audio><p class="label">Draft preview</p><audio id="preview-audio" aria-label="Draft edited language preview" controls preload="metadata"></audio><button type="button" id="preview-accept">Accept preview</button> <button type="button" id="preview-discard">Discard preview</button>':failed?'<button type="button" id="preview-discard">Discard failed preview</button>':""}</form>`;
+  host.innerHTML = `<form class="edit-form"><label for="edit-text">Say it differently</label><textarea id="edit-text" ${busy||ready||failed?"disabled":""}>${esc(draft.text)}</textarea><p class="caption-note">Type a new line and hear it in the same voice before it replaces anything. ${j.edits_remaining??5} tries left on this job.</p><button type="submit" ${busy||ready||failed||j.edits_remaining===0?"disabled":""}>${busy?"Speaking it…":"Hear it"}</button><p class="edit-status" role="status">${esc(status)}</p>${ready?'<p class="label">Current audio</p><audio id="current-audio" aria-label="Current published language audio" controls preload="metadata"></audio><p class="label">New take</p><audio id="preview-audio" aria-label="Draft edited language preview" controls preload="metadata"></audio><button type="button" id="preview-accept">Use the new take</button> <button type="button" id="preview-discard">Keep the current one</button>':failed?'<button type="button" id="preview-discard">Discard failed preview</button>':""}</form>`;
   host.querySelector("textarea").oninput = e => draft.text = e.target.value;
   const post = async (path, body) => {
     const res = await fetch(path, {
@@ -943,7 +1018,7 @@ function renderEditor(r, l) {
 }
 
 function evText(e) {
-  const L = e.lang ? `[${e.lang}${e.id !== undefined ? ` #${e.id}` : ""}] ` : "";
+  const L = e.lang ? `${LANG[e.lang] || e.lang}: ` : "";
   switch (e.kind) {
     case "start":
       return ["stage", `Fetched “${e.title}” · ${mmss(e.duration)}`];
@@ -952,8 +1027,8 @@ function evText(e) {
     case "separated":
       return ["stage", "Separated speech from music and effects"];
     case "cast":
-      return ["stage", "Voice cast: " + (e.speakers || []).map((c) =>
-        `S${c.spk} → ${c.why?.startsWith("creator") ? "creator's cloned voice" : c.voice}${c.match !== undefined ? ` (voice match ${c.match})` : ""}`).join(" · ")];
+      return ["stage", "Voices: " + (e.speakers || []).filter(c => !(c.seconds < 2)).map((c, i) =>
+        `speaker ${i + 1} → ${c.why?.startsWith("creator") ? `the creator's own voice (match ${Number(c.match).toFixed(2)})` : `${c.voice}, the closest stock voice`}`).join(" · ")];
     case "transcribed":
       return ["stage", `Chirp 3: ${e.words} words with timestamps`];
     case "proofread":
@@ -961,11 +1036,14 @@ function evText(e) {
     case "brief":
       return ["stage", `Brief: ${e.terms} term rules · ${String(e.summary).split(". ")[0]}.`];
     case "translated":
-      return ["stage", `${L}translated ${e.lines} lines to their time budgets`];
+      return ["stage", e.timing === "v2" ? `${L}${e.lines} lines, phrase by phrase, one phrase per pause the speaker made` : `${L}${e.lines} lines, each fitted to its time`];
     case "voiced":
+      if (e.rate) return ["stage", `${L}${e.lines} lines spoken · ${e.off_band} ran off the speaker's timing, ${e.revised} rewritten and spoken again`];
       return ["stage", e.para_lines > 0 ? `${L}prepared ${e.para_lines}/${e.lines} lines from paragraph takes` : `${L}prepared per-line speech synthesis for ${e.lines} lines`];
+    case "timing_fallback":
+      return ["stage", `${L}phrase timing unavailable for this language; used sentence timing`];
     case "language_done":
-      return ["stage", `${L}mixed · ${e.ok}/${e.lines} verified · drift p95 ${e.late_p95}s`];
+      return ["stage", `${L}mixed over the original music · ${e.ok} of ${e.lines} lines passed${Number.isFinite(e.late_p95) ? ` · 95% start within ${Number(e.late_p95).toFixed(2)} s of the speaker` : ""}`];
     case "done":
       return ["stage", `Finished in ${mmss(e.sec_total)}`];
     case "line":
@@ -982,33 +1060,91 @@ function evText(e) {
 }
 
 
+const STAGES = [
+  ["Start a worker", "A Cloud Run worker starts just for this video. This takes a minute or two."],
+  ["Get the video", "Fetching the first three minutes of the video."],
+  ["Listen", "Chirp 3 times every word and tells the speakers apart. The voice is lifted off the music, and Gemini corrects names and jargon by ear."],
+  ["Translate to fit", "Each sentence is rewritten to fit the time the speaker actually took, pauses included."],
+  ["Speak", "Every line is spoken in the matched voice, then measured against the speaker's timing."],
+  ["Listen back and redo", "Gemini listens to each spoken line and sends back the ones that are wrong."],
+  ["Mix and finish", "The lines go back on the original timeline, over the original music."]
+];
+const STAGE_OF = { fetched: 1, start: 1, voice: 1, transcribed: 2, separated: 2, cast: 2, proofread: 2, brief: 2, translated: 3, timing_fallback: 3, voiced: 4, language_done: 6, done: 6 };
+let openStages = null;
+
+function lineProblems() {
+  const map = new Map();
+  for (const e of state.events) {
+    if (e.kind !== "line" || e.do === "synth") continue;
+    const key = `${e.lang}:${e.id}`;
+    const p = map.get(key) || { lang: e.lang, id: e.id, checks: 0, bad: false, issue: "", lastOk: null, fixes: 0 };
+    if (e.do === "check") { p.checks++; p.lastOk = e.ok === true; if (e.ok === false) { p.bad = true; p.issue = p.issue || e.issue || ""; } }
+    else if (["flag", "translation_flag"].includes(e.do)) { p.bad = true; p.lastOk = false; p.issue = p.issue || e.issue || ""; }
+    else { p.fixes++; if (e.do === "shorten") p.issue = p.issue || "Ran longer than the speaker's time."; if (e.do === "lengthen") p.issue = p.issue || "Left too long a silence."; }
+    map.set(key, p);
+  }
+  return [...map.values()];
+}
+
 function renderLog() {
-  const t0 = state.events[0]?.t || 0;
-  const items = state.events.map(x => {
-    const label = evText(x);
-    return label ? `<li class="${label[0]}"><time>${mmss(x.t-t0)}</time><span>${esc(label[1].replace("✓ Gemini listened: correct","✓ Automated listening check passed"))}</span></li>` : "";
+  const j = state.job, ev = state.events;
+  const t0 = j?.started || j?.created || ev[0]?.t || 0;
+  const running = !recordedMode && (!j || ["queued", "running"].includes(j.status));
+  const groups = STAGES.map(() => []);
+  ev.forEach(e => { const s = e.kind === "line" ? (e.do === "synth" ? 4 : 5) : STAGE_OF[e.kind]; if (s != null) groups[s].push(e); });
+  const langs = j?.langs?.length || new Set(ev.filter(e => e.lang).map(e => e.lang)).size || 1;
+  const of = (s, kind) => groups[s].filter(e => e.kind === kind);
+  const sum = (list, key) => list.reduce((n, e) => n + (Number(e[key]) || 0), 0);
+  const reached = groups.reduce((m, g, i) => g.length ? i : m, ev.length ? 0 : -1);
+  const closed = [ev.length > 0, of(1, "start").length > 0, of(2, "brief").length > 0, of(3, "translated").length >= langs, of(4, "voiced").length >= langs, of(6, "language_done").length >= langs, of(6, "done").length > 0];
+  const cur = reached < 0 ? 0 : closed[reached] ? Math.min(reached + 1, 6) : reached;
+  const problems = lineProblems(), sentBack = problems.filter(p => p.bad), redone = sentBack.filter(p => p.lastOk), trimmed = problems.filter(p => !p.bad && p.fixes).length;
+  const cast = of(2, "cast")[0]?.speakers || [], own = cast.find(c => c.why?.startsWith("creator"));
+  const facts = [
+    () => ev.length ? "Ready" : "",
+    () => of(1, "start")[0] ? `${mmss(of(1, "start")[0].duration)} of video` : "",
+    () => [of(2, "transcribed")[0] && `${of(2, "transcribed")[0].words} words timed`, of(2, "proofread")[0] && `${of(2, "proofread")[0].cues} lines`, own ? `the creator's voice matched ${Number(own.match).toFixed(2)}` : cast.length ? `${cast.filter(c => !(c.seconds < 2)).length} voice${cast.filter(c => !(c.seconds < 2)).length === 1 ? "" : "s"} cast` : ""].filter(Boolean).join(" · "),
+    () => of(3, "translated").length ? `${of(3, "translated").length} of ${langs} languages` : "",
+    () => of(4, "voiced").length ? `${sum(of(4, "voiced"), "lines")} lines spoken${sum(of(4, "voiced"), "revised") ? ` · ${sum(of(4, "voiced"), "revised")} rewritten to fit the timing` : ""}` : groups[4].length ? `${groups[4].length} lines spoken` : "",
+    () => problems.length ? `${problems.length - sentBack.length} passed first time · ${sentBack.length} sent back · ${redone.length} redone and passed${trimmed ? ` · ${trimmed} trimmed to fit` : ""}` : "",
+    () => of(6, "done")[0] ? `Finished in ${mmss(of(6, "done")[0].sec_total)}` : of(6, "language_done").length ? `${of(6, "language_done").length} of ${langs} languages mixed` : ""
+  ];
+  if (!openStages || !state.stageTouched) openStages = new Set(running ? [cur] : sentBack.length ? [5] : []);
+  const body = i => {
+    if (i === 5) {
+      if (!problems.length) return "";
+      const idx = p => Math.max(0, rows(p.lang).findIndex(r => r.id === p.id));
+      return `<ol class="stg-ev fixes">${sentBack.map(p => `<li><button type="button" data-l="${esc(p.lang)}" data-id="${esc(p.id)}"><span class="who">${esc(LANG[p.lang] || p.lang)} · line ${idx(p) + 1}</span><span class="what">${esc(p.issue || "Sent back by the listening check.")}</span><i class="mark ${p.lastOk ? "fix" : "flag"}">${p.lastOk ? "Redone, passed" : running && p.lastOk === null ? "Redoing" : "Needs you"}</i></button></li>`).join("")}</ol><p class="stg-note">${problems.length - sentBack.length} lines passed on the first listen.${sentBack.length ? " Click a line to open it in the script." : ""}</p>`;
+    }
+    const list = groups[i].filter(e => e.kind !== "line").map(e => { const label = evText(e); return label ? `<li><time>${mmss(Math.max(0, e.t - t0))}</time><span>${esc(label[1])}</span></li>` : ""; }).join("");
+    return list ? `<ol class="stg-ev">${list}</ol>` : "";
+  };
+  const ol = $("#log"), top = ol.scrollTop;
+  ol.innerHTML = STAGES.map(([name, why], i) => {
+    const st = !running ? (j?.status === "error" && i > reached ? "todo" : j?.status === "error" && i === reached && !closed[i] ? "stopped" : "done") : i < cur ? "done" : i === cur ? "now" : "todo";
+    const last = groups[i][groups[i].length - 1];
+    const open = openStages.has(i);
+    return `<li class="stg ${st} ${open ? "open" : ""}"><button type="button" class="stg-h" data-s="${i}" aria-expanded="${open}"><i class="tick"></i><span class="stg-n">${name}</span><span class="stg-f">${esc(st === "todo" ? "" : facts[i]() || (st === "now" ? "Working…" : ""))}</span><time>${last && st !== "now" ? mmss(Math.max(0, last.t - t0)) : ""}</time></button>${open ? `<div class="stg-b"><p class="stg-why">${why}</p>${body(i)}</div>` : ""}</li>`;
+  }).join("");
+  ol.scrollTop = top;
+  ol.querySelectorAll(".stg-h").forEach(b => b.onclick = () => {
+    const i = +b.dataset.s;
+    state.stageTouched = true;
+    openStages.has(i) ? openStages.delete(i) : openStages.add(i);
+    renderLog();
   });
-  const ol = $("#log"),
-    stick = ol.scrollTop + ol.clientHeight >= ol.scrollHeight - 30;
-  ol.innerHTML = items.join("");
-  if (stick) ol.scrollTop = ol.scrollHeight;
-  $("#log-count").textContent = `${items.filter(Boolean).length} events`;
+  ol.querySelectorAll(".fixes button").forEach(b => b.onclick = () => {
+    const i = rows(b.dataset.l).findIndex(r => String(r.id) === b.dataset.id);
+    if (i < 0) return;
+    state.picked = false;
+    choose(b.dataset.l, i);
+  });
+  $("#log-count").textContent = running ? `step ${Math.min(cur + 1, 7)} of 7` : "";
 }
 
 function renderSteps() {
-  const preparedExample = recordedMode || state.job?.validation_scope === "prepared_source_turns";
-  $("#steps").hidden = preparedExample;
-  if (preparedExample) return;
-  const stages = [
-    ["start", "Download"],
-    ["transcribed", "Transcribe"],
-    ["translated", "Translate"],
-    ["voiced", "Speak"],
-    ["line", "Check and repair"],
-    ["done", "Complete"]
-  ];
-  const seen = new Set(state.events.map(x => x.kind));
-  $("#steps").innerHTML = stages.map(([k, n]) => `<li class="${seen.has(k)?"done":""}">${n}</li>`).join("");
+  $("#steps").hidden = true;
+  renderLog();
 }
 
 function renderStats() {
@@ -1022,97 +1158,31 @@ function renderStats() {
   const provenance = $("#stats-provenance");
   provenance.hidden = !r.timing_provenance && !preparedSource;
   provenance.textContent = preparedSource ? (r.timing_provenance || "Recorded local validation time. This is not an end-to-end pipeline benchmark.") : serialValidation ? "Local serial validation, measured from artifact timestamps. This is not concurrent job processing time or Cloud Run latency." : r.timing_provenance || "";
+  const fixed = Object.values(state.lines).reduce((n, d) => n + (d.rows || []).filter(repaired).length, 0);
+  const recovered = Number.isFinite(first) ? ok - first : fixed;
   $("#stats").innerHTML = [
-    [`${ok} / ${all}`, "automated checks passed"],
-    [`${all-ok}`, "lines flagged for review"],
-    [`${ok-first}`, "failed-check recoveries"],
-    [mmss(r.sec_total), preparedSource ? "local validation time" : serialValidation ? "serial validation time" : "recorded processing time"]
-  ].map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
-}
-
-function renderLines() {
-  const ls = Object.keys(state.lines);
-  if (!ls.length) return;
-  $("#lines-wrap").hidden = false;
-  const l = state.lineLang || ls[0];
-  $("#line-lang").innerHTML = ls.map(k => `<button data-l="${esc(k)}" aria-pressed="${k===l}">${esc(LANG[k]||k)}</button>`).join("");
-  $("#line-lang").querySelectorAll("button").forEach(b => b.onclick = () => {
-    state.lineLang = b.dataset.l;
-    renderLines();
-  });
-  const list = rows(l).map((r, i) => ({
-    r,
-    i
-  })).filter(({
-    r
-  }) => !$("#only-fixed").checked || !r.ok || Object.values(lineChanges(r)).some(Boolean));
-  $("#lines tbody").innerHTML = list.map(({
-    r,
-    i
-  }) => `<tr><td><button class="time-button" data-i="${i}">${mmss(interval(r)[0])}</button></td><td class="src">${esc(r.src)}</td><td>${esc(r.text)}${!r.ok?`<span class="issue">Flagged: ${esc(r.issue||"Needs review")}</span>`:""}</td><td class="fit">${Number(r.dur||0).toFixed(1)}s / ${Number(r.slot||0).toFixed(1)}s</td><td><span class="chip ${r.ok?"ok":"bad"}">${r.ok?"Automated pass":"Flagged"}</span>${repaired(r)?'<span class="chip fix">Check recovered</span>':""}${lineChanges(r).timing?'<span class="chip">Timing refined</span>':""}${lineChanges(r).translation?'<span class="chip">Translation revised</span>':""}</td></tr>`).join("") || '<tr><td colspan="5">No adjusted or flagged lines.</td></tr>';
-  $("#lines tbody").querySelectorAll("button").forEach(b => b.onclick = () => {
-    choose(l, +b.dataset.i);
-    $(".inspector-panel").open = true;
-    $(".inspector-panel").scrollIntoView({
-      behavior: motion(),
-      block: "center"
-    });
-  });
-}
-$("#only-fixed").onchange = renderLines;
-
-// Hero: one sample, every language, same playback position.
-const hero = { job: null, lang: null };
-function heroPause() {
-  const v = $("#hero-video");
-  if (v && !v.paused) v.pause();
-}
-function heroLoad(j) {
-  const out = j.outputs || {};
-  const src = j.report?.src || j.src || "ko";
-  const langs = ["orig", ...Object.keys(out).filter(k => /^video\..+\.mp4$/.test(k)).map(k => k.slice(6, -4)).filter(l => l !== "orig" && l !== src).sort((x, y) => ["en", "ja", "zh-Hans", "ko"].indexOf(x) - ["en", "ja", "zh-Hans", "ko"].indexOf(y))];
-  if (!out["video.orig.mp4"] || langs.length < 2) { $("#stage").hidden = true; return; }
-  hero.job = j;
-  const people = Object.values(j.report?.speakers || j.speakers || {});
-  const cloned = people.some(p => p?.voice_type === "clone") || j.voice_type === "clone";
-  $("#hero-langs").innerHTML = langs.map(l => {
-    const code = l === "orig" ? src : l;
-    return `<button type="button" data-l="${esc(l)}" lang="${esc(code)}" aria-pressed="false"><b>${esc(LANG[code] || code)}</b><small>${l === "orig" ? "ORIGINAL" : cloned ? "DUB · OWN VOICE" : "DUB"}</small></button>`;
-  }).join("");
-  $("#hero-langs").querySelectorAll("button").forEach(b => b.onclick = () => heroSelect(b.dataset.l, true));
-  $("#hero-video").poster = safeUrl(j.thumbnail || "");
-  heroSelect(langs.includes("en") ? "en" : langs[1], false);
-}
-function heroSelect(l, user) {
-  const j = hero.job, v = $("#hero-video");
-  if (!j) return;
-  const src = j.report?.src || j.src || "ko";
-  const code = l === "orig" ? src : l;
-  const url = safeUrl(j.outputs[`video.${l}.mp4`]);
-  if (!url) return;
-  const t = v.readyState >= 1 ? v.currentTime : 0, playing = !v.paused;
-  hero.lang = l;
-  $("#hero-langs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === l)));
-  const vtt = safeUrl(j.outputs[`subs.${code}.vtt`]);
-  v.innerHTML = vtt ? `<track kind="subtitles" srclang="${esc(code)}" src="${esc(vtt)}" default>` : "";
-  $("#hero-caption").textContent = "";
-  $("#hero-caption").setAttribute("lang", code);
-  v.src = url;
-  v.onloadedmetadata = () => {
-    v.currentTime = Math.min(t, Math.max(0, v.duration - .1));
-    const track = v.textTracks[0];
-    if (track) {
-      track.mode = "hidden";
-      track.oncuechange = () => $("#hero-caption").textContent = [...(track.activeCues || [])].map(c => c.text).join(" ");
-    }
-    if (playing || user) v.play().catch(() => {});
+    [`${ok}/${all}`, "lines passed the listening check"],
+    [`${recovered}`, "fixed by the agent"],
+    [`${all-ok}`, "need you"],
+    [mmss(r.sec_total), preparedSource ? "local validation" : serialValidation ? "serial validation" : "start to finish"]
+  ].map(([n, l], i) => i === 1 && fixed ? `<button type="button" class="stat go" id="show-fixed" title="Show the lines the agent fixed"><b>${esc(n)}</b><span>${l} · <u>show</u></span></button>` : `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
+  const go = $("#show-fixed");
+  if (go) go.onclick = () => {
+    const withFixes = Object.keys(state.lines).filter(lang => rows(lang).some(repaired));
+    const lang = withFixes.includes(state.track) ? state.track : withFixes[0];
+    $("#only-fixed").checked = true;
+    state.picked = false;
+    choose(lang, rows(lang).findIndex(repaired));
   };
 }
-$("#hero-play").onclick = () => $("#hero-video").play().catch(() => {});
-$("#hero-video").addEventListener("play", () => { $("#hero-play").classList.add("playing"); $("#stage").classList.add("is-playing"); });
-$("#hero-video").addEventListener("pause", () => { $("#hero-play").classList.remove("playing"); $("#stage").classList.remove("is-playing"); });
-$("#hero-video").addEventListener("click", () => { const v = $("#hero-video"); v.paused ? v.play().catch(() => {}) : v.pause(); });
-$("#hero-video").addEventListener("timeupdate", () => { $("#hero-time").textContent = mmss($("#hero-video").currentTime); });
+
+function renderLines() {}
+$("#only-fixed").onchange = renderTranscript;
+
+// The landing showcase lives in showcase.js; the studio only needs to silence it.
+function heroPause() {
+  window.showcasePause?.();
+}
 async function loadExamples() {
   const snap = await getDocs(query(collection(db, "jobs"), where("demo", "==", true), limit(12)));
   const jobs = snap.docs.map(d => ({
@@ -1125,14 +1195,13 @@ async function loadExamples() {
   if (featured) {
     sampleButton.disabled = false;
     sampleButton.textContent = "Open the studio";
-    heroLoad(featured);
+    sampleButton.hidden = false;
     sampleButton.onclick = () => {
       history.pushState({}, "", `?job=${encodeURIComponent(featured.id)}`);
       open(featured.id);
     };
   } else {
     sampleButton.textContent = "No samples yet";
-    $("#stage").hidden = true;
   }
   cards.innerHTML = "";
   if (featured) jobs.sort((a, b) => (b === featured) - (a === featured));  // the creator's own-voice sample leads
@@ -1147,7 +1216,7 @@ async function loadExamples() {
     };
     c.querySelector("img").src = safeUrl(j.thumbnail);
     c.querySelector("b").textContent = j.title || "Dubbed sample";
-    c.querySelector("span").textContent = `Finished sample · ${(j.report?.langs||[]).map(l=>LANG[l.lang]||l.lang).join(" / ")}`;
+    c.querySelector("span").textContent = `${(j.report?.langs||[]).map(l=>LANG[l.lang]||l.lang).join(" / ")}`;
     cards.appendChild(c);
   }
   if (!jobs.length) cards.innerHTML = '<p class="muted">No finished samples are available yet.</p>';
@@ -1205,7 +1274,7 @@ else if (reviewParam) {
     $("#examples").hidden = true;
     $("#how").hidden = true;
     $("#studio").hidden = false;
-    document.querySelectorAll('.bar nav a[href="#how"], .bar nav a[href="#examples"]').forEach(link => link.hidden = true);
+    document.querySelectorAll('.bar nav a').forEach(link => link.hidden = true);
     $("#j-title").textContent = "Recorded review unavailable";
     $("#j-status").textContent = error.message;
   });
@@ -1214,6 +1283,5 @@ else if (reviewParam) {
   loadExamples().catch(() => {
     $("#cards").innerHTML = '<p class="muted">Samples could not load. Reload to try again.</p>';
     $("#sample-open").textContent = "Samples unavailable";
-    $("#stage").hidden = true;
   });
 }

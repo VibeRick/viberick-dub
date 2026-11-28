@@ -104,6 +104,28 @@ def verify_speakers(units: list[dict], vocals: Path | None, run_dir: Path) -> di
     return scores
 
 
+SLIVER = 1.5   # a "speaker" heard for less than this in total is a diarization slip, not a person
+
+
+def fold_slivers(units: list[dict]) -> list[dict]:
+    """Give lines of a speaker who talks for under SLIVER seconds in total to the neighbouring speaker.
+
+    Diarization sometimes labels a single syllable as a new speaker; casting it would put a stranger's
+    voice in the middle of someone's sentence."""
+    tt = talk_time(units)
+    real = {s for s, sec in tt.items() if sec >= SLIVER}
+    if not real or len(real) == len(tt):
+        return units
+    for i, u in enumerate(units):
+        if (u.get("spk") or "1") in real:
+            continue
+        near = [units[j] for j in (i - 1, i + 1) if 0 <= j < len(units) and (units[j].get("spk") or "1") in real]
+        if near:   # the closer neighbour in time; ties go to the line before
+            pick = min(near, key=lambda n: min(abs(u["start"] - n["end"]), abs(n["start"] - u["end"])))
+            u["spk"] = pick.get("spk") or "1"
+    return units
+
+
 def cast(units: list[dict], vocals: Path | None, clone: str, consent: bool, run_dir: Path) -> dict[str, dict]:
     """{spk: {"voice", "why", "seconds", "match"}}. Consent is two locks: the channel has a consent recording
     on file, and the speaker's voice verifies against it. Gemini casts presets for everyone else."""
@@ -123,12 +145,19 @@ def cast(units: list[dict], vocals: Path | None, clone: str, consent: bool, run_
         if not smp:
             continue
         options = {k: v for k, v in PRESETS.items() if k not in taken} or PRESETS
-        pick = gem.json_call(
-            "Listen to this speaker. Pick the dubbing voice from this list that best matches their perceived "
-            f"gender, age and energy: {options}. why: one short phrase.",
-            {"type": "object", "properties": {"voice": {"type": "string", "enum": list(options)},
-                                              "why": {"type": "string"}}, "required": ["voice", "why"]},
-            parts=[types.Part.from_bytes(data=smp.read_bytes(), mime_type="audio/ogg")])
+        try:
+            pick = _pick_voice(smp, options)
+        except Exception:  # noqa: BLE001  an unreadable sample must not stop the job: keep the rotation voice
+            continue
         row.update(voice=pick["voice"], why=pick["why"])
         taken.add(pick["voice"])
     return out
+
+
+def _pick_voice(smp: Path, options: dict) -> dict:
+    return gem.json_call(
+        "Listen to this speaker. Pick the dubbing voice from this list that best matches their perceived "
+        f"gender, age and energy: {options}. why: one short phrase.",
+        {"type": "object", "properties": {"voice": {"type": "string", "enum": list(options)},
+                                          "why": {"type": "string"}}, "required": ["voice", "why"]},
+        parts=[types.Part.from_bytes(data=smp.read_bytes(), mime_type="audio/ogg")])

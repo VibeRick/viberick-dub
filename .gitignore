@@ -26,3 +26,13 @@ web/review/
 deck/**/*.pptx
 deck/**/*.pdf
 .DS_Store
+
+# Landing showcase media is part of the site.
+!web/showcase/**
+
+# Film working files (rendered locally, not source).
+demo/intro/work/
+demo/film8/capture*/
+demo/film8/raw/
+demo/film8/out/
+design/

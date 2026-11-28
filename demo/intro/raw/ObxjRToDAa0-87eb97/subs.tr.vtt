@@ -1,0 +1,273 @@
+WEBVTT
+
+1
+00:00:00.141 --> 00:00:02.711
+Ve merhaba. Shin Jae-ho.
+
+2
+00:00:03.421 --> 00:00:03.588
+E,
+
+3
+00:00:03.588 --> 00:00:06.753
+bugünkü videomuzda ise Claude Code ile
+
+4
+00:00:06.753 --> 00:00:09.919
+kendi web sitemizi sıfırdan kuracağız.
+
+5
+00:00:10.001 --> 00:00:13.136
+İnceleyecek olursanız eğer yönettiğim
+
+6
+00:00:13.136 --> 00:00:16.525
+VibeRick isimli o yapay zeka danışmanlık
+
+7
+00:00:16.525 --> 00:00:18.559
+ofisinin ana sayfasıdır.
+
+8
+00:00:19.441 --> 00:00:21.058
+Dolayısıyla bunu şey,
+
+9
+00:00:21.058 --> 00:00:24.139
+sırf doğal dille yazıp son derece hızlı,
+
+10
+00:00:24.139 --> 00:00:27.681
+bir gün dahi sürmeden tamamen ortaya çıkardım.
+
+11
+00:00:28.761 --> 00:00:32.285
+İncelediğinizde envaiçeşit animasyonun yer aldığını,
+
+12
+00:00:32.285 --> 00:00:34.114
+bizzat tamamladığım işleri,
+
+13
+00:00:34.114 --> 00:00:36.418
+ve sonra çalışma örneklerini hoşça
+
+14
+00:00:36.418 --> 00:00:40.077
+harmanlayıp bir araya getirmiş olan başarılı bir site.
+
+15
+00:00:41.301 --> 00:00:44.033
+Böylece bu tasarımdan başlayıp, şey,
+
+16
+00:00:44.033 --> 00:00:45.020
+kurgulanması,
+
+17
+00:00:45.020 --> 00:00:47.449
+cep telefonlarındaki görünümü ve
+
+18
+00:00:47.449 --> 00:00:50.560
+nihayetinde bunu gerçek internet adresine
+
+19
+00:00:50.560 --> 00:00:53.141
+dağıtıp açmayı birlikte deneyelim.
+
+20
+00:00:55.001 --> 00:00:56.460
+Öncelikle şöyle,
+
+21
+00:00:56.460 --> 00:00:59.926
+kendimi kısaca tanıtayım çünkü bu ilk,
+
+22
+00:00:59.926 --> 00:01:01.568
+ilk videom olacak.
+
+23
+00:01:01.568 --> 00:01:03.939
+Şimdi ben yapay zekayı çok
+
+24
+00:01:05.642 --> 00:01:07.596
+araçları gayet ustalıkla kullanan,
+
+25
+00:01:07.596 --> 00:01:09.953
+ürünü sıfırdan tasarlayıp kuran ve bizzat
+
+26
+00:01:09.953 --> 00:01:10.873
+yöneten biriyim.
+
+27
+00:01:11.361 --> 00:01:13.639
+Şu anda şirketlere yönelik AI ve AX
+
+28
+00:01:13.639 --> 00:01:15.851
+danışmanlığı yürütmenin yanı sıra,
+
+29
+00:01:15.851 --> 00:01:18.129
+bu yılın başında Google tarafındaki
+
+30
+00:01:18.129 --> 00:01:19.886
+Gemini ve DeepMind ekibiyle
+
+31
+00:01:25.262 --> 00:01:28.197
+Seul'de devasa bir Gemini hackathonu düzenledi.
+
+32
+00:01:28.277 --> 00:01:30.626
+Kore genelinden bin beş yüzü aşkın kişi
+
+33
+00:01:30.626 --> 00:01:33.036
+başvurdu ve ben de ilk üçe girerek büyük
+
+34
+00:01:33.036 --> 00:01:34.120
+bir ödül kazandım.
+
+35
+00:01:38.220 --> 00:01:41.020
+Hatta Google Korea ekibi hackathonda
+
+36
+00:01:41.020 --> 00:01:43.664
+hazırlamış olduğum servis ve proje
+
+37
+00:01:43.664 --> 00:01:46.231
+hakkında blog yazısı paylaşmıştı.
+
+38
+00:01:46.231 --> 00:01:49.264
+Ben de orada kolayca webtoon üreten bir
+
+39
+00:01:49.264 --> 00:01:50.975
+servis geliştirmiştim.
+
+40
+00:01:51.886 --> 00:01:53.216
+Evet, yani
+
+41
+00:01:53.296 --> 00:01:53.763
+Tamam,
+
+42
+00:01:53.763 --> 00:01:56.643
+ve bizzat bu Claude Code aracılığıyla
+
+43
+00:01:56.643 --> 00:01:58.667
+ortaya bir ürün koyacağım.
+
+44
+00:01:58.667 --> 00:02:01.702
+Doğrusu Claude Code ile site kuracağım.
+
+45
+00:02:01.702 --> 00:02:03.026
+O yüzden de, şey,
+
+46
+00:02:03.026 --> 00:02:05.750
+şu anda bu videoyu izleyen herkesin
+
+47
+00:02:06.621 --> 00:02:08.933
+kullanıma hazır bir Claude Code paralı
+
+48
+00:02:08.933 --> 00:02:10.818
+paketleri olduğunu kabul ederek
+
+49
+00:02:10.818 --> 00:02:13.130
+eğitimimize kaldığımız yerden geçelim.
+
+50
+00:02:13.921 --> 00:02:16.294
+Claude Code ekranına gelince,
+
+51
+00:02:16.294 --> 00:02:19.567
+ana sayfa ve kod kısmı görünüyor burada.
+
+52
+00:02:19.567 --> 00:02:22.268
+Kod sekmesine geçmeniz gerekiyor,
+
+53
+00:02:22.268 --> 00:02:26.032
+ardından masaüstü uygulamasını indirmelisiniz,
+
+54
+00:02:26.032 --> 00:02:26.441
+evet.
+
+55
+00:02:27.001 --> 00:02:27.445
+Yani,
+
+56
+00:02:27.445 --> 00:02:30.817
+buraya kadar kurulumu tamam ettiğinizi
+
+57
+00:02:30.817 --> 00:02:32.503
+varsayıyorum şu an,
+
+58
+00:02:32.503 --> 00:02:32.947
+evet.
+
+59
+00:02:33.522 --> 00:02:37.255
+Eğer şu ana dek Claude Code uygulamasını
+
+60
+00:02:37.255 --> 00:02:38.561
+kurmadıysanız,
+
+61
+00:02:38.561 --> 00:02:38.748
+şu
+
+62
+00:02:41.222 --> 00:02:46.150
+Google'a yazın: Claude desktop indir.
+
+63
+00:02:46.561 --> 00:02:48.139
+Ardından, şey, ha,
+
+64
+00:02:48.139 --> 00:02:51.909
+Mac ya da Windows kullanmanız önemli değil,
+
+65
+00:02:51.909 --> 00:02:53.662
+kurulumu tamamlayıp,
+
+66
+00:02:53.662 --> 00:02:57.081
+bilgisayardaki uygulamayı açıp abonelik
+
+67
+00:02:57.081 --> 00:02:58.922
+ödemesini yaparsınız,
+
+68
+00:02:58.922 --> 00:02:59.360
+evet.

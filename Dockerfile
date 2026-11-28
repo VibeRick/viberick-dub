@@ -13,6 +13,8 @@ RUN uv run --no-sync python -c "from demucs.pretrained import get_model; get_mod
 # Speaker-verification model for the consent lock (ECAPA-TDNN, ~80 MB).
 ENV DUB_ECAPA_DIR=/app/ecapa
 RUN uv run --no-sync python -c "from speechbrain.inference.speaker import EncoderClassifier as E; E.from_hparams(source='speechbrain/spkrec-ecapa-voxceleb', savedir='/app/ecapa')"
+# Forced aligner for phrase timing (MMS, ~1.2 GB): baked in so a job never downloads it.
+RUN uv run --no-sync python -c "from torchaudio.pipelines import MMS_FA as M; M.get_model(with_star=False); M.get_dict(); import uroman; uroman.Uroman()"
 COPY dub ./dub
 COPY server ./server
 ENV PATH="/app/.venv/bin:$PATH"

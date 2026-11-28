@@ -14,7 +14,8 @@ _FILLER = re.compile(r"[\s.,!?…~음어아네예흠]+$")
 
 
 def repair_line(u: dict, text: str, src: str, lang: str, brief: dict, d: Path, run_dir: Path,
-                pre: bool, prev: list[str] | None = None, preserve_user_text: bool = False) -> dict:
+                pre: bool, prev: list[str] | None = None, preserve_user_text: bool = False,
+                timing_v2: bool = False) -> dict:
     raw, out = d / f"{u['id']:04d}.tts.wav", d / f"{u['id']:04d}.wav"
     acts: list[dict] = []
 
@@ -48,7 +49,8 @@ def repair_line(u: dict, text: str, src: str, lang: str, brief: dict, d: Path, r
     dur = voice.duration(raw) if pre else voice.synth(text, raw, voice_id=u.get("voice"), lang=lang)
     act("synth", dur=round(dur, 2), slot=u["slot"], pre=pre)
 
-    if not preserve_user_text and not pre and dur / u["slot"] < UNDERFILL:
+    # Timing v2 fits length before speech (phrase budgets + measured revision); no slot-based edits here.
+    if not timing_v2 and not preserve_user_text and not pre and dur / u["slot"] < UNDERFILL:
         fuller = translate.fuller(u, text, lang, dur, brief)
         if (fuller != text and len(text) < len(fuller) <= translate.budget(lang, u["slot"]) * 1.1
                 and not translate.script_issue(fuller, lang)):
@@ -61,7 +63,7 @@ def repair_line(u: dict, text: str, src: str, lang: str, brief: dict, d: Path, r
                 act("lengthen", text=text, dur=round(dur, 2), slot=u["slot"])
             else:
                 candidate.unlink(missing_ok=True)
-    for _ in range(0 if preserve_user_text else 2):
+    for _ in range(0 if preserve_user_text else 2):   # overrun guard stays on in timing v2
         if not fit.needs_shorter(dur, u["slot"]):
             break
         shorter = translate.shorten(u["text"], text, lang, u["slot"], dur / u["slot"])

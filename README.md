@@ -17,11 +17,14 @@ YouTube link + up to 4 target languages
   → Chirp 3 hears which language is spoken, then timestamps every word and labels speakers
   → Gemini 3.8 Flash listens to the audio, corrects the transcript, writes a dubbing brief (tone, terms)
   → voice casting: the creator's cloned voice only behind two consent locks; Gemini picks a matching preset for everyone else
-  → Gemini translates each sentence to a character budget from its time slot and the voice's measured speed
+  → each sentence is aligned on the vocal stem and split at the speaker's real pauses into phrases
+  → Gemini translates one target phrase per source phrase, to a syllable budget for the seconds spoken
   → Gemini TTS speaks up to 5 lines in one take, cut back into lines
-  → per-line agent loop: measure → shorten (never sped up) → Gemini listens (language, words, meaning, length)
+  → the voice's real rate is measured on those takes; lines that miss the speaker's time go back to Gemini
+       with numbers, two rewrites are voiced and the closer one is kept (never sped up)
+  → per-line agent loop: Gemini listens (language, words, meaning, length)
        → re-speak → re-translate → after 4 tries, flag for a human
-  → mixed on the original timeline over the music bed, at the voice's own level → MP4 + M4A per language, SRT/VTT
+  → every phrase is placed where the speaker started it, over the music bed, at the voice's own level → MP4 + M4A per language, SRT/VTT
 ```
 
 Every agent decision is written to Firestore, so the studio shows the agent working live. A creator can edit any
@@ -50,8 +53,24 @@ line, hear a preview in the same voice, and accept it; only that line is regener
 | Hindi AI explainer (English title), 3 min → English, Korean | 79 / 80 passed · 6 min 56 s on Cloud Run |
 | Fireship *htmx in 100 seconds*, 2.5 min → Hindi, Spanish, Korean, Japanese | 108 / 108 passed · 4 min 31 s |
 | Independent check: Chirp 3 transcribes each dubbed line back (median character error) | Hindi 6.9 % · Tamil 7.0 % · Spanish 0.0 % |
-| Line-end overrun vs the original speech, p95 | ≤ 0.16 s |
-| Cost per dubbed minute (model + compute, estimate) | ≈ $0.03 |
+| Cost per dubbed minute and language (Gemini text + TTS, Chirp 3, Cloud Run; Google list prices, Nov 2026) | ≈ $0.04–0.08 |
+
+### Timing
+
+Same 3-minute NASA podcast into French, three runs per arm, measured by forced alignment of both voice tracks.
+
+| | Slot timing (before) | Phrase timing (deployed) |
+|---|---|---|
+| Speaker talks while the dub is silent | 46 % | 27 % |
+| Speech overlap with the original, IoU median | 0.53 | 0.77 |
+| Source pauses mirrored in the dub | 38 % | 79 % |
+| Fillers and reactions kept (source has 28) | 6 | 20 |
+| Line start error, median / p90 | 0.23 s / 0.60 s | 0.14 s / 0.72 s |
+
+Professional human dubs score a median IoU of 0.73 on films and TV (Brannon et al., 2023): different content, so a
+reference point and not a head-to-head test. The slowest tenth of line starts got later. This is one video.
+`dub/timing.py`, `dub/phrases.py` and `dub/rate.py` name the papers each step comes from. `DUB_TIMING=v2` turns it
+on (set on the deployed worker); if it fails for a language, that language falls back to slot timing.
 
 `tools/roundtrip_check.py` reproduces the round-trip table (`docs/validation/`). Most residual Hindi/Tamil error is
 English names written in native script. Automated checks are not a native-speaker rating.
@@ -74,7 +93,7 @@ uv run python -m dub.pipeline https://youtu.be/<id> --max-sec 180 --to hi,es
 ```
 
 Configuration is environment-only (`dub/config.py`): `GEMINI_API_KEY`, `GEMINI_TTS_API_KEY`, `DUB_GCP_PROJECT`,
-`DUB_BUCKET`, `DUB_VOICE_ID`, `DUB_CONSENTED_CHANNELS`, `DUB_PROXY`. Paid APIs (Gemini, Chirp, TTS) bill per use.
+`DUB_BUCKET`, `DUB_VOICE_ID`, `DUB_CONSENTED_CHANNELS`, `DUB_PROXY`, `DUB_TIMING`. Paid APIs (Gemini, Chirp, TTS) bill per use.
 
 Deploy: `gcloud builds submit` the Dockerfile → `gcloud run jobs update viberick-dub-worker --image …` and
 `gcloud run deploy viberick-dub --image …` → `firebase deploy --only hosting:viberick-dub`.
