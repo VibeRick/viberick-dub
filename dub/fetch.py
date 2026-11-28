@@ -163,6 +163,11 @@ def _file(url: str, run_dir: Path, max_sec: float | None) -> dict:
             "thumbnail": None}
 
 
+def _readable(path: Path) -> bool:
+    return path.exists() and subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                                            capture_output=True).returncode == 0
+
+
 def fetch(url: str, run_dir: Path, max_sec: float | None = None) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     info_p = run_dir / "info.json"
@@ -176,6 +181,9 @@ def fetch(url: str, run_dir: Path, max_sec: float | None = None) -> dict:
         raise SourceError("Live streams are not supported. Use a finished video with a known duration.")
     if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration <= 0:
         raise SourceError("This video's duration is unavailable. Use a finished video with a known duration.")
+    if kind(url) == "youtube" and (run_dir / "source.mp4").exists() and not _readable(run_dir / "source.mp4"):
+        (run_dir / "source.mp4").unlink()   # a cut-off download ("moov atom not found"): fetch it once more
+        raw = _youtube(url, run_dir, max_sec)
     for args, name in ((["-ac", "2", "-ar", "48000"], "source.wav"),
                        (["-ac", "1", "-ar", "16000", "-c:a", "flac"], "source.stt.flac")):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(run_dir / "source.mp4"), "-vn",

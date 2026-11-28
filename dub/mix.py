@@ -112,3 +112,11 @@ BED_FLOOR_DB = 20.0   # a bed this far under the voice is separation residue (cr
 def bed_gap_db(vocals: Path, bed: Path) -> float:
     """How far the separated bed sits under the voice, in dB (positive = quieter)."""
     return rms_db(vocals) - rms_db(bed)
+
+
+def peaks(path: Path, hop: float = 0.05) -> list[int]:
+    """Loudest sample in every `hop` seconds, 0-100 of full scale: enough for the studio to draw a waveform."""
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"],
+                         capture_output=True, check=True).stdout
+    x, n = array.array("h", raw), int(8000 * hop)
+    return [round(max(map(abs, x[i:i + n])) * 100 / 32768) for i in range(0, max(0, len(x) - n + 1), n)]

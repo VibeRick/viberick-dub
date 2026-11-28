@@ -225,6 +225,7 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
     out = run_dir / "out"
     out.mkdir(exist_ok=True)
     mix.mix(timeline, bed, out / f"dub.{lang}.m4a")
+    (out / f"peaks.{lang}.json").write_text(json.dumps({"hop": 0.05, "voice": mix.peaks(timeline)}))
     for row in rows:
         for n, action in enumerate(row.get("actions", [])):
             if action.get("audio_file") and action.get("ok") is False:
@@ -387,6 +388,7 @@ def _place_v2(run_dir, us, rows, plan, lang, d, total, bed, rep, log) -> dict:
     out = run_dir / "out"
     out.mkdir(exist_ok=True)
     mix.mix(timeline, bed, out / f"dub.{lang}.m4a")
+    (out / f"peaks.{lang}.json").write_text(json.dumps({"hop": 0.05, "voice": mix.peaks(timeline)}))
     timeline_rows = [{"id": r["id"], "source_start": u["start"], "source_end": u["end"],
                       "start": r["dub_start"], "end": r["dub_end"], "spk": u.get("spk"), "tempo": 1.0,
                       "hard_anchor": bool(u.get("hard_anchor")), "scene_cuts_before": u.get("scene_cuts_before", []),
@@ -459,6 +461,11 @@ def main(url: str, to: list[str] | None = None, max_sec: float | None = None, se
             (run_dir / "bed.skip").write_text(f"{gap:.1f}")
             bed = None
         events.log(run_dir, "separated", bed_gap_db=None if gap is None else round(gap, 1), bed=bed is not None)
+        if vocals:   # waveforms for the studio's line-by-line view (the bed is drawn even when it was left out of the dub)
+            (run_dir / "out").mkdir(exist_ok=True)
+            raw_bed = next((p for p in (run_dir / "bed.wav", run_dir / "no_vocals.wav") if p.exists()), None)
+            (run_dir / "out" / "peaks.src.json").write_text(json.dumps({"hop": 0.05, "voice": mix.peaks(vocals),
+                                                                        "bed": mix.peaks(raw_bed) if raw_bed else [], "bed_used": bed is not None}))
     scenes = scene_cuts(run_dir, total)
     if directed:
         us = directed
