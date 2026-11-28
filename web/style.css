@@ -744,3 +744,26 @@ body.dragging .drop { background: var(--s2); }
 .tool .ctx small { color: var(--ink-3); font-size: 12px; margin-left: 4px; }
 .tool .ctx textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--s1); font: inherit; font-size: 14.5px; line-height: 1.45; color: var(--ink); outline: 0; transition: border-color .2s; }
 .tool .ctx textarea:focus { border-color: var(--ink); }
+
+/* Gemini 4 engine: heard vs written, and every take of one line measured against the speaker's time */
+.heard.native li { align-items: start; }
+.heard.native span { display: grid; gap: 2px; }
+.heard.native s { color: var(--ink-3); text-decoration-color: var(--accent); text-decoration-thickness: 1px; font-size: 13.5px; }
+.heard.native b { font-weight: 500; color: var(--ink); }
+.tk { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.tk li { display: grid; grid-template-columns: 9.5em 1fr 3.6em; grid-template-areas: "n bar t" "q q q"; gap: 4px 12px; align-items: center; }
+.tk-n { grid-area: n; font-size: 13px; color: var(--ink-2); }
+.tk-bar { grid-area: bar; position: relative; height: 10px; border-radius: 99px; background: var(--s2); }
+.tk-bar::after { content: ""; position: absolute; right: -1px; top: -4px; bottom: -4px; width: 2px; background: var(--ink); border-radius: 2px; }
+.tk-bar i { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 99px; background: var(--ink-3); transform-origin: left; }
+.tk li:last-child .tk-bar i { background: var(--pass); }
+.tk time { grid-area: t; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+.tk q { grid-area: q; font-size: 13.5px; color: var(--ink-2); quotes: "“" "”"; }
+.tk li:last-child q { color: var(--ink); }
+.wp:not([hidden]) .tk-bar i { animation: tk-grow .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d); }
+.wp:not([hidden]) .tk li { animation: tk-in .4s ease-out both; animation-delay: var(--d); }
+.wp:not([hidden]) .fitbar i { animation: tk-grow .8s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes tk-grow { from { transform: scaleX(0); } }
+@keyframes tk-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .wp .tk-bar i, .wp .tk li, .wp .fitbar i { animation: none !important; } }
+@media (max-width: 600px) { .tk li { grid-template-columns: 7.5em 1fr 3.2em; } }

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r26">
+<link rel="stylesheet" href="style.css?v=r27">
 </head>
 <body>
 <header class="bar">
@@ -32,7 +32,7 @@
         <h1>Your video in 125 languages, in your own voice</h1>
         <div class="cta"><a class="pill" href="#try">Dub a video</a><button type="button" class="pill g" id="watch">Watch it switch</button></div>
       </div>
-      <p>Paste a link or drop in a file and get it back dubbed. The translation is timed to the way you speak, the voice is yours, and every line is checked by ear before you see it.</p>
+      <p>Paste a link or drop in a file and get it back dubbed. Gemini 4 watches it, the translation is timed to the way you speak, the voice is yours, and every line is measured and rewritten until it fits.</p>
     </div>
 
     <div class="hero-stage" id="hero">
@@ -120,66 +120,43 @@
           <li><button type="button" role="tab"><b>It watches</b><span>Chirp 3 times every word. Gemini 4 watches the video and splits it into whole thoughts.</span></button></li>
           <li><button type="button" role="tab"><b>It translates to the second</b><span>Each thought must fit the seconds you took to say it.</span></button></li>
           <li><button type="button" role="tab"><b>It speaks in your voice</b><span>Cloned once, with recorded consent. Guests get a matching voice.</span></button></li>
-          <li><button type="button" role="tab"><b>It measures and redoes</b><span>A take that misses its time or a word goes back.</span></button></li>
+          <li><button type="button" role="tab"><b>It measures and redoes</b><span>Every take is timed. A miss goes back to Gemini with its seconds.</span></button></li>
           <li><button type="button" role="tab"><b>You get a studio</b><span>Every line, every language, every fix.</span></button></li>
         </ol>
         <div class="walk-stage">
           <div class="wp" role="tabpanel">
-            <p class="wp-k">Heard in the first 20 seconds</p>
-            <ol class="heard">
-              <li><time>0:00</time><span>네, 안녕하세요. 신재호입니다.</span></li>
-              <li><time>0:03</time><span>어 오늘 영상에서는 이 클로드 코드로 내 홈페이지를 이제 만들어 볼 거예요.</span></li>
-              <li><time>0:10</time><span>보시면 이제 이게 제가 운영하는 VibeRick, AI 컨설팅 회사의 랜딩 페이지입니다.</span></li>
-            </ol>
-            <div class="split">
-              <div><span>Voice</span><div class="lane" data-real="src"></div></div>
-              <div class="m"><span>Music</span><div class="lane"><i style="left:0;width:100%"></i></div></div>
-            </div>
+            <p class="wp-k">What Chirp heard (struck), and the line Gemini 4 wrote after watching</p>
+            <ol class="heard native"><li><time>0:03</time><span><s lang="ko">어, 오늘 영상에서는 이 클라우드 코드로 내 홈페이지를 이제 만들어 볼 거예요.</s><b lang="ko">오늘 영상에서는 클로드 코드로 홈페이지를 만들어 볼 거예요.</b></span></li><li><time>0:10</time><span><s lang="ko">보시면 이제 이게 제 제가 운영하는 이제 파이플릭 그 AI 그 컨설팅 컨설팅 회사의 랜딩 페이지입니다.</s><b lang="ko">보시면 이게 제가 운영하는 바이브릭 AI 컨설팅 회사의 랜딩 페이지입니다.</b></span></li><li><time>0:19</time><span><s lang="ko">그래서 이것도 뭐 자연어 만으로 굉장히 빠르게 이제 하루도 안 돼서 이제 만든 거거든요.</s><b lang="ko">이것도 자연어만으로 굉장히 빠르게 하루도 안 돼서 만든 거거든요.</b></span></li></ol>
             <div class="briefcard">
-              <p class="wp-k">Then Gemini wrote the context, before translating a word</p>
-              <p>“A tutorial on building and deploying a website with Claude Code, for beginners with no coding background. The speaker shows his own AI consulting landing page, built quickly from plain-language prompts.”</p>
-              <small>10 names and terms were fixed up front, so every language spells them the same way.</small>
+              <p class="wp-k">Gemini 4’s read of the video</p>
+              <p>“Jaeho Shin, founder of VibeRick, introduces himself and explains to viewers how to build and deploy a website using Claude Code.”</p>
+              <small>Tone for every voice: calm, informative, conversational. It returns word numbers, never times: the seconds come from Chirp.</small>
             </div>
-            <p class="wp-f"><b>314</b> words timed <b>91</b> lines <b>1</b> speaker</p>
+            <p class="wp-f"><b>314</b> words timed <b>19</b> lines, each a whole thought <b>1</b> speaker</p>
           </div>
           <div class="wp" role="tabpanel" hidden>
-            <p class="wp-k">One sentence, said in 5.3 seconds</p>
-            <p class="srcline" lang="ko">자연어만으로 굉장히 빠르게, 이제 하루도 안 돼서 이제 만든 거거든요.</p>
-            <ol class="fits">
-              <li><span class="lg">English</span><span class="tx">was built using only natural language, really quickly, in less than a day, actually.</span><span class="fitbar"><i style="width:84%"></i></span><time>5.1 s</time></li>
-              <li><span class="lg">中文</span><span class="tx" lang="zh-Hans">只用自然语言 非常地快就做好了 不到一天 直接搞定出来的</span><span class="fitbar"><i style="width:68%"></i></span><time>4.1 s</time></li>
-              <li><span class="lg">Melayu</span><span class="tx" lang="ms">guna teks biasa, pantas, dalam masa tak sampai sehari, berjaya dibina.</span><span class="fitbar"><i style="width:81%"></i></span><time>4.9 s</time></li>
-              <li><span class="lg">தமிழ்</span><span class="tx" lang="ta">வெறும் பேச்சால, ரொம்பவே வேகமாக, ஒரே ஒரு நாளுக்குள்ளாகவே முழுசா செஞ்சு முடிச்சது தான் இது.</span><span class="fitbar"><i style="width:83%"></i></span><time>5.0 s</time></li>
-            </ol>
-            <p class="wp-f">Each bar is the 6.1 seconds until the next sentence starts. Every version ends before it.</p>
+            <p class="wp-k">One sentence, said in 8.6 seconds</p>
+            <p class="srcline" lang="ko">이것도 자연어만으로 굉장히 빠르게 하루도 안 돼서 만든 거거든요.</p>
+            <ol class="fits"><li><span class="lg">English</span><span class="tx" lang="en">I actually put this together using only natural language, and I was able to build it super quickly, in less than a day.</span><span class="fitbar"><i style="width:92%"></i></span><time>7.9 s</time></li><li><span class="lg">中文</span><span class="tx" lang="zh-Hans">所以说，这个页面也是我完全只用自然语言，花了不到一天的时间就非常快速地做出来的。</span><span class="fitbar"><i style="width:98%"></i></span><time>8.4 s</time></li><li><span class="lg">Melayu</span><span class="tx" lang="ms">Jadi, laman web ini pun sebenarnya saya hasilkan dengan sangat pantas guna bahasa semula jadi sahaja, tak sampai sehari pun.</span><span class="fitbar"><i style="width:98%"></i></span><time>8.4 s</time></li><li><span class="lg">தமிழ்</span><span class="tx" lang="ta">இதையும் பார்த்தீங்கன்னா, வெறும் சாதாரண வார்த்தைகளை வெச்சே, ஒரு நாளுக்கும் குறைவான நேரத்துல ரொம்பவே வேகமா உருவாக்கினதுதான்.</span><span class="fitbar"><i style="width:91%"></i></span><time>7.8 s</time></li><li><span class="lg">हिन्दी</span><span class="tx" lang="hi">तो यह वाला पेज भी मैंने सिर्फ़ सामान्य भाषा का उपयोग करके, बहुत ही कम समय में, मतलब एक दिन से भी कम में तेज़ी से बनाया था।</span><span class="fitbar"><i style="width:98%"></i></span><time>8.4 s</time></li><li><span class="lg">日本語</span><span class="tx" lang="ja">ですから、こちらも自然言語のみを使って、非常にスピーディーに、一日もかからずに作ったものなんですけれども。</span><span class="fitbar"><i style="width:98%"></i></span><time>8.4 s</time></li><li><span class="lg">Español</span><span class="tx" lang="es">De hecho, esta página también la hice usando únicamente lenguaje natural, súper rápido, en menos de un solo día.</span><span class="fitbar"><i style="width:98%"></i></span><time>8.4 s</time></li></ol>
+            <p class="wp-f">Each bar is the 8.6 seconds the speaker talks. Every version fills 91–98% of it.</p>
           </div>
           <div class="wp" role="tabpanel" hidden>
-            <p class="wp-k">The same sentence, five times. Press play on each.</p>
-            <div class="same">
-              <button type="button" data-a="showcase/same/ko.m4a"><i></i><span><b lang="ko">한국어</b><small>original</small></span></button>
-              <button type="button" data-a="showcase/same/en.m4a"><i></i><span><b>English</b><small>dub</small></span></button>
-              <button type="button" data-a="showcase/same/zh-Hans.m4a"><i></i><span><b lang="zh-Hans">中文</b><small>dub</small></span></button>
-              <button type="button" data-a="showcase/same/ms.m4a"><i></i><span><b>Melayu</b><small>dub</small></span></button>
-              <button type="button" data-a="showcase/same/ta.m4a"><i></i><span><b lang="ta">தமிழ்</b><small>dub</small></span></button>
-            </div>
-            <p class="wp-k">The first 70 seconds, original against the English dub</p>
+            <p class="wp-k">The same sentence, 8 times. Press play on each.</p>
+            <div class="same"><button type="button" data-a="showcase/same/ko.m4a"><i></i><span><b lang="ko">한국어</b><small>original</small></span></button><button type="button" data-a="showcase/same/en.m4a"><i></i><span><b lang="en">English</b><small>dub</small></span></button><button type="button" data-a="showcase/same/zh-Hans.m4a"><i></i><span><b lang="zh-Hans">中文</b><small>dub</small></span></button><button type="button" data-a="showcase/same/ms.m4a"><i></i><span><b lang="ms">Melayu</b><small>dub</small></span></button><button type="button" data-a="showcase/same/ta.m4a"><i></i><span><b lang="ta">தமிழ்</b><small>dub</small></span></button><button type="button" data-a="showcase/same/hi.m4a"><i></i><span><b lang="hi">हिन्दी</b><small>dub</small></span></button><button type="button" data-a="showcase/same/ja.m4a"><i></i><span><b lang="ja">日本語</b><small>dub</small></span></button><button type="button" data-a="showcase/same/es.m4a"><i></i><span><b lang="es">Español</b><small>dub</small></span></button></div>
+            <p class="wp-k">The first 70 seconds, you against the English dub</p>
             <div class="bars big">
               <div><span>You</span><div class="lane" data-real="src"></div></div>
               <div class="d"><span>The dub</span><div class="lane" data-real="dub"></div></div>
             </div>
             <div class="voice">
               <div><b>0.80</b><span>How closely the voice in the video matched the consent recording. Below the bar, the clone is not used.</span></div>
-              <div><b>0.77</b><span>How closely the dub talks when you talk, across languages. Professional human dubbing scores 0.73.</span></div>
+              <div><b>94–97%</b><span>Of the time you talk, the dub is talking too. Seven languages, same clip.</span></div>
             </div>
           </div>
           <div class="wp" role="tabpanel" hidden>
-            <p class="wp-k">Line 5 of the English dub. Press play on both.</p>
-            <div class="takes">
-              <div><button type="button" data-a="showcase/takes/bad4.wav" aria-label="Play first take"></button><span>“was <s>amazed</s> using only natural language…”</span><small>first take</small></div>
-              <div class="note">Gemini heard “amazed”. The script says “made”.</div>
-              <div><button type="button" data-a="showcase/takes/good4.wav" aria-label="Play second take"></button><span>“was <u>built</u> using only natural language…”</span><small>second take, kept</small></div>
-            </div>
-            <p class="wp-f"><b>11</b> of 100 lines were caught and redone this way <b>0</b> needed a person</p>
+            <p class="wp-k">Line 10 of the English dub. The speaker talks for 10.0 s.</p>
+            <ol class="tk" style="--goal:10.04"><li style="--d:0.00s"><span class="tk-n">First take</span><span class="tk-bar"><i style="--w:62.2%"></i></span><time>6.2 s</time><q>and earlier this year, Google Gemini and DeepMind hosted a massive hackathon in Seoul.</q></li><li style="--d:0.35s"><span class="tk-n">Whole dub slower</span><span class="tk-bar"><i style="--w:65.5%"></i></span><time>6.6 s</time><q>and earlier this year, Google Gemini and DeepMind hosted a massive hackathon in Seoul.</q></li><li style="--d:0.70s"><span class="tk-n">Rewrite 1</span><span class="tk-bar"><i style="--w:77.4%"></i></span><time>7.8 s</time><q>and then earlier this year, Google Gemini and DeepMind actually hosted a massive hackathon right here in Seoul.</q></li><li style="--d:1.05s"><span class="tk-n">Rewrite 2</span><span class="tk-bar"><i style="--w:98.4%"></i></span><time>9.9 s</time><q>and then, earlier this year, Google Gemini and DeepMind actually went ahead and hosted a really massive hackathon right here in Seoul.</q></li></ol>
+            <p class="wp-f"><b>62% → 96%</b> of the speaker’s time, whole dub <b>17</b> rewrites kept, each one measured</p>
           </div>
           <div class="wp shot" role="tabpanel" hidden>
             <a href="?job=ObxjRToDAa0-ad1a91" id="walk-open"><img src="showcase/studio.jpg" alt="The studio for this job: the video, the script in English with the fixed line open, and the timeline of every language" loading="lazy" width="1440" height="880"></a>
@@ -196,13 +173,13 @@
     </section>
 
     <section id="cloud" class="run">
-      <div class="sh"><h2>Scroll through the agent’s real run</h2><p>A three-minute Korean video into four languages, as logged to Firestore.</p></div>
+      <div class="sh"><h2>Scroll through the agent’s real run</h2><p>A three-minute Korean video into 7 languages. Real step times, languages in parallel.</p></div>
       <div class="gem">
         <p class="gem-h">Gemini at every step, from video in to voice out</p>
         <ol>
           <li><b>Watches</b><span>Gemini 4 takes the video itself and fixes names from the screen.</span></li>
           <li><b>Directs</b><span>Splits speech into whole thoughts and writes a note per language.</span></li>
-          <li><b>Translates to fit</b><span>A tight and a full version of every line. Code keeps the one that fits.</span></li>
+          <li><b>Translates to fit</b><span>Every line once, told how many seconds the speaker talks.</span></li>
           <li><b>Speaks in your voice</b><span>Gemini TTS voice replication, with consent. SynthID on every take.</span></li>
           <li><b>Rewrites what misses</b><span>Every take is measured. Misses go back with the numbers.</span></li>
         </ol>
@@ -210,7 +187,7 @@
       <div class="run-track" id="run">
         <div class="run-pin">
           <div class="run-side">
-            <div class="run-clock"><b id="run-t">0:00</b><span>after the download</span></div>
+            <div class="run-clock"><b id="run-t">0:00</b><span>after Chirp</span></div>
             <svg class="run-map" id="run-map" viewBox="0 0 560 470" role="img" aria-label="Architecture: the studio on Firebase Hosting calls the API on Cloud Run, which starts one Cloud Run Job per video. The job calls Chirp 3, demucs, Gemini 4 and Gemini TTS, writes every event to Firestore, which the studio reads live, and publishes files to Cloud Storage.">
               <g class="edges">
                 <path data-e="api" d="M240 52H320"/><path data-e="run" d="M430 84V112H280V140"/>
@@ -231,7 +208,7 @@
               </g>
             </svg>
             <p class="run-now" id="run-now" aria-live="polite"></p>
-            <dl class="run-count"><div><dt>Caught by ear</dt><dd id="run-bad">0</dd></div><div><dt>Rewrites and retakes</dt><dd id="run-fix">0</dd></div><div><dt>Languages ready</dt><dd id="run-ok">0 / 4</dd></div></dl>
+            <dl class="run-count"><div><dt>Takes measured</dt><dd id="run-bad">0</dd></div><div><dt>Rewritten to fit</dt><dd id="run-fix">0</dd></div><div><dt>Languages ready</dt><dd id="run-ok">0 / 7</dd></div></dl>
           </div>
           <div class="run-logbox"><ol class="run-log" id="run-log"></ol></div>
         </div>
@@ -241,7 +218,7 @@
     <section id="measured">
       <div class="sh"><h2>Measured, not eyeballed</h2></div>
       <div class="st-facts wins">
-        <div><b>95–98%</b><span>of the speaker’s talking time filled by the dub</span></div>
+        <div><b>94–97%</b><span>of the speaker’s talking time filled by the dub, in all seven languages</span></div>
         <div><b>Hears and sees</b><span>“파이플릭” on the audio became “VibeRick” from the screen</span></div>
         <div><b>Measured, rewritten</b><span>Each miss goes back with its seconds</span></div>
       </div>
@@ -254,7 +231,7 @@
           <li><span>A top creator's uploaded professional dubs<small>2 language pairs</small></span><i style="--w:26.7%"></i><b>8%</b></li>
           <li><span>YouTube auto-dub<small>12 pairs, ranges 0–29%</small></span><i style="--w:50%"></i><b>15%</b></li>
           <li class="now"><span>VibeRick Dub, live build<small>4 pairs, measured on the same clips as their dubs</small></span><i style="--w:72%"></i><b>19–24%</b></li>
-          <li class="next"><span>Next build, in testing<small>Same NASA podcast into Korean: 22.9% before</small></span><i style="--w:35.7%"></i><b>10.7%</b></li>
+          <li class="next"><span>VibeRick Dub, Gemini 4 engine<small>Same NASA podcast into Korean: 22.9% on the live build</small></span><i style="--w:35.7%"></i><b>10.7%</b></li>
         </ol>
         <small class="gap-note">Same speech detector for every system. Third-party videos measured, never shown.</small>
       </div>
@@ -395,7 +372,7 @@ Code 我们就来动手做个个人主页吧</pre>
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r26"></script>
-<script type="module" src="app.js?v=r26"></script>
+<script type="module" src="showcase.js?v=r27"></script>
+<script type="module" src="app.js?v=r27"></script>
 </body>
 </html>
