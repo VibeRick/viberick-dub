@@ -172,6 +172,8 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
             native_rows = native.dub(run_dir, us, src, lang, d)
         except Exception as e:   # a job must still finish: the classic engine takes this language
             events.log(run_dir, "native_fallback", lang=lang, error=f"{type(e).__name__}: {e}"[:300])
+    if native_rows is None and callable(brf):   # only the classic engine needs the brief: wait for it here
+        brf = brf()
     texts = ([r["text"] for r in native_rows] if native_rows is not None else
              [r["text"] for r in json.loads(done.read_text())["rows"]] if offline else
              _cached(d / "texts.json", lambda: translate.expand(us, translate.translate(us, src, lang, brf),
@@ -441,6 +443,7 @@ def main(url: str, to: list[str] | None = None, max_sec: float | None = None, se
     bed = vocals = None
     # Separation (CPU, ~1.5 min) and listening/transcription (network) need only the source: run side by side.
     sep = ThreadPoolExecutor(1).submit(separate.separate, run_dir) if separate_bed else None
+    scenes_job = ThreadPoolExecutor(1).submit(scene_cuts, run_dir, total)   # needs only the source too
     audio, wav = run_dir / "source.stt.flac", run_dir / "source.wav"
     heard = _cached(run_dir / "language.json", lambda: _heard_language(audio, total))
     src_guess = heard or unitsmod.guess_source(info)
@@ -466,7 +469,7 @@ def main(url: str, to: list[str] | None = None, max_sec: float | None = None, se
             raw_bed = next((p for p in (run_dir / "bed.wav", run_dir / "no_vocals.wav") if p.exists()), None)
             (run_dir / "out" / "peaks.src.json").write_text(json.dumps({"hop": 0.05, "voice": mix.peaks(vocals),
                                                                         "bed": mix.peaks(raw_bed) if raw_bed else [], "bed_used": bed is not None}))
-    scenes = scene_cuts(run_dir, total)
+    scenes = scenes_job.result()
     if directed:
         us = directed
     else:
@@ -492,10 +495,16 @@ def main(url: str, to: list[str] | None = None, max_sec: float | None = None, se
     if (run_dir / "source.mp4").exists() and not (run_dir / "out" / "video.orig.mp4").exists():
         _ff("-i", str(run_dir / "source.mp4"), "-c", "copy", "-movflags", "+faststart",
             str(run_dir / "out" / "video.orig.mp4"))
-    brf = brief_job.result()
-    events.log(run_dir, "brief", summary=brf["summary"], terms=len(brf["terms"]))
+    def _brief_done(f):
+        if not f.exception():
+            events.log(run_dir, "brief", summary=f.result()["summary"], terms=len(f.result()["terms"]))
+    brief_job.add_done_callback(_brief_done)
+    # The native engine translates from the director's read, not the brief: its languages start now, and the brief
+    # (kept for line edits and the classic fallback) is only waited for by a language that falls back.
+    brf = brief_job.result if directed else brief_job.result()
     langs = unitsmod.pick_targets(to, src)
     reports, failures = _languages(run_dir, us, src, langs, brf, total, bed, on_language_done)
+    brief_job.result()
     summary = {"video": info.get("id"), "title": info.get("title"), "src": src, "duration": total,
                "units": len(us), "langs": reports, "failures": failures, "gemini_text_usd": gem.cost(), "tts_calls": voice.CALLS["n"],
                "sec_total": round(time.time() - t0, 1), "scene_detection": scenes,
