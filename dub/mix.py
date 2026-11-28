@@ -94,3 +94,21 @@ def mix(voice_wav: Path, bed: Path | None, out: Path) -> None:
           + f"{streams}amix=inputs={3 if bed else 2}:normalize=0:duration=first,{PEAK_GUARD}")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", fc, "-ar", "48000",
                     "-c:a", "aac", "-b:a", "160k", str(out)], check=True)
+
+
+def rms_db(path: Path) -> float:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "astats=metadata=0:measure_overall=RMS_level:measure_perchannel=0",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    vals = [line.rsplit(":", 1)[1].strip() for line in r.stderr.splitlines() if "RMS level dB" in line]
+    try:
+        return float(vals[-1])
+    except (IndexError, ValueError):
+        return -math.inf
+
+
+BED_FLOOR_DB = 20.0   # a bed this far under the voice is separation residue (crackle on a talk with no music), not a score
+
+
+def bed_gap_db(vocals: Path, bed: Path) -> float:
+    """How far the separated bed sits under the voice, in dB (positive = quieter)."""
+    return rms_db(vocals) - rms_db(bed)

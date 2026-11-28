@@ -1139,6 +1139,7 @@ function evText(e) {
     case "voice":
       return ["stage", e.voice === "pending_verification" || e.verification_pending ?"Voice: consent recorded; speaker verification is pending" : e.consent ? "Voice: channel consent recorded; final voice selection requires a speaker match" : "Voice: preset Gemini voice (no channel consent on file)"];
     case "separated":
+      if (e.bed === false) return ["stage", `Separated speech. No real music under it (the rest sits ${Math.round(e.bed_gap_db)} dB below the voice), so the dub gets clean room tone, not separation residue`];
       return ["stage", "Separated speech from music and effects"];
     case "cast":
       return ["stage", "Voices: " + (e.speakers || []).filter(c => !(c.seconds < 2)).map((c, i) =>

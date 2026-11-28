@@ -454,7 +454,11 @@ def main(url: str, to: list[str] | None = None, max_sec: float | None = None, se
     src = heard or unitsmod.detect_language(" ".join(c["text"] for c in cues))
     if sep:
         vocals, bed = sep.result()
-        events.log(run_dir, "separated")
+        gap = mix.bed_gap_db(vocals, bed) if vocals and bed else None
+        if gap is not None and gap > mix.BED_FLOOR_DB:   # no real music: mixing the residue in only adds crackle
+            (run_dir / "bed.skip").write_text(f"{gap:.1f}")
+            bed = None
+        events.log(run_dir, "separated", bed_gap_db=None if gap is None else round(gap, 1), bed=bed is not None)
     scenes = scene_cuts(run_dir, total)
     if directed:
         us = directed
@@ -550,6 +554,8 @@ def regenerate_line(run_dir: Path, lang: str, line_id: int, text: str) -> dict:
 
 
 def resolve_bed(run_dir: Path) -> Path | None:
+    if (run_dir / "bed.skip").exists():   # separated bed was residue, not music (see main)
+        return None
     return next((p for p in (run_dir / "bed.wav", run_dir / "no_vocals.wav") if p.exists()), None)
 
 
