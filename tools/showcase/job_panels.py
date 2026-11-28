@@ -63,7 +63,7 @@ def main(job: str, ws: Path, same_id: int = 3, take_id: int = 9) -> None:
     p4 = f'''<div class="wp" role="tabpanel" hidden>
             <p class="wp-k">Line {take_id + 1} of the English dub. The speaker talks for {tgoal:.1f} s.</p>
             <ol class="tk">{''.join(items)}</ol>
-            <p class="wp-f"><b>{en["on_time"]}/{en["lines"]}</b> English lines on time <b>{round(en["fill"] * 100)}%</b> of the speaker’s time filled <b>{sum(x["rewritten"] for x in rep["langs"])}</b> rewrites kept, {len(langs)} languages</p>
+            <p class="wp-f"><b>{en["on_time"]}/{en["lines"]}</b> English lines on time <b>{round(en["fill"] * 100)}%</b> line length against the speaker’s <b>{sum(x["rewritten"] for x in rep["langs"])}</b> rewrites kept, {len(langs)} languages</p>
           </div>'''
     page = panel(page, '<p class="wp-k">Line ', p4)
     page = re.sub(r'\?job=ObxjRToDAa0-[0-9a-f]+', f'?job={job}', page)

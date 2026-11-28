@@ -776,6 +776,7 @@ body.dragging .drop { background: var(--s2); }
 .fit-now { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
 .fit-now b.ok { color: var(--pass); } .fit-now b.off { color: var(--flag); }
 .fit-now span { display: block; margin-top: 2px; color: var(--ink); }
+.fit-now em { display: block; margin-top: 2px; color: var(--ink-2); font-style: normal; font-size: 12.5px; }
 /* The director's result on the waiting screen */
 .director { margin-top: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--s1); padding: 14px 16px; }
 .director h3 { margin: 0 0 4px; font: 600 14px var(--ui); }

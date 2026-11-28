@@ -86,7 +86,7 @@ def result_document(run_dir: Path, lang: str) -> dict:
         end = r.get("end", r.get("dub_end", start + r.get("dur", u["end"] - u["start"])))
         rows.append({**r, "source_start": u["start"], "source_end": u["end"],
                      "start": start, "end": end, "src": u["text"], "spk": u.get("spk"),
-                     "voice": u.get("voice")})
+                     "voice": u.get("voice"), "style": u.get("style")})
     return {"report": data["report"], "rows": rows}
 
 

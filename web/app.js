@@ -573,7 +573,7 @@ function stageWhy(stage) {
     ["check", "Gemini listens to each spoken line and sends back the ones that are wrong."],
     ["mix", "Placing the lines on the original timeline over the music."],
   ];
-  return (table.find(([k]) => s.includes(k)) || [0, "A Cloud Run worker is starting just for this video. This takes a minute or two."])[1];
+  return (table.find(([k]) => s.includes(k)) || [0, "A Cloud Run worker starts just for this video, usually within seconds (up to a minute and a half right after an update)."])[1];
 }
 
 function looksStalled(j) {
@@ -963,7 +963,7 @@ function drawFit() {
   const sepEv = state.events.find(e => e.kind === "separated");
   $("#fit-lang").textContent = LANG[l] || l;
   const good = rs.filter(r => r.text && fitOk(r)).length;
-  $("#fit-note").textContent = `${good} of ${rs.length} lines run 90–112% of the speaker's time. ` + (src || dub ? "" : "Waveforms appear on jobs run from Nov 28.");
+  $("#fit-note").textContent = `${good} of ${rs.length} lines run 90–112% of the speaker's time. ` + (src || dub ? "" : "Waveforms appear on jobs run from Nov 28.") + (state.events.find(e => e.kind === "directed")?.tone ? ` Tone from Gemini 4: ${state.events.find(e => e.kind === "directed").tone}.` : "");
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
   const W = c.clientWidth, H = 232, R = devicePixelRatio || 1;
   if (c.width !== W * R) { c.width = W * R; c.height = H * R; }
@@ -1019,7 +1019,7 @@ function drawFit() {
   // the line under the playhead, in words
   const k = rs.findIndex(r => t >= sourceStart(r) && t < sourceEnd(r)), r = rs[k];
   const person = r && speakerFor(r);
-  $("#fit-now").innerHTML = r ? `<b>Line ${k + 1}</b> · ${esc(person?.name || "Speaker 1")}${r.voice ? ` → <b>${esc(voiceName(r.voice))}</b>` : ""} · dub ${(r.dur ?? 0).toFixed(1)} s for the speaker's ${(sourceEnd(r) - sourceStart(r)).toFixed(1)} s <b class="${fitOk(r) ? "ok" : "off"}">${Math.round(fitShare(r) * 100)}%</b><span>${esc(r.text || "")}</span>` : `<span class="muted">Between lines.</span>`;
+  $("#fit-now").innerHTML = r ? `<b>Line ${k + 1}</b> · ${esc(person?.name || "Speaker 1")}${r.voice ? ` → <b>${esc(voiceName(r.voice))}</b>` : ""} · dub ${(r.dur ?? 0).toFixed(1)} s for the speaker's ${(sourceEnd(r) - sourceStart(r)).toFixed(1)} s <b class="${fitOk(r) ? "ok" : "off"}">${Math.round(fitShare(r) * 100)}%</b><span>${esc(r.text || "")}</span>${r.style ? `<em>Voice direction from Gemini 4: ${esc(r.style)}</em>` : ""}` : `<span class="muted">Between lines.</span>`;
   c.onclick = e => {
     const px = e.offsetX, hit = e.offsetY > 168 && e.offsetY < 204 && fitHits.find(([a, b]) => px >= a && px < b);
     if (hit) return choose(l, hit[2]);
@@ -1317,7 +1317,7 @@ function evText(e) {
     case "timing_fallback":
       return ["stage", `${L}phrase timing unavailable for this language; used sentence timing`];
     case "language_done":
-      if (e.engine === "native") return ["stage", `${L}mixed over the original music · ${e.on_time} of ${e.lines} lines on time · fills ${pct(e.fill)} of the speaker's talking time`];
+      if (e.engine === "native") return ["stage", `${L}mixed over the original music · ${e.on_time} of ${e.lines} lines on time · line length ${pct(e.fill)} of the speaker's`];
       return ["stage", `${L}mixed over the original music · ${e.ok} of ${e.lines} lines passed${Number.isFinite(e.late_p95) ? ` · 95% start within ${Number(e.late_p95).toFixed(2)} s of the speaker` : ""}`];
     case "done":
       return ["stage", `Finished in ${mmss(e.sec_total)}`];
@@ -1336,7 +1336,7 @@ function evText(e) {
 
 
 const STAGES = [
-  ["Start a worker", "A Cloud Run worker starts just for this video. This takes a minute or two."],
+  ["Start a worker", "A Cloud Run worker starts just for this video, usually within seconds (up to a minute and a half right after an update)."],
   ["Get the video", "Fetching the first three minutes of the video."],
   ["Listen", "Chirp 3 times every word and tells the speakers apart. The voice is lifted off the music, and Gemini corrects names and jargon by ear."],
   ["Translate to fit", "Each sentence is rewritten to fit the time the speaker actually took, pauses included."],
@@ -1380,7 +1380,7 @@ function renderLog() {
   const of = (s, kind) => groups[s].filter(e => e.kind === kind);
   const sum = (list, key) => list.reduce((n, e) => n + (Number(e[key]) || 0), 0);
   const reached = groups.reduce((m, g, i) => g.length ? i : m, ev.length ? 0 : -1);
-  const closed = [ev.length > 0, of(1, "start").length > 0, of(2, "brief").length > 0, of(3, "translated").length >= langs, nat ? of(5, "voiced").length >= langs : of(4, "voiced").length >= langs, of(6, "language_done").length >= langs, of(6, "done").length > 0];
+  const closed = [ev.length > 0, of(1, "start").length > 0, (nat ? of(2, "directed").length > 0 || of(3, "translated").length > 0 : of(2, "brief").length > 0), of(3, "translated").length >= langs, nat ? of(5, "voiced").length >= langs : of(4, "voiced").length >= langs, of(6, "language_done").length >= langs, of(6, "done").length > 0];
   const cur = reached < 0 ? 0 : closed[reached] ? reached + 1 : reached;
   const problems = lineProblems(), sentBack = problems.filter(p => p.bad), redone = sentBack.filter(p => p.lastOk), trimmed = problems.filter(p => !p.bad && p.fixes).length;
   const cast = of(2, "cast")[0]?.speakers || [], own = cast.find(c => c.why?.startsWith("creator"));
@@ -1455,7 +1455,7 @@ function renderBoard() {
   const langs = j?.langs || [];
   if (!running || !langs.length) { el.innerHTML = ""; return; }
   const ev = state.events, problems = lineProblems();
-  const scriptReady = ev.some(e => e.kind === "brief");
+  const scriptReady = ev.some(e => e.kind === (isNative() ? "directed" : "brief"));
   el.innerHTML = langs.map(l => {
     const tr = ev.find(e => e.kind === "translated" && e.lang === l), vo = ev.find(e => e.kind === "voiced" && e.lang === l), done = ev.find(e => e.kind === "language_done" && e.lang === l);
     const mine = problems.filter(p => p.lang === l), back = mine.filter(p => p.bad), fixed = back.filter(p => p.lastOk).length;
@@ -1465,7 +1465,7 @@ function renderBoard() {
     if (isNative()) {
       const mineEv = ev.filter(e => e.kind === "line" && e.lang === l), spoken = new Set(mineEv.filter(e => e.do === "synth").map(e => e.id)).size;
       const rw = mineEv.filter(e => ["lengthen", "shorten"].includes(e.do)), stepN = done ? 4 : vo ? 3 : rw.length ? 2 : tr ? 1 : 0;
-      const textN = done ? `${done.on_time} of ${done.lines} lines on time · fills ${pct(done.fill)} of the speaker's time.${ready ? "" : " Mixing over the music."}` :
+      const textN = done ? `${done.on_time} of ${done.lines} lines on time · line length ${pct(done.fill)} of the speaker's.${ready ? "" : " Mixing over the music."}` :
         vo ? `${vo.rewritten} lines rewritten to fit. Mixing over the music.` :
         rw.length ? `Rewriting lines that missed: <em>${rw.filter(e => e.kept).length} of ${rw.length} kept</em>.` :
         tr ? `Speaking and measuring: ${spoken} of ${tr.lines} lines.` :
@@ -1519,7 +1519,7 @@ function renderStats() {
   $("#stats").innerHTML = (nat ? [
     [`${r.langs.reduce((n, x) => n + (x.on_time ?? x.lines), 0)}/${all}`, "lines on time, all languages"],
     [`${r.langs.reduce((n, x) => n + (x.rewritten || 0), 0)}`, "rewritten by the agent from measured seconds"],
-    ...(Number.isFinite(cur?.fill) ? [[pct(cur.fill), `of the speaker's time filled, ${LANG[cur.lang] || cur.lang}`]] : []),
+    ...(Number.isFinite(cur?.fill) ? [[pct(cur.fill), `line length vs the speaker's, ${LANG[cur.lang] || cur.lang}`]] : []),
     [mmss(r.sec_total), "start to finish"]
   ] : [
     [`${ok}/${all}`, "lines passed the listening check"],

@@ -33,7 +33,7 @@ def main(job: str, ws: Path, per_lang: int = 2) -> None:
         elif k == "voiced":
             out.append([t, "tts", "measure", f"{L}: whole dub at a {e['pace']} pace, {e['rewritten']} lines rewritten from their measured seconds", "", {}])
         elif k == "language_done":
-            out.append([t, "gcs", "mix", f"{L}: {e['on_time']} of {e['lines']} lines on time, {round(e['fill'] * 100)}% of the speaker's time filled. MP4, M4A, SRT, VTT", "ok", {}])
+            out.append([t, "gcs", "mix", f"{L}: {e['on_time']} of {e['lines']} lines on time, {round(e['fill'] * 100)}% line length against the speaker's. MP4, M4A, SRT, VTT", "ok", {}])
         elif k == "done":
             out.append([t, "gcs", "done", f"Finished. {e['units']} lines in {len(shown) or 7} languages", "ok", {}])
     # counters: takes spoken and measured, rewrites kept, as they happened
