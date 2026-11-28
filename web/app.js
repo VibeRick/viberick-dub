@@ -855,6 +855,34 @@ function renderTranscript() {
   if (state.picked) tx.querySelector(`li[data-i="${state.selected}"]`)?.append($("#line-detail"));
 }
 
+// Same rule as the SRT writer (dub/subs.py): split at punctuation up to a readable width, then at spaces.
+function captionPieces(text) {
+  const wide = /[\u3040-\u9fff\uac00-\ud7af]/.test(text), limit = wide ? 26 : 52;
+  if (text.length <= limit) return [text];
+  const out = [];
+  let cur = "";
+  for (const p of text.split(/(?<=[.!?。！？,，、;:])\s*/).filter(Boolean)) {
+    if (cur && cur.length + p.length > limit) { out.push(cur); cur = p; }
+    else cur = cur && !/^[\u3040-\u9fff]/.test(p) ? `${cur} ${p}` : cur + p;
+  }
+  out.push(cur);
+  return out.flatMap(c => {
+    const parts = [];
+    while (c.length > limit * 1.3) {
+      const sp = c.lastIndexOf(" ", limit), cut = sp > limit * .4 ? sp : limit;
+      parts.push(c.slice(0, cut).trim());
+      c = c.slice(cut).trim();
+    }
+    return [...parts, c];
+  }).filter(Boolean);
+}
+function captionPiece(text, progress) {
+  if (!text) return "";
+  const ps = captionPieces(text), total = ps.reduce((n, p) => n + p.length, 0) || 1;
+  let acc = 0;
+  for (const p of ps) { acc += p.length; if (progress < acc / total) return p; }
+  return ps[ps.length - 1];
+}
 function highlight() {
   const v = $("#video"),
     t = v.readyState >= 1 ? v.currentTime : wantedTime;
@@ -866,11 +894,14 @@ function highlight() {
   $("#tx").querySelectorAll("li").forEach((li, i) => li.classList.toggle("now", i === idx));
   const r = rs[idx];
   const spoken = x => String(x || "").replace(/\[[^\]]*\]\s*/g, "").trim();  // drop [laughter]-style tags
-  $("#caption-target").textContent = r ? spoken(state.track === "orig" ? r.src : r.text) : "";
+  // One readable piece of the line at a time: long lines are cut at punctuation and shown by their share of the line's time.
+  const [la, lb] = r ? interval(r, state.track === "orig") : [0, 1];
+  const piece = x => captionPiece(spoken(x), lb > la ? (t - la) / (lb - la) : 0);
+  $("#caption-target").textContent = r ? piece(state.track === "orig" ? r.src : r.text) : "";
   $("#caption-source").hidden = !$("#source-subs").checked || state.track === "orig";
-  $("#caption-source").textContent = spoken(r?.src);
+  $("#caption-source").textContent = piece(r?.src);
   $("#ov-target").textContent = $("#caption-target").textContent;
-  $("#ov-source").textContent = spoken(r?.src);
+  $("#ov-source").textContent = $("#caption-source").textContent;
   $("#ov-source").hidden = $("#caption-source").hidden || !r;
   $("#caption-overlay").classList.toggle("empty", !r);
   $("#timeline-seek").value = t;

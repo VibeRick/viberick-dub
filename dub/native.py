@@ -35,7 +35,7 @@ _client = None
 _lock = threading.Lock()
 
 
-ROUNDS = (1, 2, 3)   # rewrite rounds for lines still off their time
+ROUNDS = (1, 2)   # rewrite rounds for lines still off their time
 
 
 def _trim(path: Path) -> float:
