@@ -78,7 +78,7 @@ def create_upload(u: UploadIn, x_demo_key: str | None = Header(default=None, max
     # The signature covers the declared size, so the PUT can't carry a bigger file than the one we approved.
     headers = {"x-goog-content-length-range": f"0,{u.size}"}
     url = blob.generate_signed_url(version="v4", method="PUT", expiration=timedelta(minutes=30),
-                                   content_type=u.content_type, headers=headers,
+                                   content_type=u.content_type, headers=dict(headers),   # the signer adds Host/Content-Type to the dict it gets
                                    service_account_email=getattr(creds, "service_account_email", None),
                                    access_token=creds.token)
     return {"upload_url": url, "source": f"gs://{fetch.UPLOAD_BUCKET}/{obj}", "content_type": u.content_type,
