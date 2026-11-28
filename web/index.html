@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r22">
+<link rel="stylesheet" href="style.css?v=r23">
 </head>
 <body>
 <header class="bar">
@@ -100,27 +100,27 @@
     </section>
 
     <section id="stems">
-      <div class="sh"><h2>It takes the voice out and keeps everything else</h2><p>Music, sound effects and the room stay where they were. Only the words are replaced: a laugh or a reaction is cut from the speaker’s own voice track and put back. Tap a lane to hear it on its own.</p></div>
+      <div class="sh"><h2>The voice goes. The score stays.</h2><p>NASA’s Mars landing film, narration over a full orchestra. Tap a lane.</p></div>
       <div class="stems" id="stemsbox">
         <div class="st-video"><video muted playsinline preload="auto" src="showcase/stems/picture.mp4"></video><div class="cap sm" aria-live="off"></div><button type="button" class="bigplay" aria-label="Play"></button></div>
-        <div class="st-lanes" role="group" aria-label="Hear one layer"><button type="button" class="lane-b" data-k="orig" aria-pressed="true"><span class="lane-t"><b>Original</b><small>Voice, music and launch audio, as uploaded</small></span><span class="wave" data-k="orig"><i class="ph"></i></span></button><button type="button" class="lane-b" data-k="vocals" aria-pressed="false"><span class="lane-t"><b>Voice only</b><small>Lifted out by htdemucs. Transcription and timing work on this</small></span><span class="wave" data-k="vocals"><i class="ph"></i></span></button><button type="button" class="lane-b" data-k="bed" aria-pressed="false"><span class="lane-t"><b>Music and effects</b><small>Everything that is not speech, kept for the dub</small></span><span class="wave" data-k="bed"><i class="ph"></i></span></button><button type="button" class="lane-b" data-k="dub" aria-pressed="false"><span class="lane-t"><b>Spanish dub</b><small>Gemini’s Spanish voice over the same music and effects</small></span><span class="wave" data-k="dub"><i class="ph"></i></span></button></div>
+        <div class="st-lanes" role="group" aria-label="Hear one layer"><button type="button" class="lane-b" data-k="orig" aria-pressed="true"><span class="lane-t"><b>Original</b><small>Narration over the orchestra, as uploaded</small></span><span class="wave" data-k="orig"><i class="ph"></i></span></button><button type="button" class="lane-b" data-k="vocals" aria-pressed="false"><span class="lane-t"><b>Voice only</b><small>Lifted out by htdemucs</small></span><span class="wave" data-k="vocals"><i class="ph"></i></span></button><button type="button" class="lane-b" data-k="bed" aria-pressed="false"><span class="lane-t"><b>Music and effects</b><small>Kept, untouched, for every language</small></span><span class="wave" data-k="bed"><i class="ph"></i></span></button><button type="button" class="lane-b" data-k="dub" aria-pressed="false"><span class="lane-t"><b lang="ta">தமிழ் dub</b><small>Tamil voice over the same score</small></span><span class="wave" data-k="dub"><i class="ph"></i></span></button></div>
       </div>
       <div class="st-facts">
-        <div><b>0–2.4%</b><span>of the original words still audible in the music and effects, across four real videos, heard back by Chirp 3. On a three-minute challenge video with loud music, effects and shouting: 2 of 455.</span></div>
-        <div><b>29–38 s</b><span>to separate 15 minutes of audio on an NVIDIA L4 on Cloud Run, against 8 to 11 minutes on the 4-vCPU worker. Same model either way, and the CPU path takes over if the GPU is busy.</span></div>
-        <div><b>Chosen by ear</b><span>MelBand RoFormer scored 0.5–1.5 dB better on music, but left up to 94% of the words ghosting under the dub. htdemucs left almost none.</span></div>
+        <div><b>0–2.4%</b><span>of words left in the music track, on four real videos</span></div>
+        <div><b>29–38 s</b><span>for 15 minutes of audio on a Cloud Run L4 GPU. 8–11 min on CPU.</span></div>
+        <div><b>Chosen by ear</b><span>A rival model scored higher on music but left up to 94% of the words ghosting.</span></div>
       </div>
     </section>
 
     <section id="how">
-      <div class="sh"><h2>What happens after you paste the link</h2><p>One agent does the work of a translator, a voice actor, a director and a sound engineer. Everything below comes from one real three-minute job.</p></div>
+      <div class="sh"><h2>What happens after you paste the link</h2><p>One real three-minute job.</p></div>
       <div class="walk" id="walk">
         <ol class="walk-steps" role="tablist">
-          <li><button type="button" role="tab"><b>It listens</b><span>Every word is timed, the speakers are told apart, and your voice is lifted off the music.</span></button></li>
-          <li><button type="button" role="tab"><b>It rewrites each line to fit</b><span>A translation only works if it fits the seconds you took to say it, so every sentence gets a time budget.</span></button></li>
-          <li><button type="button" role="tab"><b>It speaks in your voice</b><span>Cloned once, with your recorded consent, and used only for you. Guests get the closest stock voice.</span></button></li>
-          <li><button type="button" role="tab"><b>It listens back and redoes mistakes</b><span>Gemini hears every spoken line. A wrong word sends the line back to be done again.</span></button></li>
-          <li><button type="button" role="tab"><b>You get a studio, not just a file</b><span>Every line in every language, what the agent changed, and a box to say any line differently.</span></button></li>
+          <li><button type="button" role="tab"><b>It watches</b><span>Chirp 3 times every word. Gemini 4 watches the video and splits it into whole thoughts.</span></button></li>
+          <li><button type="button" role="tab"><b>It translates to the second</b><span>Each thought must fit the seconds you took to say it.</span></button></li>
+          <li><button type="button" role="tab"><b>It speaks in your voice</b><span>Cloned once, with recorded consent. Guests get a matching voice.</span></button></li>
+          <li><button type="button" role="tab"><b>It measures and redoes</b><span>A take that misses its time or a word goes back.</span></button></li>
+          <li><button type="button" role="tab"><b>You get a studio</b><span>Every line, every language, every fix.</span></button></li>
         </ol>
         <div class="walk-stage">
           <div class="wp" role="tabpanel">
@@ -135,7 +135,7 @@
               <div class="m"><span>Music</span><div class="lane"><i style="left:0;width:100%"></i></div></div>
             </div>
             <div class="briefcard">
-              <p class="wp-k">Then it wrote itself a brief, before translating a word</p>
+              <p class="wp-k">Then Gemini wrote the context, before translating a word</p>
               <p>“A tutorial on building and deploying a website with Claude Code, for beginners with no coding background. The speaker shows his own AI consulting landing page, built quickly from plain-language prompts.”</p>
               <small>10 names and terms were fixed up front, so every language spells them the same way.</small>
             </div>
@@ -195,22 +195,22 @@
     </section>
 
     <section id="cloud" class="run">
-      <div class="sh"><h2>Scroll through the agent’s real run</h2><p>Every line below was written to Firestore by one real job: a three-minute Korean video into four languages. Scroll and the clock moves. The diagram shows which part of Google Cloud is working.</p></div>
+      <div class="sh"><h2>Scroll through the agent’s real run</h2><p>A three-minute Korean video into four languages, as logged to Firestore.</p></div>
       <div class="gem">
-        <p class="gem-h">Gemini does five of the jobs, from audio in to audio out</p>
+        <p class="gem-h">Gemini at every step, from video in to voice out</p>
         <ol>
-          <li><b>Hears the recording</b><span>Gemini 3.8 Flash takes the audio itself, not only a transcript, and fixes names the transcriber misheard.</span></li>
-          <li><b>Plans the dub</b><span>Writes the brief, fixes the terms, and picks a matching voice for every speaker who is not the creator.</span></li>
-          <li><b>Rewrites to the second</b><span>Each line gets a syllable budget from the voice’s measured rate. Misses go back with the numbers.</span></li>
-          <li><b>Speaks in your voice</b><span>Gemini TTS voice replication, cloned once with recorded consent. Every take is SynthID watermarked.</span></li>
-          <li><b>Judges by ear</b><span>Listens to every dubbed line for language, words, meaning and length, then sends failures back.</span></li>
+          <li><b>Watches</b><span>Gemini 4 takes the video itself and fixes names from the screen.</span></li>
+          <li><b>Directs</b><span>Splits speech into whole thoughts and writes a note per language.</span></li>
+          <li><b>Translates to fit</b><span>A tight and a full version of every line. Code keeps the one that fits.</span></li>
+          <li><b>Speaks in your voice</b><span>Gemini TTS voice replication, with consent. SynthID on every take.</span></li>
+          <li><b>Rewrites what misses</b><span>Every take is measured. Misses go back with the numbers.</span></li>
         </ol>
       </div>
       <div class="run-track" id="run">
         <div class="run-pin">
           <div class="run-side">
             <div class="run-clock"><b id="run-t">0:00</b><span>after the download</span></div>
-            <svg class="run-map" id="run-map" viewBox="0 0 560 470" role="img" aria-label="Architecture: the studio on Firebase Hosting calls the API on Cloud Run, which starts one Cloud Run Job per video. The job calls Chirp 3, demucs, Gemini 3.8 Flash and Gemini TTS, writes every event to Firestore, which the studio reads live, and publishes files to Cloud Storage.">
+            <svg class="run-map" id="run-map" viewBox="0 0 560 470" role="img" aria-label="Architecture: the studio on Firebase Hosting calls the API on Cloud Run, which starts one Cloud Run Job per video. The job calls Chirp 3, demucs, Gemini 4 and Gemini TTS, writes every event to Firestore, which the studio reads live, and publishes files to Cloud Storage.">
               <g class="edges">
                 <path data-e="api" d="M240 52H320"/><path data-e="run" d="M430 84V112H280V140"/>
                 <path data-e="chirp" d="M280 212V250H72V290"/><path data-e="sep" d="M280 250H210V290"/><path data-e="gemini" d="M280 250H348V290"/><path data-e="tts" d="M348 250H486V290"/>
@@ -223,7 +223,7 @@
                 <g data-n="run"><rect x="170" y="140" width="220" height="72" rx="12"/><text x="186" y="170">Agent worker</text><text class="s" x="186" y="192">Cloud Run Job, one per video</text></g>
                 <g data-n="chirp"><rect x="10" y="290" width="125" height="64" rx="12"/><text x="22" y="317">Chirp 3</text><text class="s" x="22" y="337">words, speakers</text></g>
                 <g data-n="sep"><rect x="148" y="290" width="125" height="64" rx="12"/><text x="160" y="317">demucs</text><text class="s" x="160" y="337">voice vs music</text></g>
-                <g data-n="gemini"><rect x="286" y="290" width="125" height="64" rx="12"/><text x="298" y="317">Gemini 3.8 Flash</text><text class="s" x="298" y="337">listens, writes, judges</text></g>
+                <g data-n="gemini"><rect x="286" y="290" width="125" height="64" rx="12"/><text x="298" y="317">Gemini 4</text><text class="s" x="298" y="337">watches, directs, writes</text></g>
                 <g data-n="tts"><rect x="424" y="290" width="125" height="64" rx="12"/><text x="436" y="317">Gemini TTS</text><text class="s" x="436" y="337">your voice</text></g>
                 <g data-n="fs"><rect x="20" y="400" width="220" height="58" rx="12"/><text x="36" y="425">Firestore</text><text class="s" x="36" y="444">every event, read live</text></g>
                 <g data-n="gcs"><rect x="320" y="400" width="220" height="58" rx="12"/><text x="336" y="425">Cloud Storage</text><text class="s" x="336" y="444">MP4, M4A, SRT, VTT</text></g>
@@ -238,7 +238,12 @@
     </section>
 
     <section id="measured">
-      <div class="sh"><h2>Measured, not eyeballed</h2><p>Timing is checked by forced alignment of both voice tracks, and every dubbed line is transcribed back by a second model. These are the numbers from real cloud jobs.</p></div>
+      <div class="sh"><h2>Measured, not eyeballed</h2><p>Numbers from real cloud jobs.</p></div>
+      <div class="st-facts wins">
+        <div><b>95–98%</b><span>of the speaker’s talking time filled by the dub, line by line. 92–97% measured from the waveform. Next build.</span></div>
+        <div><b>Hears and sees</b><span>Gemini takes the audio and video itself. “파이플릭” on the soundtrack became “VibeRick” from the screen.</span></div>
+        <div><b>Measure, rewrite, re-speak</b><span>Up to two rounds per video. Each miss goes back with its seconds, not a guess.</span></div>
+      </div>
       <div class="meas">
         <div class="mtable">
           <p class="wp-k">Same 3-minute NASA podcast into French, three runs each</p>
@@ -251,20 +256,19 @@
               <tr><td>Fillers and reactions kept, of 28</td><td>6</td><td><b>20</b></td></tr>
             </tbody>
           </table>
-          <small>Human film and TV dubbing scores 0.73 on the same overlap measure (Brannon et al., 2023). Different content, so a reference point, not a head-to-head.</small>
+          <small>Human film and TV dubbing: 0.73 overlap (Brannon et al., 2023).</small>
         </div>
         <div class="mcards">
-          <div><b>0</b><span>lines sped up to fit in the live build, across 13 runs and 676 lines. When a line runs long, Gemini rewrites it with the numbers. The build in testing below allows up to 10% only where a rewrite still misses.</span></div>
-          <div><b>6.9% · 7.0% · 0.0%</b><span>median character error when Chirp 3 transcribes the Hindi, Tamil and Spanish dubs back. A second model, checking the first.</span></div>
-          <div><b>1 worker per video</b><span>Each video starts its own Cloud Run Job execution and its languages run side by side, so one busy video never slows another. A two-host 3-minute podcast into three languages took 9 min 7 s.</span></div>
-          <div><b>$0.04–0.08</b><span>per dubbed minute and language: Gemini, TTS, Chirp 3 and Cloud Run at Google list prices.</span></div>
+          <div><b>0</b><span>of 676 lines sped up to fit. Long lines are rewritten, not stretched.</span></div>
+          <div><b>6.9% · 7.0% · 0.0%</b><span>Hindi, Tamil, Spanish dubs transcribed back by Chirp 3</span></div>
+          <div><b>1 worker per video</b><span>Its own Cloud Run Job. Languages run side by side.</span></div>
+          <div><b>$0.04–0.08</b><span>per minute and language, at Google list prices</span></div>
         </div>
       </div>
       <div class="gap">
         <div class="gap-h">
           <p class="wp-k">The number we chase: the gap</p>
-          <h3>How often the speaker is talking and the dub is silent.</h3>
-          <p>Viewers notice that gap first, so it is the one timing number we optimise. Lower is better. We measure every system the same way: speech detection on the separated voice track, 10 ms at a time, on the same clips.</p>
+          <h3>How often the speaker talks and the dub is silent. Lower is better.</h3>
         </div>
         <ol class="gap-bars">
           <li><span>A top creator's uploaded professional dubs<small>2 language pairs</small></span><i style="--w:26.7%"></i><b>8%</b></li>
@@ -273,14 +277,14 @@
           <li class="next"><span>Next build, in testing<small>Same NASA podcast into Korean: 22.9% before</small></span><i style="--w:35.7%"></i><b>10.7%</b></li>
         </ol>
         <div class="gap-how">
-          <div><b>Gemini watches the clip</b><span>and decides where each line starts and ends, the way a dubbing director marks a script.</span></div>
-          <div><b>One pace for the whole video</b><span>Every line is spoken once and measured. If the language runs long or short overall, the whole video gets one pace, so the voice stays even.</span></div>
-          <div><b>Rewrite only what still misses</b><span>Lines still off by more than the room they have are rewritten, at most twice. Tempo moves 10% at most.</span></div>
+          <div><b>Gemini 4 marks the lines</b><span>like a dubbing director.</span></div>
+          <div><b>One pace per video</b><span>so the voice stays even.</span></div>
+          <div><b>Rewrite what misses</b><span>Tempo moves 10% at most.</span></div>
         </div>
-        <small class="gap-note">Why not 0%: translation changes length, and even the professional dubs leave 8%. Our target is YouTube's level, about 10%. Where the next build still misses: a Korean speaker who pauses 51 times in 3 minutes, dubbed into English, lands at 17.9%. The fix we are testing places each phrase at the speaker's own pause, using the alignment the live build already runs. Next-build numbers are single runs; third-party videos were measured, never shown.</small>
+        <small class="gap-note">Not 0%: translation changes length, and even professional dubs leave 8%. Silero VAD on the separated voice, 10 ms frames, same metric for every system. Next build: single runs. Third-party videos measured, never shown.</small>
       </div>
       <div class="speed">
-        <p class="wp-k">Wall-clock time on Cloud Run, real jobs. Languages run side by side: four took about as long as three.</p>
+        <p class="wp-k">Wall-clock time on Cloud Run, real jobs</p>
         <ol>
           <li><span>25-second clip → 1 language</span><i style="--w:17.3%"></i><time>1:35</time></li>
           <li><span>3-minute explainer → 2 languages</span><i style="--w:75.8%"></i><time>6:56</time></li>
@@ -295,7 +299,7 @@
       <div class="files">
         <div>
           <h2>Files you can upload tonight</h2>
-          <p>For every language: the dubbed video, an audio track for YouTube’s multi-language audio, and subtitles timed to the dub, not to the original.</p>
+          <p>Video, audio track and subtitles for every language.</p>
           <ul class="flist">
             <li><code>video.en.mp4</code><span>Picture with the English voice over the original music</span></li>
             <li><code>dub.en.m4a</code><span>Audio track to add as a YouTube language</span></li>
@@ -417,7 +421,7 @@ Code 我们就来动手做个个人主页吧</pre>
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r22"></script>
-<script type="module" src="app.js?v=r22"></script>
+<script type="module" src="showcase.js?v=r23"></script>
+<script type="module" src="app.js?v=r23"></script>
 </body>
 </html>

@@ -722,3 +722,5 @@ body.dragging .drop { background: var(--s2); }
   .gap-how { grid-template-columns: 1fr; }
   .gap-h h3 { font-size: 23px; }
 }
+.wins { margin: 0 0 24px; }
+.wins b { color: var(--ink); }
