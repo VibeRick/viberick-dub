@@ -522,7 +522,18 @@ slide("Prototype performance report / benchmarking", f'''
 # 15 · future
 slide("Additional details · future development", f'''
 <h2>Next: from one video to a channel.</h2>
-<div class="fut3"><div class="fu "><img src="assets/landing.png" alt=""><i>01</i><b>Connect your channel</b><p>Sign in with YouTube and enrol your voice in the studio: new uploads dub themselves, and each language's track goes straight onto the video.</p></div><div class="fu "><img src="assets/studio.png" alt=""><i>02</i><b>Creator memory &amp; settings</b><p>Names, glossary, tone and every past edit remembered per channel. Default languages, review or fully automatic, a voice per recurring speaker.</p></div><div class="fu exp"><img src="assets/fut-lipsync.jpg" alt=""><i>03</i><b>Lip-sync</b><p>Tried with Gemini Omni: hard to steer. Next: lip-sync models on Cloud Run GPU. Slower and costlier, worth it for on-camera creators.</p></div></div>
+<div class="fut3"><div class="fu "><div class="mock mk-ch"><div class="mk-top"><span class="yt">▶</span><b>Jaeho Shin</b><span class="ok">● Connected</span></div>
+<div class="mk-sub">New uploads dub themselves</div>
+<div class="mk-row"><div class="th"></div><div><b>Claude Code로 홈페이지 만들기</b><span class="done">7 audio tracks added</span></div></div>
+<div class="mk-row"><div class="th"></div><div><b>Gemini 해커톤 후기</b><span class="done">7 audio tracks added</span></div></div>
+<div class="mk-row"><div class="th"></div><div><b>New upload · today</b><span class="run">Dubbing · 4 of 7</span></div></div></div><i>01</i><b>Connect your channel</b><p>Sign in with YouTube and enrol your voice in the studio: new uploads dub themselves, and each language's track goes straight onto the video.</p></div><div class="fu "><div class="mock mk-mem"><div class="mk-h">Channel memory</div>
+<div class="mk-kv"><span>바이브릭</span><i>→</i><b>VibeRick</b></div>
+<div class="mk-kv"><span>클로드 코드</span><i>→</i><b>Claude Code</b></div>
+<div class="mk-kv"><span>Tone</span><i></i><b>casual, first person</b></div>
+<div class="mk-h" style="margin-top:16px">Settings</div>
+<div class="mk-chips"><em>English</em><em>Español</em><em>日本語</em><em>हिन्दी</em><em>+3</em></div>
+<div class="mk-tg"><span>Review before publishing</span><u></u></div>
+<div class="mk-tg"><span>Speaker 2 · Gemini voice Charon</span></div></div><i>02</i><b>Creator memory &amp; settings</b><p>Names, glossary, tone and every past edit remembered per channel. Default languages, review or fully automatic, a voice per recurring speaker.</p></div><div class="fu exp"><img src="assets/fut-lipsync.jpg" alt=""><i>03</i><b>Lip-sync</b><p>Tried with Gemini Omni: hard to steer. Next: lip-sync models on Cloud Run GPU. Slower and costlier, worth it for on-camera creators.</p></div></div>
 ''')
 
 # 16 · links

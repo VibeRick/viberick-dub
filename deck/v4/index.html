@@ -319,7 +319,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 /* AI Builder Cup template frame: logo bar on top, dark strip at the bottom, content scaled into the space between */
 .tbar{position:absolute;left:0;top:0;width:1920px;height:107px;display:block;z-index:5}
 .tfoot{position:absolute;left:0;right:0;bottom:0;height:20px;background:#000;z-index:5}
-.stage{position:absolute;left:0;top:100px;width:1920px;height:1080px;transform:scale(.89);transform-origin:50% 0}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform:translateY(100px) scale(.89);transform-origin:50% 0}
 .s-cover{background:#fff}
 .cv-hero{position:absolute;left:0;top:0;width:1920px;height:570px;display:block;background:#000}
 .cv{position:absolute;left:120px;right:120px;top:620px;bottom:60px;display:flex;gap:90px}
@@ -442,6 +442,26 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .fu b{display:block;font-size:34px;font-weight:600;letter-spacing:-.01em;margin-top:6px}
 .fu p{font-size:21px;line-height:1.45;color:var(--muted);margin-top:10px}
 .fu.exp b::after{content:"experiment";font-family:var(--mono);font-size:13px;font-weight:500;color:var(--muted);border:1px dashed var(--faint);border-radius:6px;padding:3px 7px;margin-left:12px;vertical-align:5px}
+.mock{height:380px;box-sizing:border-box;background:#fff;border-radius:14px;box-shadow:0 14px 36px rgba(20,23,27,.12),0 0 0 1px rgba(20,23,27,.08);padding:28px 30px;font-size:20px;overflow:hidden}
+.mk-top{display:flex;align-items:center;gap:12px;font-size:22px}
+.mk-top .yt{background:#e62117;color:#fff;border-radius:8px;width:40px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.mk-top .ok{margin-left:auto;color:var(--fit);font-size:17px;font-weight:600}
+.mk-sub{font-family:var(--mono);font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:20px 0 10px}
+.mk-row{display:flex;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.mk-row .th{width:96px;height:54px;border-radius:6px;background:linear-gradient(135deg,#1d2127,#4a5260);flex:none}
+.mk-row b{display:block;font-size:19px;font-weight:600}
+.mk-row span{font-size:16px}.mk-row .done{color:var(--fit)}.mk-row .run{color:var(--dub)}
+.mk-h{font-family:var(--mono);font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:8px}
+.mk-kv{display:grid;grid-template-columns:130px 30px 1fr;padding:7px 0;border-top:1px solid var(--rule);font-size:19px}
+.mk-kv span{color:var(--muted)}.mk-kv i{color:var(--faint);font-style:normal}.mk-kv b{font-weight:600;color:var(--dub)}
+.mk-chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.mk-chips em{font-style:normal;font-size:16px;border:1px solid var(--rule);border-radius:999px;padding:5px 12px}
+.mk-tg{display:flex;justify-content:space-between;align-items:center;font-size:18px;padding:6px 0;color:var(--ink)}
+.mk-tg u{width:40px;height:22px;border-radius:999px;background:var(--fit);position:relative}
+.mk-tg u::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.fu .mock b{font-size:19px;margin-top:0;letter-spacing:0}
+.fu .mk-top b{font-size:22px;display:inline}
+.fu .mk-kv{align-items:baseline}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fit)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--miss)"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs></svg><main id="deck"><section class="slide s-cover" id="s1">
 <img class="cv-hero" src="assets/tpl-cover.png" alt="Google Cloud · H2S · AI Builder Cup">
@@ -813,7 +833,18 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <header class="top"><span class="eb">Additional details · future development</span><span class="pg"><b>VibeRick Dub</b> · 15 / 17</span></header>
   <div class="body">
 <h2>Next: from one video to a channel.</h2>
-<div class="fut3"><div class="fu "><img src="assets/landing.png" alt=""><i>01</i><b>Connect your channel</b><p>Sign in with YouTube and enrol your voice in the studio: new uploads dub themselves, and each language's track goes straight onto the video.</p></div><div class="fu "><img src="assets/studio.png" alt=""><i>02</i><b>Creator memory &amp; settings</b><p>Names, glossary, tone and every past edit remembered per channel. Default languages, review or fully automatic, a voice per recurring speaker.</p></div><div class="fu exp"><img src="assets/fut-lipsync.jpg" alt=""><i>03</i><b>Lip-sync</b><p>Tried with Gemini Omni: hard to steer. Next: lip-sync models on Cloud Run GPU. Slower and costlier, worth it for on-camera creators.</p></div></div>
+<div class="fut3"><div class="fu "><div class="mock mk-ch"><div class="mk-top"><span class="yt">▶</span><b>Jaeho Shin</b><span class="ok">● Connected</span></div>
+<div class="mk-sub">New uploads dub themselves</div>
+<div class="mk-row"><div class="th"></div><div><b>Claude Code로 홈페이지 만들기</b><span class="done">7 audio tracks added</span></div></div>
+<div class="mk-row"><div class="th"></div><div><b>Gemini 해커톤 후기</b><span class="done">7 audio tracks added</span></div></div>
+<div class="mk-row"><div class="th"></div><div><b>New upload · today</b><span class="run">Dubbing · 4 of 7</span></div></div></div><i>01</i><b>Connect your channel</b><p>Sign in with YouTube and enrol your voice in the studio: new uploads dub themselves, and each language's track goes straight onto the video.</p></div><div class="fu "><div class="mock mk-mem"><div class="mk-h">Channel memory</div>
+<div class="mk-kv"><span>바이브릭</span><i>→</i><b>VibeRick</b></div>
+<div class="mk-kv"><span>클로드 코드</span><i>→</i><b>Claude Code</b></div>
+<div class="mk-kv"><span>Tone</span><i></i><b>casual, first person</b></div>
+<div class="mk-h" style="margin-top:16px">Settings</div>
+<div class="mk-chips"><em>English</em><em>Español</em><em>日本語</em><em>हिन्दी</em><em>+3</em></div>
+<div class="mk-tg"><span>Review before publishing</span><u></u></div>
+<div class="mk-tg"><span>Speaker 2 · Gemini voice Charon</span></div></div><i>02</i><b>Creator memory &amp; settings</b><p>Names, glossary, tone and every past edit remembered per channel. Default languages, review or fully automatic, a voice per recurring speaker.</p></div><div class="fu exp"><img src="assets/fut-lipsync.jpg" alt=""><i>03</i><b>Lip-sync</b><p>Tried with Gemini Omni: hard to steer. Next: lip-sync models on Cloud Run GPU. Slower and costlier, worth it for on-camera creators.</p></div></div>
 </div>
   </div>
   <div class="tfoot"></div>
