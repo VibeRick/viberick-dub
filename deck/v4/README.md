@@ -9,7 +9,7 @@
 | On slide | Value | Source |
 |---|---|---|
 | Median line length | 98% | film v9 timing/grid scenes (as stated by Jaeho; source run not re-verified) |
-| Per-language line length, lines on time, 8:05, 306 takes, 6:18 | 94–98%, 122/140 | job ObxjRToDAa0-e27c347aee8fa874 (studio + landing Firestore log), same run as the film's cloud scene |
+| Per-language line length, lines on time, 8:05, 306 takes, 6:18 | 94–98%, 125/140 (90–112% rule) | job ObxjRToDAa0-e27c347aee8fa874 (studio + landing Firestore log), same run as the film's cloud scene |
 | Run timeline segments | event times | `viberick-dub-gpu/web/showcase.js` RUN (Firestore events) |
 | Line 10 takes | 6.2 / 6.6 / 7.8 / 9.9 of 10.0 s | `demo/remotion/src/film9/film.json` loop (x_ko_en line 10) |
 | Rythmo band 98/94/98 | first 19 s | `film9/rythmo.json` (film run, not e27c34) |
