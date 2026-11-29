@@ -948,7 +948,7 @@ function renderTimeline() {
 // second, 0-100), and under them each line at the speaker's place, filled by how long its dub runs: dub seconds /
 // the speaker's seconds, green from 90%. The window follows the player; click a line to open it, anywhere else to seek.
 const fitPeaks = {};
-const voiceName = v => !v ? "" : /^voice_/.test(v) ? "the creator's own voice" : v;
+const voiceName = v => !v ? "" : /^voice_/.test(v) ? "the creator's own voice" : `Gemini voice ${v}`;
 function loadPeaks(key) {
   const url = safeUrl(state.job?.outputs?.[key]);
   if (!url || key in fitPeaks) return fitPeaks[key];
@@ -1055,7 +1055,7 @@ function renderDirector() {
   const who = s => `Speaker ${Math.max(0, ids.indexOf(s)) + 1}`;
   const cards = (people.length ? people : ids.map(s => [s, {}])).map(([s, p]) => {
     const f = final[s], voice = f?.voice || p.voice, clone = f?.why?.startsWith("creator");
-    return `<li style="--speaker:${hue(s)}"><b>${esc(who(s))}</b><span class="dv">${clone ? "the creator's own voice" : esc(voice || "choosing…")}${!f && voice ? " <small>director's pick</small>" : ""}</span><small>${esc(clone ? f.why : p.why || f?.why || "")}</small></li>`;
+    return `<li style="--speaker:${hue(s)}"><b>${esc(who(s))}</b><span class="dv">${clone ? "the creator's own voice" : voice ? esc(voiceName(voice)) : "choosing…"}${!f && voice ? " <small>director's pick</small>" : ""}</span><small>${esc(clone ? f.why : p.why || f?.why || "")}</small></li>`;
   }).join("");
   const lines = (dir.units || []).map((u, i) => `<li style="--speaker:${hue(u.spk)}"><time>${mmss(u.s)}</time><span class="dk">${esc(who(u.spk))}</span><span>${esc(u.t)}</span></li>`).join("");
   el.innerHTML = `<h3 id="director-title">Gemini 4 watched the video</h3>

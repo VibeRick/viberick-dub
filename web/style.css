@@ -808,3 +808,9 @@ body.dragging .drop { background: var(--s2); }
   .caption-overlay #ov-source { font-size: 12px; }
 }
 @media (min-width: 1100px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dl summary { height: 34px; padding: 0 13px; }
+@media (max-width: 900px) {
+  .gem ol { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px; scroll-padding: 16px; }
+  .gem ol::-webkit-scrollbar { display: none; }
+  .gem li { flex: 0 0 72%; scroll-snap-align: start; }
+}

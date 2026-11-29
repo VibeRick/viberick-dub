@@ -38,7 +38,10 @@ def main(job: str, ws: Path, per_lang: int = 2) -> None:
             out.append([t, "gcs", "done", f"Finished. {e['units']} lines in {len(shown) or 7} languages", "ok", {}])
     # counters: takes spoken and measured, rewrites kept, as they happened
     takes = [round(e["t"] - t0, 1) for e in ev if e["kind"] == "line" and e["do"] in ("synth", "resynth", "lengthen", "shorten")]
-    kept = [round(e["t"] - t0, 1) for e in ev if e["kind"] == "line" and e["do"] in ("lengthen", "shorten") and e.get("kept")]
+    kept, seen = [], set()   # lines rewritten (first kept rewrite of each line), the same count as the studio header
+    for e in ev:
+        if e["kind"] == "line" and e["do"] in ("lengthen", "shorten") and e.get("kept") and (e["lang"], e["id"]) not in seen:
+            seen.add((e["lang"], e["id"])); kept.append(round(e["t"] - t0, 1))
     for row in out:
         row[5] = {"takes": sum(1 for x in takes if x <= row[0]), "kept": sum(1 for x in kept if x <= row[0])}
     js = (WEB / "showcase.js").read_text()
