@@ -197,7 +197,7 @@ slide("Brief about the idea", f'''
   {''.join(f'<div class="verb"><i>✓</i>{v}</div>' for v in ["Watches the video","Writes like a native","Speaks in your voice","Measures and rewrites"])}
 </div>
 <div class="brief-foot">
-  <div class="io"><b>In</b> a YouTube link or a file · up to 4 of 125 languages</div>
+  <div class="io"><b>In</b> a YouTube link or a file · up to 10 of 125 languages</div>
   <div class="io"><b>Out</b> in minutes: dubbed video, audio track, subtitles</div>
   <div class="big98"><b>98%</b><span>median line length: each dubbed line takes 98% of the seconds the speaker took</span></div>
 </div>''')
@@ -205,6 +205,7 @@ slide("Brief about the idea", f'''
 # 3 · opportunities: why it matters
 slide("Opportunities", f'''
 <h2>Creators who dub get watched.<br>Doing it well still costs a studio.</h2>
+<p class="sub3">Build in JAPAC, build for the world: a creator in Seoul, Chennai or Kuala Lumpur speaks one language; their audience speaks 125.</p>
 <div class="stats3">
   <div class="stat"><b>25%+</b><p>of watch time came from viewers in other languages, for creators who added dubbed audio.</p><cite>YouTube Official Blog, 2023</cite></div>
   <div class="stat"><b>$20–60</b><p>a minute for human dubbing, per language, and days of work.</p><cite>Checksub dubbing price guide</cite></div>
@@ -334,7 +335,7 @@ slide("Process flow diagram", f'''
   <div class="fl-k" style="left:0;top:440px">Creator · out</div>
   <div class="fl-k" style="left:680px;top:18px">For every line, in every language</div>
   {bx(0,36,230,92,"1","Paste a link","or drop a file")}
-  {bx(0,168,230,92,"2","Pick languages","up to 4 of 125")}
+  {bx(0,168,230,92,"2","Pick languages","up to 10 of 125")}
   {bx(290,36,300,130,"3","Understand","Chirp 3 times the words; Gemini 4 watches: whole thoughts, names, speakers")}
   {bx(290,208,300,140,"4","Direct","A cultural note per language, a voice per speaker, and each line's target seconds")}
   {bx(290,466,300,108,"7","Mix","The dub over the original music · MP4 · M4A · SRT · VTT")}
@@ -344,7 +345,7 @@ slide("Process flow diagram", f'''
   <div class="fb pill" style="left:960px;top:248px;width:160px;height:56px">Fits?</div>
   {bx(680,228,200,96,"","Rewrite","Gemini, told the seconds it is missing","miss")}
   {bx(940,346,200,92,"","Keep","at the speaker's moment","fit")}
-  <div class="loop-note" style="left:680px;top:456px">Paced or rewritten, up to three rewrites. The kept take is then set to the target with a pace change of at most 10%.</div>
+  <div class="loop-note" style="left:680px;top:456px">Fitted before it is spoken, then up to two rewrites from the measured seconds. The kept take is set to the target with a pace change of at most 10%.</div>
   {flow_svg}
   <div class="trace">
     <div class="k">One real line · Korean → English<br>the speaker took {loop["goal"]:.1f} s</div>
@@ -443,6 +444,7 @@ slide("Estimated implementation cost", f'''
     <div class="vs"><div><small>Human dubbing</small><b>$20–60</b><span>per minute, per language</span></div>
       <div class="blue-c"><small>VibeRick Dub, proposed</small><b>$0.20</b><span>per minute, per language</span></div></div>
     <div class="margin"><b>~75%</b><span>illustrative infrastructure margin: ($0.20 − $0.05) ÷ $0.20, before costs not allocated</span></div>
+    <div class="pervid"><small>One 10-minute video into 7 languages</small><div><s>$1,400–4,200</s> studio</div><div><b class="blue">$14</b> VibeRick Dub</div></div>
     <div class="biz"><b>Model</b> usage-based pricing + optional creator subscription<br><b>First customers</b> YouTube creators going international</div>
   </div>
 </div>
@@ -471,12 +473,12 @@ slide("Prototype performance report / benchmarking", f'''
 <div class="k" style="margin-top:34px">Where line length is measured: the first 19 seconds of the same video, as in the film</div>
 {rythmo()}
 <div class="bench-cards">
-  <div><b>~4 min</b><span>a 2:23 news clip into 4 languages, start to finish (real Cloud Run job)</span></div>
+  <div><b>20% → 8%</b><span>dub silent while the speaker talks: YouTube auto-dub vs ours (pro dubs 4%)</span></div>
   <div><b>8:05</b><span>a 3-minute video into 7 languages, start to finish</span></div>
   <div><b>46 / 46</b><span>lines to the right speaker, against NASA's official transcript</span></div>
   <div><b>29–38 s</b><span>to lift the voice off 15 min of audio on a Cloud Run L4 GPU (8–11 min on CPU)</span></div>
 </div>
-<p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Speaker and separation figures: earlier engine, NASA public-domain videos. Third-party clips measured, never shown.</p>''', "s-bench")
+<p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Speaker and separation figures: earlier engine, NASA public-domain videos. Silence: YouTube auto-dub 10 language pairs, ours 14, same speech detector. Third-party clips measured, never shown.</p>''', "s-bench")
 
 # 14 · consent and safety
 # 15 · future

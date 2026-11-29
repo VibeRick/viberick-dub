@@ -338,3 +338,11 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .safer div{flex:1}
 .safer b{display:block;font-size:24px;font-weight:600;margin-bottom:6px}
 .safer span{font-size:19px;line-height:1.42;color:var(--muted)}
+
+.sub3{font-size:26px;color:var(--muted);margin-top:18px;max-width:1500px}
+.s-03 .stats3,.stats3{margin-top:44px}
+.pervid{margin-top:22px;display:flex;gap:28px;align-items:baseline;font-size:24px;color:var(--muted)}
+.pervid small{font-family:var(--mono);font-size:15px;text-transform:uppercase;letter-spacing:.05em;width:100%}
+.pervid{flex-wrap:wrap;row-gap:6px}
+.pervid s{font-size:34px;color:var(--ink);font-weight:600}
+.pervid b{font-size:40px;font-weight:600}

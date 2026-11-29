@@ -343,6 +343,14 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .safer div{flex:1}
 .safer b{display:block;font-size:24px;font-weight:600;margin-bottom:6px}
 .safer span{font-size:19px;line-height:1.42;color:var(--muted)}
+
+.sub3{font-size:26px;color:var(--muted);margin-top:18px;max-width:1500px}
+.s-03 .stats3,.stats3{margin-top:44px}
+.pervid{margin-top:22px;display:flex;gap:28px;align-items:baseline;font-size:24px;color:var(--muted)}
+.pervid small{font-family:var(--mono);font-size:15px;text-transform:uppercase;letter-spacing:.05em;width:100%}
+.pervid{flex-wrap:wrap;row-gap:6px}
+.pervid s{font-size:34px;color:var(--ink);font-weight:600}
+.pervid b{font-size:40px;font-weight:600}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fit)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--miss)"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs></svg><main id="deck"><section class="slide s-cover" id="s1">
 <img class="cv-hero" src="assets/tpl-cover.png" alt="Google Cloud · H2S · AI Builder Cup">
@@ -378,7 +386,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <div class="verb"><i>✓</i>Watches the video</div><div class="verb"><i>✓</i>Writes like a native</div><div class="verb"><i>✓</i>Speaks in your voice</div><div class="verb"><i>✓</i>Measures and rewrites</div>
 </div>
 <div class="brief-foot">
-  <div class="io"><b>In</b> a YouTube link or a file · up to 4 of 125 languages</div>
+  <div class="io"><b>In</b> a YouTube link or a file · up to 10 of 125 languages</div>
   <div class="io"><b>Out</b> in minutes: dubbed video, audio track, subtitles</div>
   <div class="big98"><b>98%</b><span>median line length: each dubbed line takes 98% of the seconds the speaker took</span></div>
 </div></div>
@@ -390,6 +398,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <header class="top"><span class="eb">Opportunities</span><span class="pg"><b>VibeRick Dub</b> · 03 / 16</span></header>
   <div class="body">
 <h2>Creators who dub get watched.<br>Doing it well still costs a studio.</h2>
+<p class="sub3">Build in JAPAC, build for the world: a creator in Seoul, Chennai or Kuala Lumpur speaks one language; their audience speaks 125.</p>
 <div class="stats3">
   <div class="stat"><b>25%+</b><p>of watch time came from viewers in other languages, for creators who added dubbed audio.</p><cite>YouTube Official Blog, 2023</cite></div>
   <div class="stat"><b>$20–60</b><p>a minute for human dubbing, per language, and days of work.</p><cite>Checksub dubbing price guide</cite></div>
@@ -474,7 +483,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <div class="fl-k" style="left:0;top:440px">Creator · out</div>
   <div class="fl-k" style="left:680px;top:18px">For every line, in every language</div>
   <div class="fb " style="left:0px;top:36px;width:230px;height:92px"><i>1</i><b>Paste a link</b><span>or drop a file</span></div>
-  <div class="fb " style="left:0px;top:168px;width:230px;height:92px"><i>2</i><b>Pick languages</b><span>up to 4 of 125</span></div>
+  <div class="fb " style="left:0px;top:168px;width:230px;height:92px"><i>2</i><b>Pick languages</b><span>up to 10 of 125</span></div>
   <div class="fb " style="left:290px;top:36px;width:300px;height:130px"><i>3</i><b>Understand</b><span>Chirp 3 times the words; Gemini 4 watches: whole thoughts, names, speakers</span></div>
   <div class="fb " style="left:290px;top:208px;width:300px;height:140px"><i>4</i><b>Direct</b><span>A cultural note per language, a voice per speaker, and each line's target seconds</span></div>
   <div class="fb " style="left:290px;top:466px;width:300px;height:108px"><i>7</i><b>Mix</b><span>The dub over the original music · MP4 · M4A · SRT · VTT</span></div>
@@ -484,7 +493,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <div class="fb pill" style="left:960px;top:248px;width:160px;height:56px">Fits?</div>
   <div class="fb miss" style="left:680px;top:228px;width:200px;height:96px"><b>Rewrite</b><span>Gemini, told the seconds it is missing</span></div>
   <div class="fb fit" style="left:940px;top:346px;width:200px;height:92px"><b>Keep</b><span>at the speaker's moment</span></div>
-  <div class="loop-note" style="left:680px;top:456px">Paced or rewritten, up to three rewrites. The kept take is then set to the target with a pace change of at most 10%.</div>
+  <div class="loop-note" style="left:680px;top:456px">Fitted before it is spoken, then up to two rewrites from the measured seconds. The kept take is set to the target with a pace change of at most 10%.</div>
   <svg class="flow-svg" viewBox="0 0 1680 740" width="1680" height="740">
   <path d="M115,128 L115,168" fill="none" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ai)"/>
   <path d="M230,214 L258,214 L258,100 L288,100" fill="none" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ai)"/>
@@ -614,6 +623,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
     <div class="vs"><div><small>Human dubbing</small><b>$20–60</b><span>per minute, per language</span></div>
       <div class="blue-c"><small>VibeRick Dub, proposed</small><b>$0.20</b><span>per minute, per language</span></div></div>
     <div class="margin"><b>~75%</b><span>illustrative infrastructure margin: ($0.20 − $0.05) ÷ $0.20, before costs not allocated</span></div>
+    <div class="pervid"><small>One 10-minute video into 7 languages</small><div><s>$1,400–4,200</s> studio</div><div><b class="blue">$14</b> VibeRick Dub</div></div>
     <div class="biz"><b>Model</b> usage-based pricing + optional creator subscription<br><b>First customers</b> YouTube creators going international</div>
   </div>
 </div>
@@ -664,12 +674,12 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 <div class="k" style="margin-top:34px">Where line length is measured: the first 19 seconds of the same video, as in the film</div>
 <svg class="rythmo" viewBox="0 0 1560 250" width="1560" height="250"><rect x="0" y="0" width="1560" height="250" rx="10" fill="var(--band)"/><line x1="0.0" y1="0" x2="0.0" y2="250" stroke="rgba(20,23,27,.07)"/><text x="5.0" y="242" class="tick">0s</text><line x1="164.2" y1="0" x2="164.2" y2="250" stroke="rgba(20,23,27,.07)"/><text x="169.2" y="242" class="tick">2s</text><line x1="328.4" y1="0" x2="328.4" y2="250" stroke="rgba(20,23,27,.07)"/><text x="333.4" y="242" class="tick">4s</text><line x1="492.6" y1="0" x2="492.6" y2="250" stroke="rgba(20,23,27,.07)"/><text x="497.6" y="242" class="tick">6s</text><line x1="656.8" y1="0" x2="656.8" y2="250" stroke="rgba(20,23,27,.07)"/><text x="661.8" y="242" class="tick">8s</text><line x1="821.1" y1="0" x2="821.1" y2="250" stroke="rgba(20,23,27,.07)"/><text x="826.1" y="242" class="tick">10s</text><line x1="985.3" y1="0" x2="985.3" y2="250" stroke="rgba(20,23,27,.07)"/><text x="990.3" y="242" class="tick">12s</text><line x1="1149.5" y1="0" x2="1149.5" y2="250" stroke="rgba(20,23,27,.07)"/><text x="1154.5" y="242" class="tick">14s</text><line x1="1313.7" y1="0" x2="1313.7" y2="250" stroke="rgba(20,23,27,.07)"/><text x="1318.7" y="242" class="tick">16s</text><line x1="1477.9" y1="0" x2="1477.9" y2="250" stroke="rgba(20,23,27,.07)"/><text x="1482.9" y="242" class="tick">18s</text><text x="10" y="22" class="lane">HE SAYS · 한국어</text><text x="10" y="132" class="lane" fill="var(--dub)">THE DUB · ENGLISH</text><rect x="0.0" y="76" width="49.5" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="55.8" y="76" width="72.5" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="131.4" y="76" width="72.5" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="279.2" y="76" width="23.3" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="305.4" y="76" width="49.5" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="358.0" y="76" width="89.0" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="463.1" y="76" width="13.4" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="479.5" y="76" width="26.6" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="509.1" y="76" width="43.0" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="601.0" y="76" width="6.9" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="610.9" y="76" width="95.5" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="716.0" y="76" width="20.0" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="738.9" y="76" width="29.8" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="771.8" y="76" width="6.9" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="781.6" y="76" width="33.1" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="821.1" y="76" width="59.4" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="883.5" y="76" width="20.0" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="906.4" y="76" width="16.7" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="926.1" y="76" width="16.7" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="962.3" y="76" width="49.5" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1014.8" y="76" width="52.8" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1070.7" y="76" width="10.1" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1083.8" y="76" width="43.0" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1185.6" y="76" width="13.4" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1202.0" y="76" width="52.8" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1261.1" y="76" width="10.1" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1274.3" y="76" width="56.1" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1356.4" y="76" width="43.0" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1402.4" y="76" width="39.7" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1445.1" y="76" width="26.6" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="1474.6" y="76" width="72.5" height="14" rx="3" fill="var(--src)" opacity=".22"/><rect x="0.0" y="32" width="206.9" height="40" rx="5" fill="var(--src)" opacity=".10"/><text x="7.0" y="59" class="band-ko" style="font-size:11.6px">네, 안녕하세요. 신재호입니다.</text><rect x="279.2" y="32" width="538.6" height="40" rx="5" fill="var(--src)" opacity=".10"/><text x="286.2" y="59" class="band-ko" style="font-size:15.3px">오늘 영상에서는 클로드 코드로 내 홈페이지를 만들어 볼 거예요.</text><rect x="821.1" y="32" width="729.1" height="40" rx="5" fill="var(--src)" opacity=".10"/><text x="828.1" y="59" class="band-ko" style="font-size:17.8px">보시면 이게 제가 운영하는 바이브릭 AI 컨설팅 회사의 랜딩 페이지입니다.</text><rect x="0.0" y="144" width="206.9" height="60" rx="5" fill="none" stroke="var(--src)" stroke-dasharray="4 4" opacity=".55"/><rect x="0.0" y="144" width="202.8" height="60" rx="5" fill="var(--dub)" opacity=".12"/><text x="6.0" y="182" class="band-en" textLength="190.8" lengthAdjust="spacingAndGlyphs">Hi everyone, I&#x27;m Jaeho Shin.</text><text x="198.8" y="225" class="pct" text-anchor="end">98%</text><rect x="279.2" y="144" width="538.6" height="60" rx="5" fill="none" stroke="var(--src)" stroke-dasharray="4 4" opacity=".55"/><rect x="279.2" y="144" width="504.9" height="60" rx="5" fill="var(--dub)" opacity=".12"/><text x="285.2" y="182" class="band-en" textLength="492.9" lengthAdjust="spacingAndGlyphs">In today&#x27;s video, we&#x27;re actually going to build our very own homepage using Claude Code.</text><text x="780.1" y="225" class="pct" text-anchor="end">94%</text><rect x="821.1" y="144" width="729.1" height="60" rx="5" fill="none" stroke="var(--src)" stroke-dasharray="4 4" opacity=".55"/><rect x="821.1" y="144" width="712.7" height="60" rx="5" fill="var(--dub)" opacity=".12"/><text x="827.1" y="182" class="band-en" textLength="700.7" lengthAdjust="spacingAndGlyphs">Now, as you can see here, this is the actual landing page for VibeRick, which is the AI consulting company that I run.</text><text x="1529.7" y="225" class="pct" text-anchor="end">98%</text></svg>
 <div class="bench-cards">
-  <div><b>~4 min</b><span>a 2:23 news clip into 4 languages, start to finish (real Cloud Run job)</span></div>
+  <div><b>20% → 8%</b><span>dub silent while the speaker talks: YouTube auto-dub vs ours (pro dubs 4%)</span></div>
   <div><b>8:05</b><span>a 3-minute video into 7 languages, start to finish</span></div>
   <div><b>46 / 46</b><span>lines to the right speaker, against NASA's official transcript</span></div>
   <div><b>29–38 s</b><span>to lift the voice off 15 min of audio on a Cloud Run L4 GPU (8–11 min on CPU)</span></div>
 </div>
-<p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Speaker and separation figures: earlier engine, NASA public-domain videos. Third-party clips measured, never shown.</p></div>
+<p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Speaker and separation figures: earlier engine, NASA public-domain videos. Silence: YouTube auto-dub 10 language pairs, ours 14, same speech detector. Third-party clips measured, never shown.</p></div>
   </div>
   <div class="tfoot"></div>
 </section><section class="slide " id="s14">
