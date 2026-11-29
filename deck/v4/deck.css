@@ -457,3 +457,13 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .fu .mock b{font-size:19px;margin-top:0;letter-spacing:0}
 .fu .mk-top b{font-size:22px;display:inline}
 .fu .mk-kv{align-items:baseline}
+.s-bench .bench-cards{margin-top:70px}
+.vs3{width:100%;border-collapse:collapse;margin-top:56px;font-size:21px}
+.vs3 th,.vs3 td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.vs3 thead th{font-size:19px;font-weight:600;border-bottom:2px solid var(--ink)}
+.vs3 thead th small{display:block;font-family:var(--mono);font-size:13px;font-weight:400;color:var(--faint);margin-top:3px}
+.vs3 tbody th{font-family:var(--mono);font-size:14px;font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);width:300px}
+.vs3 td{color:var(--muted)}
+.vs3 .us{background:#fff;color:var(--ink)}.vs3 thead .us{background:var(--dub);color:#fff}.vs3 thead .us small{color:rgba(255,255,255,.75)}
+.vs3 td.us b{color:var(--dub);font-size:24px}
+.s-bench .bench-cards{margin-top:30px}

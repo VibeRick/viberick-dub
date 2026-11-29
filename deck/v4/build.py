@@ -508,15 +508,13 @@ slide("Prototype performance report / benchmarking", f'''
     <div class="lbs">{lang_bars()}</div>
   </div>
 </div>
-<div class="k" style="margin-top:34px">Against the others · how much of the speaker's talking time the dub is silent · lower is better</div>
-<div class="gbars"><div class="gb pro"><div class="gb-n">Professional human dubs<small>a top creator's uploaded dubs · 2 language pairs</small></div><div class="gb-bar"><i style="width:16.0%"></i></div><b>4%</b></div><div class="gb yt"><div class="gb-n">YouTube auto-dub<small>NASA videos · 10 pairs · range 10–29%</small></div><div class="gb-bar"><i style="width:80.0%"></i></div><b>20%</b></div><div class="gb us"><div class="gb-n">VibeRick Dub · Gemini agent<small>first run · 14 pairs · range 2–13%</small></div><div class="gb-bar"><i style="width:32.0%"></i></div><b>8%</b></div></div><div class="gvs"><div><b>2.5×</b> less silence than YouTube auto-dub</div><div><b>4 pts</b> from professional human dubs, in minutes, not days</div><div><b>2–13%</b> our range: our best pair beats the pro average</div></div>
-<div class="bench-cards">
-  <div><b>~4 min</b><span>a 2:23 news clip into 4 languages, start to finish (real Cloud Run job)</span></div>
-  <div><b>8:05</b><span>a 3-minute video into 7 languages, start to finish</span></div>
-  <div><b>46 / 46</b><span>lines to the right speaker, against NASA's official transcript</span></div>
-  <div><b>29–38 s</b><span>to lift the voice off 15 min of audio on a Cloud Run L4 GPU (8–11 min on CPU)</span></div>
-</div>
-<p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Speaker and separation figures: earlier engine, NASA public-domain videos. Silence: same speech detector on every system (Silero VAD on separated voices); NASA public videos with YouTube auto-dub tracks, a top creator's uploaded dubs. Third-party clips measured, never shown.</p>''', "s-bench")
+<table class="vs3"><thead><tr><th></th><th>Professional dubs<small>a top creator's uploaded dubs · 2 pairs</small></th><th>YouTube auto-dub<small>NASA videos · 10 pairs</small></th><th class="us">VibeRick Dub<small>our real Gemini agent runs · 14 pairs</small></th></tr></thead><tbody>
+<tr><th>Dub speaks while the speaker speaks</th><td>96%</td><td>80%</td><td class="us"><b>92%</b></td></tr>
+<tr><th>Each line vs the speaker's seconds</th><td>not measured per line</td><td>not measured per line</td><td class="us"><b>98%</b> median</td></tr>
+<tr><th>Turnaround</th><td>Days</td><td>Hours, on YouTube's schedule</td><td class="us"><b>8:05</b> for 7 languages</td></tr>
+<tr><th>Voice</th><td>Voice actor</td><td>Synthetic voice</td><td class="us"><b>The creator's own</b></td></tr>
+</tbody></table>
+<p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Comparison: same speech detector on every system (Silero VAD on separated voices); NASA public videos with YouTube auto-dub tracks and a top creator's uploaded dubs, measured only, never shown.</p>''', "s-bench")
 
 # 14 · consent and safety
 # 15 · future

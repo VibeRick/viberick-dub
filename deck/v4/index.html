@@ -462,6 +462,16 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .fu .mock b{font-size:19px;margin-top:0;letter-spacing:0}
 .fu .mk-top b{font-size:22px;display:inline}
 .fu .mk-kv{align-items:baseline}
+.s-bench .bench-cards{margin-top:70px}
+.vs3{width:100%;border-collapse:collapse;margin-top:56px;font-size:21px}
+.vs3 th,.vs3 td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.vs3 thead th{font-size:19px;font-weight:600;border-bottom:2px solid var(--ink)}
+.vs3 thead th small{display:block;font-family:var(--mono);font-size:13px;font-weight:400;color:var(--faint);margin-top:3px}
+.vs3 tbody th{font-family:var(--mono);font-size:14px;font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);width:300px}
+.vs3 td{color:var(--muted)}
+.vs3 .us{background:#fff;color:var(--ink)}.vs3 thead .us{background:var(--dub);color:#fff}.vs3 thead .us small{color:rgba(255,255,255,.75)}
+.vs3 td.us b{color:var(--dub);font-size:24px}
+.s-bench .bench-cards{margin-top:30px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fit)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--miss)"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs></svg><main id="deck"><section class="slide s-cover" id="s1">
 <img class="cv-hero" src="assets/tpl-cover.png" alt="Google Cloud · H2S · AI Builder Cup">
@@ -816,15 +826,13 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
           <div class="lb-v">94%</div><div class="lb-ok">15<small>/20</small></div></div></div>
   </div>
 </div>
-<div class="k" style="margin-top:34px">Against the others · how much of the speaker's talking time the dub is silent · lower is better</div>
-<div class="gbars"><div class="gb pro"><div class="gb-n">Professional human dubs<small>a top creator's uploaded dubs · 2 language pairs</small></div><div class="gb-bar"><i style="width:16.0%"></i></div><b>4%</b></div><div class="gb yt"><div class="gb-n">YouTube auto-dub<small>NASA videos · 10 pairs · range 10–29%</small></div><div class="gb-bar"><i style="width:80.0%"></i></div><b>20%</b></div><div class="gb us"><div class="gb-n">VibeRick Dub · Gemini agent<small>first run · 14 pairs · range 2–13%</small></div><div class="gb-bar"><i style="width:32.0%"></i></div><b>8%</b></div></div><div class="gvs"><div><b>2.5×</b> less silence than YouTube auto-dub</div><div><b>4 pts</b> from professional human dubs, in minutes, not days</div><div><b>2–13%</b> our range: our best pair beats the pro average</div></div>
-<div class="bench-cards">
-  <div><b>~4 min</b><span>a 2:23 news clip into 4 languages, start to finish (real Cloud Run job)</span></div>
-  <div><b>8:05</b><span>a 3-minute video into 7 languages, start to finish</span></div>
-  <div><b>46 / 46</b><span>lines to the right speaker, against NASA's official transcript</span></div>
-  <div><b>29–38 s</b><span>to lift the voice off 15 min of audio on a Cloud Run L4 GPU (8–11 min on CPU)</span></div>
-</div>
-<p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Speaker and separation figures: earlier engine, NASA public-domain videos. Silence: same speech detector on every system (Silero VAD on separated voices); NASA public videos with YouTube auto-dub tracks, a top creator's uploaded dubs. Third-party clips measured, never shown.</p></div>
+<table class="vs3"><thead><tr><th></th><th>Professional dubs<small>a top creator's uploaded dubs · 2 pairs</small></th><th>YouTube auto-dub<small>NASA videos · 10 pairs</small></th><th class="us">VibeRick Dub<small>our real Gemini agent runs · 14 pairs</small></th></tr></thead><tbody>
+<tr><th>Dub speaks while the speaker speaks</th><td>96%</td><td>80%</td><td class="us"><b>92%</b></td></tr>
+<tr><th>Each line vs the speaker's seconds</th><td>not measured per line</td><td>not measured per line</td><td class="us"><b>98%</b> median</td></tr>
+<tr><th>Turnaround</th><td>Days</td><td>Hours, on YouTube's schedule</td><td class="us"><b>8:05</b> for 7 languages</td></tr>
+<tr><th>Voice</th><td>Voice actor</td><td>Synthetic voice</td><td class="us"><b>The creator's own</b></td></tr>
+</tbody></table>
+<p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Comparison: same speech detector on every system (Silero VAD on separated voices); NASA public videos with YouTube auto-dub tracks and a top creator's uploaded dubs, measured only, never shown.</p></div>
   </div>
   <div class="tfoot"></div>
 </section><section class="slide " id="s15">
