@@ -242,39 +242,62 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
     whole = sum(x["dur"] for x in probe) / sum(x["aim"] for x in probe) if probe else 1.0   # 1.0 = as long as the speakers take
     pace = min(PACES, key=lambda p: (abs(whole * PACES[p][1] - 1), p != "normal"))
     rest = live if pace != "normal" else [x for x in live if "dur" not in x]
+    pos = {x["u"]["id"]: i for i, x in enumerate(L)}
+
+    def refit(todo, secs, spoken=True):
+        """{line id: text}: for each line the option whose length, at that line's own speed, lands closest to its time."""
+        out = _ask(
+            (f"These {lname} dub lines were spoken and timed. " if spoken else
+             f"The first {lname} dub lines of this video were spoken and timed; `seconds` is how long each line below will take at that "
+             "measured speed. ")
+            + "Each must take about goal_seconds, because that is how long the speaker "
+            "talks there: shorter leaves the dub silent while the speaker is still talking, longer runs into the next line.\n\n"
+            f"<context>\n{D['context']}\nTone: {D['tone']}\nDirector's note: {json.dumps(d2['note'], ensure_ascii=False)}\n</context>\n\n"
+            "<instructions>\nFor each line write 3 options that change its length by about `change` (measured in syllables), each a little "
+            "different in length. To lengthen: say it the way a relaxed speaker would, spell out what was implied, use what the speaker "
+            "actually said in `said`. To shorten: say it more directly. Never add or drop a fact; keep it natural and spoken; it must "
+            "still follow `before` and lead into `after`.\n</instructions>\n\n<lines>\n"
+            + "\n".join(json.dumps({"id": x["u"]["id"], "current": x["tr"], "seconds": round(secs[x["u"]["id"]], 2), "goal_seconds": round(x["aim"], 2),
+                                    "change": f'{(x["aim"] / secs[x["u"]["id"]] - 1) * 100:+.0f}%', "meaning": x["u"]["text"],
+                                    "said": x["u"].get("said", ""),
+                                    "before": L[pos[x["u"]["id"]] - 1]["tr"] if pos[x["u"]["id"]] else "",
+                                    "after": L[pos[x["u"]["id"]] + 1]["tr"] if pos[x["u"]["id"]] + 1 < len(L) else ""},
+                                   ensure_ascii=False) for x in todo) + "\n</lines>",
+            {"type": "object", "properties": {"lines": {"type": "array", "items": {"type": "object", "properties": {
+                "id": {"type": "integer"}, "options": {"type": "array", "items": {"type": "string"}}}, "required": ["id", "options"]}}},
+             "required": ["lines"]})
+        opts = {o["id"]: [t.strip() for t in o["options"] if t.strip()] for o in out["lines"]}
+        new = {}
+        for x in todo:
+            per = secs[x["u"]["id"]] / units_of(x["tr"], lang)
+            new[x["u"]["id"]] = min([x["tr"], *opts.get(x["u"]["id"], [])], key=lambda t: score(x, per * units_of(t, lang)))
+        return new
+
+    # Fit before speaking: the probe gave this voice's seconds per syllable in this language, so a line that would
+    # come out well off its time is rewritten first instead of being spoken, measured and then rewritten.
+    fitted = 0
+    if len(probe) >= 3:
+        unit = sum(x["dur"] for x in probe) / sum(units_of(x["tr"], lang) for x in probe) * PACES[pace][1]
+        est = {x["u"]["id"]: x["dur"] * PACES[pace][1] if "dur" in x else unit * units_of(x["tr"], lang) for x in rest}
+        early = [x for x in rest if off(x, est[x["u"]["id"]])]
+        try:
+            for i, text in (refit(early, est, spoken=False) if early else {}).items():
+                x = L[pos[i]]
+                if text != x["tr"]:
+                    x["tr"], fitted = text, fitted + 1
+                    events.log(run_dir, "line", lang=lang, id=i, do="fit", text=text, est=round(est[i], 2), slot=x["u"]["slot"])
+        except Exception as e:  # noqa: BLE001  the measured rounds below still correct every line
+            events.log(run_dir, "fit_skipped", lang=lang, error=f"{type(e).__name__}: {e}"[:200])
     with ThreadPoolExecutor(24) as ex:
         list(ex.map(lambda x: first(x, pace), rest))
-    rounds = [{"round": "pace", "probe_lines": len(probe), "probe_ratio": round(whole, 3), "pace": pace, "rewritten": 0, "spoken": len(rest), "kept": len(rest)}]
+    rounds = [{"round": "pace", "probe_lines": len(probe), "probe_ratio": round(whole, 3), "pace": pace, "rewritten": fitted, "spoken": len(rest), "kept": len(rest)}]
     for rnd in ROUNDS:
         whole = sum(x["dur"] for x in live) / sum(x["aim"] for x in live)
         new_pace = pace     # only the lines still off, rewritten by their own measured difference
         todo = [x for x in live if off(x, x["dur"])]
-        new = {x["u"]["id"]: x["tr"] for x in todo}
-        if not new:
+        if not todo:
             break
-        if todo:
-            pos = {x["u"]["id"]: i for i, x in enumerate(L)}
-            out = _ask(
-                f"These {lname} dub lines were spoken and timed. Each must take about goal_seconds, because that is how long the speaker "
-                "talks there: shorter leaves the dub silent while the speaker is still talking, longer runs into the next line.\n\n"
-                f"<context>\n{D['context']}\nTone: {D['tone']}\nDirector's note: {json.dumps(d2['note'], ensure_ascii=False)}\n</context>\n\n"
-                "<instructions>\nFor each line write 3 options that change its length by about `change` (measured in syllables), each a little "
-                "different in length. To lengthen: say it the way a relaxed speaker would, spell out what was implied, use what the speaker "
-                "actually said in `said`. To shorten: say it more directly. Never add or drop a fact; keep it natural and spoken; it must "
-                "still follow `before` and lead into `after`.\n</instructions>\n\n<lines>\n"
-                + "\n".join(json.dumps({"id": x["u"]["id"], "current": x["tr"], "seconds": x["dur"], "goal_seconds": round(x["aim"], 2),
-                                        "change": f'{(x["aim"] / x["dur"] - 1) * 100:+.0f}%', "meaning": x["u"]["text"],
-                                        "said": x["u"].get("said", ""),
-                                        "before": L[pos[x["u"]["id"]] - 1]["tr"] if pos[x["u"]["id"]] else "",
-                                        "after": L[pos[x["u"]["id"]] + 1]["tr"] if pos[x["u"]["id"]] + 1 < len(L) else ""},
-                                       ensure_ascii=False) for x in todo) + "\n</lines>",
-                {"type": "object", "properties": {"lines": {"type": "array", "items": {"type": "object", "properties": {
-                    "id": {"type": "integer"}, "options": {"type": "array", "items": {"type": "string"}}}, "required": ["id", "options"]}}},
-                 "required": ["lines"]})
-            opts = {o["id"]: [s.strip() for s in o["options"] if s.strip()] for o in out["lines"]}
-            for x in todo:   # the option whose length, at this line's own measured speed, lands closest
-                per = x["dur"] / units_of(x["tr"], lang)
-                new[x["u"]["id"]] = min([x["tr"], *opts.get(x["u"]["id"], [])], key=lambda t: score(x, per * units_of(t, lang)))
+        new = refit(todo, {x["u"]["id"]: x["dur"] for x in todo})
 
         def again(x, rnd=rnd, new_pace=new_pace, pace=pace, new=new):
             text, tmp = new[x["u"]["id"]], d / f'{x["u"]["id"]:04d}.r{rnd}.wav'
