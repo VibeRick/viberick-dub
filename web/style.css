@@ -887,3 +887,4 @@ body.dragging .drop { background: var(--s2); }
 }
 @media (min-width: 1000px) { .studio[data-phase="done"] .fit-now { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 @media (min-width: 1000px) { .studio.lots[data-phase="done"] .tracks { flex-wrap: wrap; overflow: visible; } .studio.lots[data-phase="done"] .deck { flex-wrap: nowrap; } }
+.gap-def { margin: 8px 0 0; color: var(--ink-2); font-size: 15px; }

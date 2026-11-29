@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r39">
+<link rel="stylesheet" href="style.css?v=r40">
 </head>
 <body>
 <header class="bar">
@@ -74,7 +74,7 @@
             <div class="lang-add" id="lang-add"><input type="text" id="more-langs" placeholder="+ More languages" aria-label="Search all languages" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="lang-list" aria-autocomplete="list"><ul id="lang-list" role="listbox" aria-label="Languages" hidden></ul></div>
           </div>
           <label class="ctx"><span>About this video <small>optional</small></span><textarea id="context" rows="2" maxlength="600" placeholder="Names and terms to keep, who is speaking. e.g. VibeRick is my company. Keep “Claude Code” in English."></textarea></label>
-          <div class="go"><small id="form-help">Free in preview: the first three minutes, about four minutes of waiting for four languages. The video’s own language is skipped, and results are public by link.</small><button type="submit" id="go" class="pill">Start dubbing</button></div>
+          <div class="go"><small id="form-help">Free in preview: the first three minutes, about four to six minutes of waiting for four languages. The video’s own language is skipped, and results are public by link.</small><button type="submit" id="go" class="pill">Start dubbing</button></div>
           <div id="pending-create" hidden><p id="pending-create-description"></p><button type="button" id="resume-create" class="pill g small">Resume saved request</button></div>
           <p class="err" id="err" role="alert" hidden></p>
         </form>
@@ -225,28 +225,26 @@
       <div class="gap">
         <div class="gap-h">
           <p class="wp-k">The number we chase: the gap</p>
-          <h3>While the speaker is saying a line, how much of it the dub is silent. Lower is better.</h3>
+          <h3>As tight as professional dubs, with half the silence of YouTube auto-dub.</h3>
+          <p class="gap-def">The gap: while the speaker is saying a line, how much of it the dub is silent. Lower is better.</p>
         </div>
         <ol class="gap-bars">
-          <li><span>A top creator's uploaded professional dubs<small>2 language pairs</small></span><i style="--w:13.7%"></i><b>4%</b></li>
-          <li><span>YouTube auto-dub<small>10 pairs, ranges 10–29%</small></span><i style="--w:67%"></i><b>20%</b></li>
-          <li class="now"><span>VibeRick Dub, previous engine<small>11 pairs, ranges 16–29%</small></span><i style="--w:77.5%"></i><b>23%</b></li>
-          <li class="next"><span>VibeRick Dub, Gemini 4 engine<small>14 pairs, ranges 2–13%</small></span><i style="--w:28%"></i><b>8%</b></li>
+          <li class="next"><span>VibeRick Dub, Gemini 4 engine<small>14 language pairs from real runs, ranges 2–13%</small></span><i style="--w:50%"></i><b>8%</b></li>
+          <li><span>A top creator's uploaded professional dubs<small>Chinese and Tamil, voice actors</small></span><i style="--w:50%"></i><b>8%</b></li>
+          <li><span>YouTube auto-dub<small>3 NASA videos, 12 language pairs</small></span><i style="--w:93.8%"></i><b>15%</b></li>
         </ol>
-        <p class="gap-same"><b>Same video, same four languages:</b> 29% before, 10% now. Even the original speaker is silent for 10% of their own line time.</p>
-        <small class="gap-note">Every system is measured against the same lines of the original, with the same speech detector. Third-party videos measured, never shown.</small>
+        <p class="gap-same"><b>Our own progress, same video, same four languages:</b> 29% on the previous engine, 10% now. Even the original speaker is silent for 10% of their own line time.</p>
+        <small class="gap-note">Every system is measured against the same lines of the original, with the same speech detector (Silero VAD on separated voices). Single runs, automated measures. Third-party videos measured, never shown.</small>
       </div>
       <div class="speed">
-        <p class="wp-k">Wall-clock time on Cloud Run, real jobs</p>
+        <p class="wp-k">Wall-clock time on Cloud Run, real jobs, Gemini 4 engine</p>
         <ol>
-          <li><span>25-second clip → 1 language</span><i style="--w:17.3%"></i><time>1:35</time></li>
-          <li><span>3-minute explainer → 2 languages</span><i style="--w:75.8%"></i><time>6:56</time></li>
-          <li><span>3-minute two-host podcast → 3 languages</span><i style="--w:99.6%"></i><time>9:07</time></li>
-          <li><span>3-minute tutorial → 4 languages</span><i style="--w:100%"></i><time>9:09</time></li>
-          <li class="gpu"><span>Same tutorial, separation on an L4 GPU</span><i style="--w:84.9%"></i><time>7:46</time></li>
-          <li class="gpu"><span>2½-minute news clip → 4 languages, Gemini 4 engine</span><i style="--w:44.1%"></i><time>4:02</time></li>
-          <li class="gpu"><span>Same tutorial → 7 languages, Gemini 4 engine</span><i style="--w:88.5%"></i><time>8:06</time></li>
+          <li class="gpu"><span>3-minute design tutorial, uploaded file → 4 languages</span><i style="--w:65.6%"></i><time>3:56</time></li>
+          <li class="gpu"><span>2½-minute news clip → 4 languages</span><i style="--w:67.2%"></i><time>4:02</time></li>
+          <li class="gpu"><span>3-minute tutorial, YouTube link → 4 languages</span><i style="--w:91.9%"></i><time>5:31</time></li>
+          <li class="gpu"><span>Same tutorial → 7 languages</span><i style="--w:95.3%"></i><time>5:43</time></li>
         </ol>
+        <small class="gap-note">Start to finish. A YouTube link adds about a minute and a half for the download; more languages add only seconds, because every language runs in parallel.</small>
       </div>
     </section>
 
@@ -342,7 +340,7 @@ website using Claude Code.</pre>
       <div class="board" id="board" aria-label="Languages in progress"></div>
       <section class="director" id="director" hidden aria-labelledby="director-title"></section>
       <p class="abhint" id="abhint">Press <kbd>O</kbd> to flip between the original and the dub at the same moment.</p>
-      <p class="meanwhile" id="meanwhile">A three-minute video into four languages takes about four minutes. <a href="/#examples">Open a finished dub</a> while this one runs. This page keeps updating, and the link works later.</p>
+      <p class="meanwhile" id="meanwhile">A three-minute video into four languages takes about four to six minutes. <a href="/#examples">Open a finished dub</a> while this one runs. This page keeps updating, and the link works later.</p>
     </div>
 
     <aside class="sheet">
@@ -386,7 +384,7 @@ website using Claude Code.</pre>
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r39"></script>
-<script type="module" src="app.js?v=r39"></script>
+<script type="module" src="showcase.js?v=r40"></script>
+<script type="module" src="app.js?v=r40"></script>
 </body>
 </html>
