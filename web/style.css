@@ -843,7 +843,8 @@ body.dragging .drop { background: var(--s2); }
   .studio[data-phase="done"] .caption-controls select { margin-left: 0; }
   .studio[data-phase="done"] .deck { flex-wrap: nowrap; }
 }
-@media (min-width: 1000px) and (max-height: 819px) {
+@media (min-width: 1000px) { .studio.many #fit { height: 148px !important; } }
+@media (min-width: 1000px) and (max-height: 899px) {
   #fit { height: 148px !important; }
   .studio[data-phase="done"] .fit-now { display: none; }
   body.in-studio .bar { height: 44px; }

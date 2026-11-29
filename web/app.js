@@ -958,7 +958,7 @@ function fitStudio() {
   const st = $("#studio");
   if (!st || st.hidden || st.dataset.phase !== "done" || innerWidth < 1000) { st?.style.removeProperty("--vid-w"); return; }
   st.style.removeProperty("--vid-w");
-  if (Object.keys(state.lines).length > 3) return;   // many languages: keep a watchable player and let the page scroll
+  if (Object.keys(state.lines).length > 4) return;   // many languages: keep a watchable player and let the page scroll
   for (let k = 0; k < 4; k++) {
     const over = document.documentElement.scrollHeight - innerHeight;
     if (over <= 0) break;
@@ -986,7 +986,7 @@ function renderTimeline() {
   }, (_, i) => `<span style="left:${i/6*100}%">${mmss(d*i/6)}</span>`).join("");
   $("#lanes").innerHTML = ["orig", ...ls].map(l => `<div class="timeline-lane"><div class="lane-name">${esc(l==="orig"?"Original":LANG[l]||l)}<small>${l==="orig"?"Source speech":rows(l).every(timed)?"Measured placement":"Source intervals"}</small></div><div class="lane-slots">${rows(l==="orig"?ls[0]:l).map((r,i)=>{const [a,b]=interval(r,l==="orig");const change=timelineChange(r,l==="orig");const person=speakerFor(r);return `<button class="interval ${l} ${change.className} ${state.selected===i&&state.track===l?"selected":""}" style="${person&&multiSpeaker()?`--speaker:${speakerColor(person.id)};border-top:3px solid var(--speaker);`:""}left:${Math.max(0,a/d*100)}%;width:${Math.max(.2,(Math.min(d,b)-a)/d*100)}%" data-l="${esc(l)}" data-i="${i}" aria-label="${esc(l==="orig"?"Original":LANG[l]||l)} line ${i+1}${person?", "+esc(person.name):""}, ${mmss(a)}${change.label?", "+change.label:""}">${b-a>5&&person&&multiSpeaker()?esc(person.name.split(" ")[0])+" · ":""}${b-a>3?i+1:""}</button>`;}).join("")}<div class="playhead"></div></div></div>`).join("");
   $("#lanes").querySelectorAll("button").forEach(b => b.onclick = () => choose(b.dataset.l, +b.dataset.i));
-  $("#lanes").classList.toggle("many", ls.length > 3);
+  $("#lanes").classList.toggle("many", ls.length > 3); $("#studio").classList.toggle("many", ls.length > 3 && innerWidth >= 1000);
   highlight();
   fitSoon();
 }
@@ -1018,7 +1018,7 @@ function drawFit() {
   const good = rs.filter(r => r.text && fitOk(r)).length, spoken = rs.filter(r => r.text).length;
   $("#fit-note").textContent = `${good} of ${spoken} lines have a line length of 90–112% of the speaker's. ` + (src || dub ? "" : "Waveforms appear on jobs run from Nov 28.") + (state.events.find(e => e.kind === "directed")?.tone ? ` Tone from Gemini 4: ${state.events.find(e => e.kind === "directed").tone}.` : "");
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
-  const W = c.clientWidth, H = innerHeight < 820 && W >= 640 ? 148 : 168, Y = H - 168, R = devicePixelRatio || 1;
+  const W = c.clientWidth, H = (innerHeight < 900 || $("#studio").classList.contains("many")) && W >= 640 ? 148 : 168, Y = H - 168, R = devicePixelRatio || 1;
   if (c.width !== W * R || c.height !== H * R) { c.width = W * R; c.height = H * R; }
   const x = c.getContext("2d");
   x.setTransform(R, 0, 0, R, 0, 0); x.clearRect(0, 0, W, H);
