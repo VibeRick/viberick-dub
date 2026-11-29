@@ -968,8 +968,8 @@ function drawFit() {
   const src = loadPeaks("peaks.src.json"), dub = loadPeaks(`peaks.${l}.json`);
   const sepEv = state.events.find(e => e.kind === "separated");
   $("#fit-lang").textContent = LANG[l] || l;
-  const good = rs.filter(r => r.text && fitOk(r)).length;
-  $("#fit-note").textContent = `${good} of ${rs.length} lines have a line length of 90–112% of the speaker's. ` + (src || dub ? "" : "Waveforms appear on jobs run from Nov 28.") + (state.events.find(e => e.kind === "directed")?.tone ? ` Tone from Gemini 4: ${state.events.find(e => e.kind === "directed").tone}.` : "");
+  const good = rs.filter(r => r.text && fitOk(r)).length, spoken = rs.filter(r => r.text).length;
+  $("#fit-note").textContent = `${good} of ${spoken} lines have a line length of 90–112% of the speaker's. ` + (src || dub ? "" : "Waveforms appear on jobs run from Nov 28.") + (state.events.find(e => e.kind === "directed")?.tone ? ` Tone from Gemini 4: ${state.events.find(e => e.kind === "directed").tone}.` : "");
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
   const W = c.clientWidth, H = 232, R = devicePixelRatio || 1;
   if (c.width !== W * R) { c.width = W * R; c.height = H * R; }
@@ -1524,7 +1524,11 @@ function renderStats() {
   const nat = r.langs.some(x => x.engine === "native");
   const cur = r.langs.find(x => x.lang === activeLang()) || r.langs[0];
   $("#stats").innerHTML = (nat ? [
-    [`${r.langs.reduce((n, x) => n + (x.on_time ?? x.lines), 0)}/${all}`, "lines on time, all languages"],
+    ...(() => {  // same rule as Line by line: dub seconds within 90–112% of the speaker's
+      const rs = Object.keys(state.lines).flatMap(l => rows(l)).filter(x => x.text && timed(x));
+      return rs.length ? [[`${rs.filter(fitOk).length}/${rs.length}`, "lines at 90–112% of the speaker's length, all languages"]]
+        : [[`${r.langs.reduce((n, x) => n + (x.on_time ?? x.lines), 0)}/${all}`, "lines on time, all languages"]];
+    })(),
     [`${r.langs.reduce((n, x) => n + (x.rewritten || 0), 0)}`, "rewritten by the agent from measured seconds"],
     ...(Number.isFinite(cur?.fill) ? [[pct(cur.fill), `line length vs the speaker's, ${LANG[cur.lang] || cur.lang}`]] : []),
     [mmss(r.sec_total), "start to finish"]
