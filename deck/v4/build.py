@@ -87,13 +87,13 @@ def take_bars(scale=92):
 
 # the real run, from the landing's Firestore log (job ObxjRToDAa0-e27c347aee8fa874)
 RUN = [  # (start s, end s, row label, bar label, colour) from the job's Firestore events
-    (0, 52.2, "Chirp 3", "314 words timed, speakers labelled", "ai"),
-    (0, 80.1, "Cloud Run GPU", "voice lifted off the music", "gpu"),
-    (52.2, 79.1, "Gemini 4 watches", "20 whole thoughts · tone", "ai"),
-    (79.1, 94.2, "Voices cast", "creator's voice, consent match 0.84", "ai"),
-    (94.2, 118.0, "Translate × 7", "each line told its seconds", "ai"),
-    (118.0, 329.9, "Speak · measure · rewrite", "Gemini TTS · 306 takes measured · misses rewritten from their seconds", "tts"),
-    (329.9, 377.8, "Mix × 7", "MP4 · M4A · SRT · VTT", "gcs"),
+    (0, 52.2, "Chirp 3", "314 words", "ai"),
+    (0, 80.1, "Cloud Run GPU", "voice / music", "gpu"),
+    (52.2, 79.1, "Gemini 4 watches", "20 thoughts", "ai"),
+    (79.1, 94.2, "Voices cast", "voices", "ai"),
+    (94.2, 118.0, "Translate × 7", "7 languages", "ai"),
+    (118.0, 329.9, "Speak · measure · rewrite", "Gemini TTS · 306 takes", "tts"),
+    (329.9, 377.8, "Mix × 7", "files", "gcs"),
 ]
 
 
@@ -410,9 +410,9 @@ slide("Architecture diagram of the proposed solution", f'''
   {arch_svg}{arch_boxes}
 </div>
 <div class="runbox">
-  <div class="k">The same run, minute by minute · job ObxjRToDAa0-e27c347aee8fa874 · a 3-minute Korean video into 7 languages, after the download</div>
+  <div class="k">The same run, minute by minute · 3-minute video → 7 languages</div>
   {run_timeline()}
-  <div class="run-sum"><span><b>6:18</b> after the download</span><span><b>8:05</b> start to finish</span><span><b>306</b> takes measured</span><span><b>7 / 7</b> languages ready</span></div>
+  <div class="run-sum"><span><b>8:05</b> start to finish</span><span><b>306</b> takes measured</span><span><b>7 / 7</b> languages ready</span></div>
 </div>
 <p class="fn">Operations: Secret Manager · Artifact Registry · Cloud Build · GitHub Actions → Workload Identity (keyless deploys) · hedged Gemini calls · consent voice check (ECAPA).</p>''', "s-arch")
 
@@ -422,7 +422,7 @@ slide("Technologies used in the solution", f'''
 <div class="tech">
   <div class="tg"><div class="tg-h"><i>01</i>Google AI models · Vertex AI + AI Studio</div>
     <div class="t"><b>Gemini 4</b><span>Watches the video, writes the cultural notes, casts the voices, translates to the seconds, rewrites from measured takes</span></div>
-    <div class="t"><b>Gemini TTS</b><span>Voice replication with consent · a voice direction per line · SynthID watermark</span></div>
+    <div class="t"><b>Gemini TTS</b><span>The creator's voice · directed per line: pace, emotion · SynthID watermark</span></div>
     <div class="t"><b>Chirp 3</b><span>Speech-to-Text v2 · word timestamps · speaker labels</span></div></div>
   <div class="tg"><div class="tg-h"><i>02</i>Application · serverless Google Cloud</div>
     <div class="t"><b>Firebase Hosting</b><span>The studio; /api/** rewritten to Cloud Run</span></div>
@@ -431,8 +431,15 @@ slide("Technologies used in the solution", f'''
   <div class="tg"><div class="tg-h"><i>03</i>Storage, security, build · open source</div>
     <div class="t"><b>Cloud Storage · Secret Manager</b><span>Media in and out · keys</span></div>
     <div class="t"><b>Artifact Registry · Cloud Build</b><span>Container image, builds; keyless deploys from GitHub Actions</span></div>
-    <div class="t"><b>htdemucs · ECAPA-TDNN · Silero VAD · FFmpeg</b><span>Voice vs music · consent voice match · measuring · mixing</span></div></div>
-</div>''')
+    <div class="t"><b>htdemucs · ECAPA-TDNN · Silero VAD · FFmpeg</b><span>Voice vs music · speaker match · measuring · mixing</span></div></div>
+</div>
+<div class="scale"><div class="k">How it scales</div>
+  <div class="scr">
+    <div><b>1 job per video</b><span>Each video gets its own Cloud Run Job; videos never queue behind each other.</span></div>
+    <div><b>10 languages at once</b><span>Every language runs its own loop in parallel inside the job.</span></div>
+    <div><b>24 lines at a time</b><span>Gemini TTS takes are spoken in parallel within each language.</span></div>
+    <div><b>GPU scales to zero</b><span>The L4 separation service runs only while a job needs it.</span></div>
+  </div></div>''')
 
 # 11 · cost
 costs = [("Gemini 4 · watch, direct, rewrite", "$0.01–0.03", 0.03), ("Gemini TTS · incl. rewritten takes", "$0.01–0.03", 0.03), ("Chirp 3", "$0.016", 0.016), ("Cloud Run + L4 GPU", "≤ $0.006", 0.006)]

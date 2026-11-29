@@ -387,3 +387,10 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .sub3.iso b{color:var(--ink)}
 .sub3.iso cite{font-style:normal;color:var(--faint)}
 .sub3.iso + .flow{margin-top:22px}
+
+.scale{margin-top:26px;border-top:3px solid var(--dub);padding-top:16px}
+.scr{display:flex;gap:30px}
+.scr div{flex:1}
+.scr b{display:block;font-size:26px;font-weight:600;color:var(--dub)}
+.scr span{font-size:18px;line-height:1.4;color:var(--muted)}
+.s-tech .tech,.tech{margin-top:36px}
