@@ -208,8 +208,8 @@ slide("Brief about the idea", f'''
 </tbody></table>''')
 
 # 3 · opportunities: why it matters
-slide("Opportunities", f'''
-<h2>Creators who dub get watched.<br>Doing it well still costs a studio.</h2>
+slide("Opportunities · market", f'''
+<h2>Market opportunity:<br>every creator who speaks one language.</h2>
 <p class="sub3">Build in JAPAC, build for the world: a creator in Seoul, Chennai or Kuala Lumpur speaks one language; their audience speaks 125.</p>
 <div class="stats3">
   <div class="stat"><small>Growing market</small><b>$2.56B</b><p>AI dubbing tools by 2030, from $1.15B in 2025: 17.3% a year.</p><cite>The Business Research Company, 2026 (forecast)</cite></div>
