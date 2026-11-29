@@ -1398,7 +1398,7 @@ function renderLog() {
     () => [of(2, "transcribed")[0] && `${of(2, "transcribed")[0].words} words timed`, of(2, "directed")[0] && `Gemini 4 made ${of(2, "directed")[0].lines} lines`, of(2, "directed")[0]?.tone && `tone: ${of(2, "directed")[0].tone}`].filter(Boolean).join(" · "),
     () => of(3, "translated").length ? `${of(3, "translated").length} of ${langs} languages` : "",
     () => groups[4].length ? `${lineEv(4).length} takes spoken and measured` : "",
-    () => rewrites.length || of(5, "voiced").length ? `${rewrites.filter(e => e.kept).length} of ${rewrites.length} rewrites kept${of(5, "voiced").some(e => e.pace && e.pace !== "normal") ? " · pace changed for the whole dub" : ""}` : "",
+    () => rewrites.length || of(5, "voiced").length ? `${new Set(rewrites.filter(e => e.kept).map(e => `${e.lang}:${e.id}`)).size} lines rewritten (${rewrites.filter(e => e.kept).length} of ${rewrites.length} takes kept)${of(5, "voiced").some(e => e.pace && e.pace !== "normal") ? " · pace changed for the whole dub" : ""}` : "",
     null
   ];
   const facts = [
