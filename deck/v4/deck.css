@@ -69,7 +69,7 @@ kbd{font-family:var(--mono);border:1.5px solid var(--rule2);border-radius:6px;pa
 /* 3 opportunities */
 .stats3{display:flex;gap:28px;margin-top:64px}
 .stat{flex:1;border-top:3px solid var(--ink);padding-top:22px}
-.stat b{display:block;font-size:104px;font-weight:600;letter-spacing:-.035em;line-height:1}
+.stat b{display:block;font-size:92px;font-weight:600;letter-spacing:-.035em;line-height:1}
 .stat p{font-size:25px;line-height:1.4;margin-top:16px;max-width:470px}
 .stat cite,.quote cite,.market cite{display:block;font-style:normal;font-size:16px;color:var(--faint);margin-top:12px}
 .quote-row{display:flex;gap:40px;margin-top:70px;align-items:stretch}
@@ -78,7 +78,7 @@ kbd{font-family:var(--mono);border:1.5px solid var(--rule2);border-radius:6px;pa
 .quote u{text-decoration-color:var(--miss);text-decoration-thickness:3px;text-underline-offset:6px}
 .market{flex:1;padding:30px 0 0}
 .market small{font-family:var(--mono);font-size:16px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.market b{display:block;font-size:56px;font-weight:600;letter-spacing:-.02em;margin-top:10px}
+.market b{display:block;font-size:46px;white-space:nowrap;font-weight:600;letter-spacing:-.02em;margin-top:10px}
 .market span{font-size:24px;color:var(--muted)}
 
 /* 4 compare */
@@ -330,3 +330,11 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .cv-team b{font-weight:500;line-height:1.35}
 .s-thanks{background:#000}
 .ty{position:absolute;inset:0;width:1920px;height:1080px}
+
+.market.rev b em{font-style:normal;font-size:28px;color:var(--muted);font-weight:500}
+.ops{margin-top:64px}
+.safe{margin-top:40px;border-top:3px solid var(--fit);padding-top:20px}
+.safer{display:flex;gap:28px}
+.safer div{flex:1}
+.safer b{display:block;font-size:24px;font-weight:600;margin-bottom:6px}
+.safer span{font-size:19px;line-height:1.42;color:var(--muted)}

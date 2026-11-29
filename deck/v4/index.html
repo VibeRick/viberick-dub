@@ -74,7 +74,7 @@ kbd{font-family:var(--mono);border:1.5px solid var(--rule2);border-radius:6px;pa
 /* 3 opportunities */
 .stats3{display:flex;gap:28px;margin-top:64px}
 .stat{flex:1;border-top:3px solid var(--ink);padding-top:22px}
-.stat b{display:block;font-size:104px;font-weight:600;letter-spacing:-.035em;line-height:1}
+.stat b{display:block;font-size:92px;font-weight:600;letter-spacing:-.035em;line-height:1}
 .stat p{font-size:25px;line-height:1.4;margin-top:16px;max-width:470px}
 .stat cite,.quote cite,.market cite{display:block;font-style:normal;font-size:16px;color:var(--faint);margin-top:12px}
 .quote-row{display:flex;gap:40px;margin-top:70px;align-items:stretch}
@@ -83,7 +83,7 @@ kbd{font-family:var(--mono);border:1.5px solid var(--rule2);border-radius:6px;pa
 .quote u{text-decoration-color:var(--miss);text-decoration-thickness:3px;text-underline-offset:6px}
 .market{flex:1;padding:30px 0 0}
 .market small{font-family:var(--mono);font-size:16px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.market b{display:block;font-size:56px;font-weight:600;letter-spacing:-.02em;margin-top:10px}
+.market b{display:block;font-size:46px;white-space:nowrap;font-weight:600;letter-spacing:-.02em;margin-top:10px}
 .market span{font-size:24px;color:var(--muted)}
 
 /* 4 compare */
@@ -335,6 +335,14 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .cv-team b{font-weight:500;line-height:1.35}
 .s-thanks{background:#000}
 .ty{position:absolute;inset:0;width:1920px;height:1080px}
+
+.market.rev b em{font-style:normal;font-size:28px;color:var(--muted);font-weight:500}
+.ops{margin-top:64px}
+.safe{margin-top:40px;border-top:3px solid var(--fit);padding-top:20px}
+.safer{display:flex;gap:28px}
+.safer div{flex:1}
+.safer b{display:block;font-size:24px;font-weight:600;margin-bottom:6px}
+.safer span{font-size:19px;line-height:1.42;color:var(--muted)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fit)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--miss)"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs></svg><main id="deck"><section class="slide s-cover" id="s1">
 <img class="cv-hero" src="assets/tpl-cover.png" alt="Google Cloud · H2S · AI Builder Cup">
@@ -355,7 +363,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </div><div class="tfoot"></div></section><section class="slide " id="s2">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Brief about the idea</span><span class="pg"><b>VibeRick Dub</b> · 02 / 17</span></header>
+  <header class="top"><span class="eb">Brief about the idea</span><span class="pg"><b>VibeRick Dub</b> · 02 / 16</span></header>
   <div class="body">
 <h2>Good dubbing takes a team.<br>We give the whole job to <span class="blue">one Gemini agent.</span></h2>
 <div class="team-row">
@@ -379,25 +387,27 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide " id="s3">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Opportunities</span><span class="pg"><b>VibeRick Dub</b> · 03 / 17</span></header>
+  <header class="top"><span class="eb">Opportunities</span><span class="pg"><b>VibeRick Dub</b> · 03 / 16</span></header>
   <div class="body">
 <h2>Creators who dub get watched.<br>Doing it well still costs a studio.</h2>
 <div class="stats3">
   <div class="stat"><b>25%+</b><p>of watch time came from viewers in other languages, for creators who added dubbed audio.</p><cite>YouTube Official Blog, 2023</cite></div>
   <div class="stat"><b>$20–60</b><p>a minute for human dubbing, per language, and days of work.</p><cite>Checksub dubbing price guide</cite></div>
   <div class="stat"><b>3M+</b><p>creators in the YouTube Partner Program, most speaking one language.</p><cite>YouTube, 2026</cite></div>
+  <div class="stat"><b>6M+</b><p>viewers a day watch 10+ minutes of auto-dubbed video.</p><cite>YouTube, Dec 2025</cite></div>
 </div>
 <div class="quote-row">
   <div class="quote"><small>Free automatic dubbing skips the team. Its own help page says:</small>
     “Dubs may have challenges translating <u>proper nouns, idioms, and jargon</u>.”<cite>YouTube Help, “Use automatic dubbing”</cite></div>
   <div class="market"><small>AI dubbing tools market</small><b>$1.15B → $2.56B</b><span>2025 → 2030 · 17.3% CAGR</span><cite>The Business Research Company, 2026 (forecast)</cite></div>
+  <div class="market rev"><small>If 1.5% of those creators dub</small><b>$10.8M <em>/ year</em></b><span>3M × 1.5% × 100 min a month × $0.20 × 12</span><cite>Illustrative: adoption and usage are hypothetical. 250 min a month → $27M.</cite></div>
 </div></div>
   </div>
   <div class="tfoot"></div>
 </section><section class="slide " id="s4">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Opportunities · how it is different · USP</span><span class="pg"><b>VibeRick Dub</b> · 04 / 17</span></header>
+  <header class="top"><span class="eb">Opportunities · how it is different · USP</span><span class="pg"><b>VibeRick Dub</b> · 04 / 16</span></header>
   <div class="body">
 <h2>Others translate a transcript.<br>We direct a performance, line by line.</h2>
 <table class="cmp"><thead><tr><th></th><th class="us">VibeRick Dub</th><th>Human dubbing studio</th><th>YouTube auto-dub</th><th>AI dubbing platforms<br><small>Rask · ElevenLabs · CAMB</small></th></tr></thead><tbody><tr><th>Context</th><td class="us">Gemini watches the video; a cultural note per language</td><td>Translator adapts</td><td>Automatic translation</td><td>Context-aware translation</td></tr><tr><th>Timing</th><td class="us">Every line measured against the speaker's seconds and rewritten until it fits</td><td>Editor syncs by hand</td><td>Speeds the voice up when you talk fast</td><td>Pacing tools</td></tr><tr><th>Voice</th><td class="us">The creator's own voice, consent-locked; a cast voice per other speaker</td><td>Voice actors</td><td>Automatic voice</td><td>AI voice cloning</td></tr><tr><th>Music</th><td class="us">Voice lifted off on a GPU; the original music kept</td><td>Separate mix</td><td>Automatic</td><td>On some platforms</td></tr><tr><th>Control</th><td class="us">Studio: every line editable, heard again in the same voice</td><td>Manual corrections</td><td>Review only; no line edits</td><td>Edit and regenerate</td></tr><tr><th>Price</th><td class="us">$0.20 / min, proposed</td><td>$20–60 / min</td><td>Free, eligible creators</td><td>Subscription / usage</td></tr></tbody></table>
@@ -408,7 +418,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide " id="s5">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">List of features offered by the solution</span><span class="pg"><b>VibeRick Dub</b> · 05 / 17</span></header>
+  <header class="top"><span class="eb">List of features offered by the solution</span><span class="pg"><b>VibeRick Dub</b> · 05 / 16</span></header>
   <div class="body">
 <h2>Everything a dubbing team does, in one run.</h2>
 <div class="feats"><div class="feat"><span class="fn-n">01</span><b>Understands the video</b><p>Chirp 3 times every word. Gemini 4 watches the video, groups words into whole thoughts and fixes names from the screen.</p></div><div class="feat"><span class="fn-n">02</span><b>Cultural context, per language</b><p>How formal to be, and what a viewer there wouldn't get. “국내에서” becomes “in Korea”, not “in this country”.</p></div><div class="feat"><span class="fn-n">03</span><b>Casts the voices</b><p>Speech recognition heard three speakers; Gemini saw two people and gave each a matching voice and tone.</p></div><div class="feat"><span class="fn-n">04</span><b>Speaks in your voice</b><p>Gemini TTS voice replication for the consenting creator, with a voice direction for every line.</p></div><div class="feat"><span class="fn-n">05</span><b>Measures and rewrites</b><p>Every take is timed against the speaker's line. A miss goes back to Gemini with the seconds it is missing.</p></div><div class="feat"><span class="fn-n">06</span><b>Every language in parallel</b><p>Each language runs its own loop at the same time, inside one Cloud Run Job per video.</p></div><div class="feat"><span class="fn-n">07</span><b>Speakers kept apart</b><p>Two hosts, two voices: 46 of 46 lines went to the right speaker on NASA's podcast.</p></div><div class="feat"><span class="fn-n">08</span><b>The music stays</b><p>The voice is lifted off on a Cloud Run GPU; only the voice changes, the score is untouched.</p></div><div class="feat"><span class="fn-n">09</span><b>125 languages, as files</b><p>MP4, an M4A track for YouTube's multi-language audio, SRT and VTT subtitles.</p></div><div class="feat"><span class="fn-n">10</span><b>A studio for the creator</b><p>Every line shows its length against the speaker's. Edit any line and hear it again in the same voice.</p></div></div></div>
@@ -417,7 +427,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide " id="s6">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">List of features offered by the solution · in depth</span><span class="pg"><b>VibeRick Dub</b> · 06 / 17</span></header>
+  <header class="top"><span class="eb">List of features offered by the solution · in depth</span><span class="pg"><b>VibeRick Dub</b> · 06 / 16</span></header>
   <div class="body">
 <h2>It understands before it speaks.</h2>
 <div class="und">
@@ -454,7 +464,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide s-flow" id="s7">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Process flow diagram</span><span class="pg"><b>VibeRick Dub</b> · 07 / 17</span></header>
+  <header class="top"><span class="eb">Process flow diagram</span><span class="pg"><b>VibeRick Dub</b> · 07 / 16</span></header>
   <div class="body">
 <h2>It doesn't leave a line until the line fits.</h2>
 <div class="flow">
@@ -518,7 +528,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide " id="s8">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Wireframes / mock diagrams · the real studio</span><span class="pg"><b>VibeRick Dub</b> · 08 / 17</span></header>
+  <header class="top"><span class="eb">Wireframes / mock diagrams · the real studio</span><span class="pg"><b>VibeRick Dub</b> · 08 / 16</span></header>
   <div class="body">
 <h2>The studio shows every line's length.</h2>
 <div class="studio">
@@ -537,7 +547,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide s-arch" id="s9">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Architecture diagram of the proposed solution</span><span class="pg"><b>VibeRick Dub</b> · 09 / 17</span></header>
+  <header class="top"><span class="eb">Architecture diagram of the proposed solution</span><span class="pg"><b>VibeRick Dub</b> · 09 / 16</span></header>
   <div class="body">
 <h2>One real run on Google Cloud, as logged to Firestore.</h2>
 <div class="arch">
@@ -569,7 +579,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide " id="s10">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Technologies used in the solution</span><span class="pg"><b>VibeRick Dub</b> · 10 / 17</span></header>
+  <header class="top"><span class="eb">Technologies used in the solution</span><span class="pg"><b>VibeRick Dub</b> · 10 / 16</span></header>
   <div class="body">
 <h2>Google AI does the thinking.<br>Google Cloud runs the product.</h2>
 <div class="tech">
@@ -591,7 +601,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide " id="s11">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Estimated implementation cost</span><span class="pg"><b>VibeRick Dub</b> · 11 / 17</span></header>
+  <header class="top"><span class="eb">Estimated implementation cost</span><span class="pg"><b>VibeRick Dub</b> · 11 / 16</span></header>
   <div class="body">
 <h2>A studio charges $20–60 a minute.<br>We propose <span class="blue">$0.20</span>.</h2>
 <div class="cost">
@@ -613,7 +623,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide " id="s12">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Snapshots of the prototype</span><span class="pg"><b>VibeRick Dub</b> · 12 / 17</span></header>
+  <header class="top"><span class="eb">Snapshots of the prototype</span><span class="pg"><b>VibeRick Dub</b> · 12 / 16</span></header>
   <div class="body">
 <h2>The working product, live on Firebase and Cloud Run.</h2>
 <div class="snaps">
@@ -627,7 +637,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide s-bench" id="s13">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Prototype performance report / benchmarking</span><span class="pg"><b>VibeRick Dub</b> · 13 / 17</span></header>
+  <header class="top"><span class="eb">Prototype performance report / benchmarking</span><span class="pg"><b>VibeRick Dub</b> · 13 / 16</span></header>
   <div class="body">
 <h2>Measured, not eyeballed.</h2>
 <div class="bench">
@@ -665,34 +675,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </section><section class="slide " id="s14">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Additional details · consent and safety by design</span><span class="pg"><b>VibeRick Dub</b> · 14 / 17</span></header>
-  <div class="body">
-<h2>Only your own voice, only with consent.</h2>
-<div class="locks">
-  <div class="lock dark"><small>Lock 1</small><b>Channel lock</b><p>The channel's owner has recorded a spoken consent statement.</p></div>
-  <div class="and">and</div>
-  <div class="lock dark"><small>Lock 2</small><b>Speaker lock</b><p>The speaker in the video must match that recording by voice: ECAPA-TDNN, cosine ≥ 0.45 (creator 0.84–0.90, others ≤ 0.09).</p></div>
-  <div class="arrow">→</div>
-  <div class="lock out"><small>Both pass</small><b>Cloned voice</b><p>The creator speaks in every language, in their own voice.</p></div>
-</div>
-<div class="locks2">
-  <div class="lock light"><small>No consent on file, or an unclear match</small><b>Everyone else</b><p>A preset voice that Gemini picks while watching the video.</p></div>
-  <div class="lock light"><small>Every take</small><b>SynthID watermark</b><p>Gemini TTS marks the audio as AI-generated. It labels; it does not prevent misuse.</p></div>
-  <div class="lock light"><small>Every output</small><b>Expires in 7 days</b><p>Uploads are private for 2 days; public job outputs expire after 7.</p></div>
-</div>
-<table class="matrix"><thead><tr><th>Situation</th><th>What the system does</th></tr></thead><tbody>
-  <tr><td>No consent recording on file</td><td><i class="dot amb"></i>Preset voice, chosen by Gemini from the video</td></tr>
-  <tr><td>Speaker match unclear (below 0.45)</td><td><i class="dot amb"></i>Preset voice</td></tr>
-  <tr><td>Creator, consent on file, voice matches</td><td><i class="dot ok"></i>The creator's cloned voice, in every language</td></tr>
-  <tr><td>Creator edits a line</td><td><i class="dot ok"></i>Their wording is kept and spoken again in the same voice</td></tr>
-</tbody></table>
-<p class="fn">A technical check, not legal proof of consent.</p></div>
-  </div>
-  <div class="tfoot"></div>
-</section><section class="slide " id="s15">
-  <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
-  <div class="stage">
-  <header class="top"><span class="eb">Additional details · future development</span><span class="pg"><b>VibeRick Dub</b> · 15 / 17</span></header>
+  <header class="top"><span class="eb">Additional details · future development</span><span class="pg"><b>VibeRick Dub</b> · 14 / 16</span></header>
   <div class="body">
 <h2>Next: from one video to a channel.</h2>
 <div class="road">
@@ -702,13 +685,21 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <div class="k">Scaling and operations</div>
   <div class="opsr"><div><i class="on"></i><b>Cloud Run Jobs</b><span>one independent worker per video</span></div><div><i class="on"></i><b>Quota controls</b><span>parallel jobs and per-key speech pacing</span></div><div><i class="on"></i><b>Consent management</b><span>verified speaker permissions</span></div><div><i class="next"></i><b>Cost tracking</b><span>cost per dubbed minute, per job</span></div></div>
   <div class="legend"><i class="on"></i>in place <i class="next"></i>next</div>
+</div>
+<div class="safe">
+  <div class="k">Voice safety, in place today</div>
+  <div class="safer">
+    <div><b>Your own voice, only with consent</b><span>A recorded consent statement, and the speaker must match it by voice (ECAPA-TDNN, cosine ≥ 0.45; creator 0.84–0.90, others ≤ 0.09).</span></div>
+    <div><b>Everyone else: a preset voice</b><span>No consent on file or an unclear match → a voice Gemini picks while watching the video.</span></div>
+    <div><b>SynthID on every dub</b><span>Gemini TTS marks the audio as AI-generated. Outputs expire after 7 days.</span></div>
+  </div>
 </div></div>
   </div>
   <div class="tfoot"></div>
-</section><section class="slide " id="s16">
+</section><section class="slide " id="s15">
   <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
   <div class="stage">
-  <header class="top"><span class="eb">Links</span><span class="pg"><b>VibeRick Dub</b> · 16 / 17</span></header>
+  <header class="top"><span class="eb">Links</span><span class="pg"><b>VibeRick Dub</b> · 15 / 16</span></header>
   <div class="body">
 <h2>Try it, read it, watch it.</h2>
 <div class="links">
@@ -719,7 +710,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 <div class="close">You make the video. <span class="blue">VibeRick Dub takes it to the world.</span></div></div>
   </div>
   <div class="tfoot"></div>
-</section><section class="slide s-thanks" id="s17"><img class="ty" src="assets/tpl-thanks.png" alt="AI Builder Cup · Thank you"><div class="tfoot"></div></section></main>
+</section><section class="slide s-thanks" id="s16"><img class="ty" src="assets/tpl-thanks.png" alt="AI Builder Cup · Thank you"><div class="tfoot"></div></section></main>
 <script>
 // Screen: one slide at a time, scaled to the window; arrows / space / click to move; P prints all.
 const s=[...document.querySelectorAll('.slide')];let i=Math.max(0,Math.min(s.length-1,(parseInt(location.hash.slice(2))||1)-1));

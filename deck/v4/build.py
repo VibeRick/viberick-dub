@@ -209,11 +209,13 @@ slide("Opportunities", f'''
   <div class="stat"><b>25%+</b><p>of watch time came from viewers in other languages, for creators who added dubbed audio.</p><cite>YouTube Official Blog, 2023</cite></div>
   <div class="stat"><b>$20–60</b><p>a minute for human dubbing, per language, and days of work.</p><cite>Checksub dubbing price guide</cite></div>
   <div class="stat"><b>3M+</b><p>creators in the YouTube Partner Program, most speaking one language.</p><cite>YouTube, 2026</cite></div>
+  <div class="stat"><b>6M+</b><p>viewers a day watch 10+ minutes of auto-dubbed video.</p><cite>YouTube, Dec 2025</cite></div>
 </div>
 <div class="quote-row">
   <div class="quote"><small>Free automatic dubbing skips the team. Its own help page says:</small>
     “Dubs may have challenges translating <u>proper nouns, idioms, and jargon</u>.”<cite>YouTube Help, “Use automatic dubbing”</cite></div>
   <div class="market"><small>AI dubbing tools market</small><b>$1.15B → $2.56B</b><span>2025 → 2030 · 17.3% CAGR</span><cite>The Business Research Company, 2026 (forecast)</cite></div>
+  <div class="market rev"><small>If 1.5% of those creators dub</small><b>$10.8M <em>/ year</em></b><span>3M × 1.5% × 100 min a month × $0.20 × 12</span><cite>Illustrative: adoption and usage are hypothetical. 250 min a month → $27M.</cite></div>
 </div>''')
 
 # 4 · how different / USP
@@ -477,28 +479,6 @@ slide("Prototype performance report / benchmarking", f'''
 <p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Speaker and separation figures: earlier engine, NASA public-domain videos. Third-party clips measured, never shown.</p>''', "s-bench")
 
 # 14 · consent and safety
-slide("Additional details · consent and safety by design", f'''
-<h2>Only your own voice, only with consent.</h2>
-<div class="locks">
-  <div class="lock dark"><small>Lock 1</small><b>Channel lock</b><p>The channel's owner has recorded a spoken consent statement.</p></div>
-  <div class="and">and</div>
-  <div class="lock dark"><small>Lock 2</small><b>Speaker lock</b><p>The speaker in the video must match that recording by voice: ECAPA-TDNN, cosine ≥ 0.45 (creator 0.84–0.90, others ≤ 0.09).</p></div>
-  <div class="arrow">→</div>
-  <div class="lock out"><small>Both pass</small><b>Cloned voice</b><p>The creator speaks in every language, in their own voice.</p></div>
-</div>
-<div class="locks2">
-  <div class="lock light"><small>No consent on file, or an unclear match</small><b>Everyone else</b><p>A preset voice that Gemini picks while watching the video.</p></div>
-  <div class="lock light"><small>Every take</small><b>SynthID watermark</b><p>Gemini TTS marks the audio as AI-generated. It labels; it does not prevent misuse.</p></div>
-  <div class="lock light"><small>Every output</small><b>Expires in 7 days</b><p>Uploads are private for 2 days; public job outputs expire after 7.</p></div>
-</div>
-<table class="matrix"><thead><tr><th>Situation</th><th>What the system does</th></tr></thead><tbody>
-  <tr><td>No consent recording on file</td><td><i class="dot amb"></i>Preset voice, chosen by Gemini from the video</td></tr>
-  <tr><td>Speaker match unclear (below 0.45)</td><td><i class="dot amb"></i>Preset voice</td></tr>
-  <tr><td>Creator, consent on file, voice matches</td><td><i class="dot ok"></i>The creator's cloned voice, in every language</td></tr>
-  <tr><td>Creator edits a line</td><td><i class="dot ok"></i>Their wording is kept and spoken again in the same voice</td></tr>
-</tbody></table>
-<p class="fn">A technical check, not legal proof of consent.</p>''')
-
 # 15 · future
 slide("Additional details · future development", f'''
 <h2>Next: from one video to a channel.</h2>
@@ -509,6 +489,14 @@ slide("Additional details · future development", f'''
   <div class="k">Scaling and operations</div>
   <div class="opsr">{''.join(f'<div><i class="{c}"></i><b>{a}</b><span>{b}</span></div>' for a,b,c in [("Cloud Run Jobs","one independent worker per video","on"),("Quota controls","parallel jobs and per-key speech pacing","on"),("Consent management","verified speaker permissions","on"),("Cost tracking","cost per dubbed minute, per job","next")])}</div>
   <div class="legend"><i class="on"></i>in place <i class="next"></i>next</div>
+</div>
+<div class="safe">
+  <div class="k">Voice safety, in place today</div>
+  <div class="safer">
+    <div><b>Your own voice, only with consent</b><span>A recorded consent statement, and the speaker must match it by voice (ECAPA-TDNN, cosine ≥ 0.45; creator 0.84–0.90, others ≤ 0.09).</span></div>
+    <div><b>Everyone else: a preset voice</b><span>No consent on file or an unclear match → a voice Gemini picks while watching the video.</span></div>
+    <div><b>SynthID on every dub</b><span>Gemini TTS marks the audio as AI-generated. Outputs expire after 7 days.</span></div>
+  </div>
 </div>''')
 
 # 16 · links
