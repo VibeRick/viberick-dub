@@ -59,7 +59,7 @@ def test_any_supported_language_up_to_the_cap(monkeypatch):
     c, started = client(monkeypatch)
     url = "https://youtu.be/Fty2sz3dBwU"
     assert c.post("/api/jobs", json={"url": url, "langs": ["hi", "es", "sw", "ar"]}).status_code == 200
-    assert c.post("/api/jobs", json={"url": url, "langs": ["hi", "es", "sw", "ar", "fr"]}).status_code == 400
+    assert c.post("/api/jobs", json={"url": url, "langs": ["hi", "es", "sw", "ar", "fr", "de", "it", "pt", "ru", "tr", "vi"]}).status_code == 400
     assert c.post("/api/jobs", json={"url": url, "langs": ["xx"]}).status_code == 400
 
 
@@ -273,3 +273,84 @@ def test_known_server_generated_owner_token_can_recover_request(monkeypatch):
     recovered = c.post("/api/jobs", json=body, headers={**headers, "X-Job-Token": first["owner_token"]})
     assert recovered.status_code == 200 and recovered.json()["id"] == first["id"]
     assert operation_count() == 1 and len(started) == 1
+
+
+def test_uploaded_file_becomes_a_job(monkeypatch):
+    c, started = client(monkeypatch)
+    src = app_mod.fetch.UPLOAD_PREFIX + "0123abcd/talk.mp4"
+    r = c.post("/api/jobs", json={"url": src, "langs": ["es"]})
+    assert r.status_code == 200 and len(started) == 1
+    job = FakeDoc.store[r.json()["id"]]
+    assert job["url"] == src and job["thumbnail"] is None
+
+
+def test_other_buckets_and_internal_links_are_rejected(monkeypatch):
+    c, started = client(monkeypatch)
+    for url in ("gs://someone-else/uploads/a.mp4", "http://169.254.169.254/computeMetadata/v1/", "file:///etc/passwd"):
+        assert c.post("/api/jobs", json={"url": url, "langs": ["es"]}).status_code == 400
+    assert not started
+
+
+def test_upload_rejects_non_media(monkeypatch):
+    c, _ = client(monkeypatch)
+    assert c.post("/api/uploads", json={"filename": "x.html", "content_type": "text/html", "size": 10}).status_code == 400
+    assert c.post("/api/uploads", json={"filename": "x.mp4", "content_type": "video/mp4", "size": 3 * 1024 ** 3}).status_code == 422
+
+
+def test_job_ids_are_not_guessable(monkeypatch):
+    c, _ = client(monkeypatch)
+    job_id = c.post("/api/jobs", json={"url": "https://youtu.be/Fty2sz3dBwU", "langs": ["en"]}).json()["id"]
+    assert job_id.startswith("Fty2sz3dBwU-") and len(job_id.split("-")[-1]) == 16
+
+
+def test_presenter_key_skips_the_shared_cap_and_nothing_else(monkeypatch):
+    c, started = client(monkeypatch)
+    monkeypatch.setattr(app_mod, "DAILY_CAP", 0)
+    monkeypatch.setattr(app_mod, "DEMO_KEY", "k" * 40)
+    body = {"url": "https://youtu.be/Fty2sz3dBwU", "langs": ["en"]}
+    assert c.post("/api/jobs", json=body).status_code == 429
+    assert c.post("/api/jobs", json=body, headers={"X-Demo-Key": "wrong"}).status_code == 429
+    assert c.post("/api/jobs", json=body, headers={"X-Demo-Key": "k" * 40}).status_code == 200
+    bad = {"url": "http://169.254.169.254/", "langs": ["en"]}
+    assert c.post("/api/jobs", json=bad, headers={"X-Demo-Key": "k" * 40}).status_code == 400
+    assert len(started) == 1
+
+
+def test_presenter_key_unset_means_no_bypass(monkeypatch):
+    c, _ = client(monkeypatch)
+    monkeypatch.setattr(app_mod, "DAILY_CAP", 0)
+    monkeypatch.setattr(app_mod, "DEMO_KEY", "")
+    r = c.post("/api/jobs", json={"url": "https://youtu.be/Fty2sz3dBwU", "langs": ["en"]}, headers={"X-Demo-Key": ""})
+    assert r.status_code == 429
+
+
+def test_upload_signature_pins_the_declared_size_and_daily_cap(monkeypatch):
+    import types
+    c, _ = client(monkeypatch)
+    signed = {}
+    class Blob:
+        def generate_signed_url(self, **kw):
+            signed.update(kw)
+            kw["headers"]["Host"] = "storage.googleapis.com"   # the real signer adds this in place
+            return "https://signed"
+    class Client:
+        def __init__(self, **kw): pass
+        def bucket(self, name): return types.SimpleNamespace(blob=lambda obj: Blob())
+    creds = types.SimpleNamespace(refresh=lambda req: None, token="t", service_account_email="sa@x")
+    monkeypatch.setattr(app_mod.config, "gcp_credentials", lambda: creds)
+    import google.cloud.storage
+    monkeypatch.setattr(google.cloud.storage, "Client", Client)
+    monkeypatch.setattr(app_mod, "UPLOAD_CAP", 1)
+    body = {"filename": "talk.mp4", "content_type": "video/mp4", "size": 1234}
+    r = c.post("/api/uploads", json=body)
+    assert r.status_code == 200
+    # The browser gets back only the header we chose; XHR would otherwise send Content-Type twice.
+    assert r.json()["headers"] == {"x-goog-content-length-range": "0,1234"}
+    assert c.post("/api/uploads", json=body).status_code == 429
+
+
+def test_creator_note_is_stored_on_the_job(monkeypatch):
+    import inspect
+    from server import app as appmod
+    src = inspect.getsource(appmod.create_job)
+    assert '"context": context' in src and "j.context" in src

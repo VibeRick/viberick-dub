@@ -55,7 +55,7 @@ def test_partial_language_is_published_before_pipeline_completes(monkeypatch, tm
     (tmp_path / "out").mkdir()
     report = {"langs": [{"lang": "en"}], "failures": [{"lang": "ja", "error": "RuntimeError"}]}
     (tmp_path / "out/report.json").write_text(json.dumps(report))
-    def pipeline(*args, on_language_done):
+    def pipeline(*args, on_language_done, context=""):
         on_language_done(tmp_path, "en", {"lang": "en"})
         assert state["outputs"]["dub.en.m4a"] == "url"
         assert state["status"] == "running"
@@ -83,6 +83,22 @@ def test_worker_error_never_exposes_exception_to_public_document(monkeypatch):
     assert state["status"] == "error"
     assert "private credential detail" not in state["error"]
     assert worker.events._sinks == []
+
+
+def test_worker_shows_source_problems_written_for_the_user(monkeypatch):
+    import pytest
+    state = {"url": "url"}
+    class Ref:
+        def get(self, **kwargs): return self
+        def to_dict(self): return state
+        def update(self, data): state.update(data)
+    monkeypatch.setattr(worker.cloud, "job", lambda _: Ref())
+    monkeypatch.setattr(worker.cloud, "event_sink", lambda _: lambda *args: None)
+    monkeypatch.setattr(worker.signal, "signal", lambda *args: None)
+    def fail(*args, **kwargs): raise worker.fetch.SourceError("The file has no audio track.")
+    monkeypatch.setattr(worker.pipeline, "main", fail)
+    with pytest.raises(ValueError): worker.run("job")
+    assert state["status"] == "error" and state["error"] == "The file has no audio track."
 
 
 def test_preview_only_publishes_staged_outputs_until_accept(monkeypatch, tmp_path):
@@ -142,7 +158,7 @@ def test_first_language_exposes_original_and_source_captions_before_second_finis
     (tmp_path / "out").mkdir()
     summary = {"src": "ko", "langs": [{"lang": "en", "src": "ko"}, {"lang": "ja", "src": "ko"}]}
     (tmp_path / "out/report.json").write_text(json.dumps(summary))
-    def pipeline(*args, on_language_done):
+    def pipeline(*args, on_language_done, context=""):
         on_language_done(tmp_path, "en", summary["langs"][0])
         current = FakeDoc.store["job"]
         assert current["status"] == "running" and current["src"] == "ko"

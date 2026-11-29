@@ -13,11 +13,18 @@ VOICE_ID = os.environ.get("DUB_VOICE_ID", "voice_v6oqh4nu2jaw")   # Jaeho's repl
 FALLBACK_VOICE = "Puck"
 # Consent gate: the cloned voice is used only for channels whose owner recorded consent.
 CONSENTED_CHANNELS = set(filter(None, os.environ.get("DUB_CONSENTED_CHANNELS", "UCtcp7RtJMf8hWCKScSctioA").split(",")))
+# The same consent for files the creator uploads himself: an upload has no channel, so the file's SHA-256 stands in for it.
+# The second lock is unchanged: only a speaker whose voice matches the consent recording gets the cloned voice.
+CONSENTED_FILES = set(filter(None, os.environ.get("DUB_CONSENTED_FILES", ",".join((
+    "53ca90d4a29e0173dfc879682d1d24c0d1eca63d637e075df6274d4c671c90a4",   # design tutorial, first 3 min
+    "2b49a5c686689ae252dbd50e323298a1b49da46cf7f69ccf4d18d85f4dcaf6aa",   # team intro
+    "b6cbfa2d6ba4e13a4b1fd6fab98c1ba7b37d69f6ee701b62469bfafede4c05a4",   # Jaeho's intro clip
+))).split(",")))
 ACTIVE = {"voice": VOICE_ID}   # one job per process; set by pipeline.main
 
 
 def voice_for(info: dict) -> str:
-    return VOICE_ID if info.get("channel_id") in CONSENTED_CHANNELS else FALLBACK_VOICE
+    return VOICE_ID if info.get("channel_id") in CONSENTED_CHANNELS or info.get("sha256") in CONSENTED_FILES else FALLBACK_VOICE
 
 GCP_PROJECT = os.environ.get("DUB_GCP_PROJECT", "viberick")
 GCP_ACCOUNT = os.environ.get("DUB_GCP_ACCOUNT", "jaeho.shin@viberick.com")
@@ -28,7 +35,7 @@ from .languages import LANGUAGES  # noqa: E402
 
 LANGS = {code: name for code, (name, _) in LANGUAGES.items()}   # every target Gemini TTS speaks
 DEFAULT_LANGS = ("ko", "en", "ja", "zh-Hans")                     # when a job names none
-MAX_LANGS_PER_JOB = 4
+MAX_LANGS_PER_JOB = 10
 CHIRP_CODES = {"ko": "ko-KR", "en": "en-US", "ja": "ja-JP", "zh-Hans": "cmn-Hans-CN"}
 
 

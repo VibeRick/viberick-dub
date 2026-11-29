@@ -58,9 +58,9 @@ def upload_outputs(run_dir: Path, job_id: str, demo: bool = False, *, lang: str 
     bucket = storage.Client(project=config.GCP_PROJECT, credentials=config.gcp_credentials()).bucket(PUBLIC_BUCKET)
     urls = {}
     allowed = {f"dub.{lang}.m4a", f"video.{lang}.mp4", f"subs.{lang}.srt", f"subs.{lang}.vtt",
-               f"timeline.{lang}.json", "report.json"}
+               f"timeline.{lang}.json", f"peaks.{lang}.json", "report.json"}
     if include_source:
-        allowed.update({"video.orig.mp4", f"subs.{include_source}.srt", f"subs.{include_source}.vtt"})
+        allowed.update({"video.orig.mp4", "peaks.src.json", f"subs.{include_source}.srt", f"subs.{include_source}.vtt"})
     for p in sorted((run_dir / "out").iterdir()):
         if (not p.is_file() or p.name in (skip_names or set())
                 or (lang and p.name not in allowed and not p.name.startswith(f"line.{lang}."))):
@@ -86,7 +86,7 @@ def result_document(run_dir: Path, lang: str) -> dict:
         end = r.get("end", r.get("dub_end", start + r.get("dur", u["end"] - u["start"])))
         rows.append({**r, "source_start": u["start"], "source_end": u["end"],
                      "start": start, "end": end, "src": u["text"], "spk": u.get("spk"),
-                     "voice": u.get("voice")})
+                     "voice": u.get("voice"), "style": u.get("style")})
     return {"report": data["report"], "rows": rows}
 
 

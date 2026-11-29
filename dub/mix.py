@@ -77,7 +77,7 @@ def place(units: list[dict], clips: list[Path], total: float, out: Path,
 
 
 # The voice is mixed at the level the model gave it: no loudness normalization, no filters (2026-10-11,
-# matching Inzeum's hosted readings: normalizing to -14 LUFS lifted the take's faint hiss along with the
+# after listening tests: normalizing to -14 LUFS lifted the take's faint hiss along with the
 # voice). Under the whole track runs a constant room tone at about -80 dBFS, so the hiss inside each clip
 # does not switch on and off at every gap between lines (digital zeros there were heard as crackle).
 # The limiter only catches peaks where voice and bed add up past full scale; it never changes the level.
@@ -94,3 +94,29 @@ def mix(voice_wav: Path, bed: Path | None, out: Path) -> None:
           + f"{streams}amix=inputs={3 if bed else 2}:normalize=0:duration=first,{PEAK_GUARD}")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", fc, "-ar", "48000",
                     "-c:a", "aac", "-b:a", "160k", str(out)], check=True)
+
+
+def rms_db(path: Path) -> float:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "astats=metadata=0:measure_overall=RMS_level:measure_perchannel=0",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    vals = [line.rsplit(":", 1)[1].strip() for line in r.stderr.splitlines() if "RMS level dB" in line]
+    try:
+        return float(vals[-1])
+    except (IndexError, ValueError):
+        return -math.inf
+
+
+BED_FLOOR_DB = 20.0   # a bed this far under the voice is separation residue (crackle on a talk with no music), not a score
+
+
+def bed_gap_db(vocals: Path, bed: Path) -> float:
+    """How far the separated bed sits under the voice, in dB (positive = quieter)."""
+    return rms_db(vocals) - rms_db(bed)
+
+
+def peaks(path: Path, hop: float = 0.05) -> list[int]:
+    """Loudest sample in every `hop` seconds, 0-100 of full scale: enough for the studio to draw a waveform."""
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"],
+                         capture_output=True, check=True).stdout
+    x, n = array.array("h", raw), int(8000 * hop)
+    return [round(max(map(abs, x[i:i + n])) * 100 / 32768) for i in range(0, max(0, len(x) - n + 1), n)]

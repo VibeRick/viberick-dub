@@ -1,0 +1,42 @@
+{
+ "P": {
+  "text": "That was me, in sixteen languages. I recorded one of them. Dubbing a video used to take a studio: a translator, voice actors, a director. Twenty to two hundred dollars a minute, for every single language. So most creators never do it.",
+  "seconds": 14.9,
+  "ok": true
+ },
+ "B": {
+  "text": "VibeRick Dub gives that whole team's job to one agent, built on Gemini.",
+  "seconds": 4.63,
+  "ok": true
+ },
+ "A": {
+  "text": "And it checks its own work. Gemini listens to every line it just spoke. Here, it heard the word amazed, where the script said made. So it rewrote the line, spoke it again, listened again, and passed it. Here, the meaning was wrong, and it caught that too. Whatever it can't fix, it flags for a human.",
+  "seconds": 18.0,
+  "ok": true
+ },
+ "T": {
+  "text": "Timing is where dubs fall apart. So the agent never speeds a voice up. It rewrites the sentence until it fits, and it pauses where I paused. On our test, the dub overlaps the original speech more closely than professional human dubs do.",
+  "seconds": 13.92,
+  "ok": true
+ },
+ "G": {
+  "text": "It all runs on Google Cloud. Firebase hosts the studio. Cloud Run starts one job per video, and costs nothing when idle. Firestore streams every decision the agent makes. Gemini listens, translates, speaks and checks, for under ten cents a dubbed minute.",
+  "seconds": 17.19,
+  "ok": true
+ },
+ "C": {
+  "text": "You make the video. VibeRick Dub takes it to the world.",
+  "seconds": 3.14,
+  "ok": true
+ },
+ "M": {
+  "text": "Conversations work too. Gemini hears who is speaking, and casts a different voice for each person. These two hosts are not cloned. Only a creator who gives consent is.",
+  "seconds": 9.95,
+  "ok": true
+ },
+ "S": {
+  "text": "And the music stays. The agent lifts the voices off the soundtrack, dubs them, and lays them back over the original music.",
+  "seconds": 6.83,
+  "ok": true
+ }
+}

@@ -11,7 +11,7 @@ import uuid
 from google.cloud import firestore
 from pathlib import Path
 
-from . import cloud, events, pipeline
+from . import cloud, events, fetch, pipeline
 
 ERROR = "The worker could not finish this run. Finished language tracks remain available."
 
@@ -138,7 +138,7 @@ def run(job_id: str, edit_id: str | None = None) -> None:
                 raise RuntimeError("Worker lease expired")
 
         run_dir = pipeline.main(spec["url"], spec.get("langs") or None, spec.get("max_sec"),
-                                on_language_done=language_done)
+                                on_language_done=language_done, context=spec.get("context") or "")
         outputs.update(cloud.upload_outputs(run_dir, job_id, demo=bool(spec.get("demo")),
                                             skip_names=set(outputs) - {"report.json"}))
         report = json.loads((run_dir / "out" / "report.json").read_text())
@@ -157,8 +157,9 @@ def run(job_id: str, edit_id: str | None = None) -> None:
         fenced_update(ref, lease_token, {"status": status, "stage": {"partial": "Some languages need another try", "error": "No languages finished", "done": "Done"}[status],
                     "outputs": outputs, "report": report, "src": report.get("src"), "can_regenerate": can_edit and bool(report.get("langs")),
                     "finished": time.time()})
-    except Exception:
-        fenced_update(progress, lease_token, {"status": "error", "error": "The preview could not finish. Discard it to try again." if edit_id else ERROR,
+    except Exception as e:
+        message = str(e) if isinstance(e, fetch.SourceError) else ERROR
+        fenced_update(progress, lease_token, {"status": "error", "error": "The preview could not finish. Discard it to try again." if edit_id else message,
                          "finished": time.time()})
         traceback.print_exc()
         raise

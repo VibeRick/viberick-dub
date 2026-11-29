@@ -19,11 +19,15 @@ from dub import cloud, config, fetch
 REGION = os.environ.get("DUB_REGION", "asia-northeast3")
 WORKER = os.environ.get("DUB_WORKER_JOB", "viberick-dub-worker")
 DAILY_CAP = int(os.environ.get("DUB_DAILY_CAP", "40"))
+UPLOAD_CAP = int(os.environ.get("DUB_DAILY_UPLOAD_CAP", "100"))
+# Presenter key: requests carrying it skip the shared daily caps, so strangers can't use up the demo.
+DEMO_KEY = os.environ.get("DUB_DEMO_KEY", "")
 EDIT_CAP = int(os.environ.get("DUB_JOB_EDIT_CAP", "5"))
+# Local runs sign upload URLs as this service account through IAM (user credentials have no signing key).
+SIGNER = os.environ.get("DUB_SIGNER", "viberick-dub@viberick.iam.gserviceaccount.com")
 LEASE_SEC = 180
 QUEUE_TIMEOUT_SEC = 600
 PUBLIC_MAX_SEC = 180
-YT = re.compile(r"^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/")
 
 app = FastAPI(title="VibeRick Dub")
 
@@ -32,6 +36,7 @@ class JobIn(BaseModel):
     url: str
     langs: list[str] = Field(default_factory=list)
     max_sec: float = Field(default=PUBLIC_MAX_SEC, gt=0, allow_inf_nan=False)
+    context: str = Field(default="", max_length=600)   # creator's note: names, terms, who speaks
 
 
 @app.get("/api/health")
@@ -39,10 +44,62 @@ def health():
     return {"ok": True}
 
 
+class UploadIn(BaseModel):
+    filename: str = Field(max_length=200)
+    content_type: str = Field(default="application/octet-stream", max_length=100)
+    size: int = Field(gt=0, le=fetch.MAX_BYTES)
+
+
+def presenter(key: str | None) -> bool:
+    return bool(DEMO_KEY) and bool(key) and hmac.compare_digest(key, DEMO_KEY)
+
+
+@app.post("/api/uploads")
+def create_upload(u: UploadIn, x_demo_key: str | None = Header(default=None, max_length=128)):
+    """Signed PUT URL for one video/audio file; the browser uploads straight to the bucket, then creates a job
+    with url = the returned source. Objects expire by bucket lifecycle."""
+    if not re.match(r"^(video|audio)/[\w.+-]+$|^application/octet-stream$", u.content_type):
+        raise HTTPException(400, "Upload a video or audio file.")
+    import google.auth
+    import google.auth.transport.requests
+    from datetime import timedelta
+    from google.cloud import storage
+    if not presenter(x_demo_key):
+        @firestore.transactional
+        def count(tx):
+            ref = cloud.db().collection("quotas").document("uploads-" + datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+            used = (ref.get(transaction=tx).to_dict() or {}).get("uploads", 0)
+            if used >= UPLOAD_CAP:
+                raise HTTPException(429, "Daily upload capacity reached. Try a finished example.")
+            tx.set(ref, {"uploads": used + 1})
+        count(cloud.db().transaction())
+    name = re.sub(r"[^\w.-]+", "_", u.filename)[-80:] or "video"
+    obj = f"uploads/{uuid.uuid4().hex}/{name}"
+    creds = config.gcp_credentials()
+    if not getattr(creds, "valid", False):   # a local token-only credential is already valid and cannot refresh
+        creds.refresh(google.auth.transport.requests.Request())
+    blob = storage.Client(project=config.GCP_PROJECT, credentials=creds).bucket(fetch.UPLOAD_BUCKET).blob(obj)
+    # The signature covers the declared size, so the PUT can't carry a bigger file than the one we approved.
+    headers = {"x-goog-content-length-range": f"0,{u.size}"}
+    url = blob.generate_signed_url(version="v4", method="PUT", expiration=timedelta(minutes=30),
+                                   content_type=u.content_type, headers=dict(headers),   # the signer adds Host/Content-Type to the dict it gets
+                                   service_account_email=getattr(creds, "service_account_email", None) or SIGNER,
+                                   access_token=creds.token)
+    return {"upload_url": url, "source": f"gs://{fetch.UPLOAD_BUCKET}/{obj}", "content_type": u.content_type,
+            "headers": headers}
+
+
 @app.post("/api/jobs")
 def create_job(j: JobIn, idempotency_key: str | None = Header(default=None, max_length=128),
+               x_demo_key: str | None = Header(default=None, max_length=128),
                x_job_token: str | None = Header(default=None, min_length=43, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")):
-    if not YT.match(j.url) or not fetch._ID.search(j.url):   # one video only; never run yt-dlp here
+    try:
+        kind = fetch.kind(j.url)
+        if kind == "link":
+            fetch._public(j.url)   # DNS only; the worker re-checks every redirect hop
+    except (ValueError, OSError) as e:
+        raise HTTPException(400, str(e) if isinstance(e, ValueError) else "That link could not be resolved.") from e
+    if kind == "youtube" and not fetch._ID.search(j.url):   # one video only; never run yt-dlp here
         raise HTTPException(400, "Paste a link to one YouTube video.")
     langs = list(dict.fromkeys(j.langs))
     bad = [l for l in langs if l not in config.LANGS]
@@ -50,13 +107,15 @@ def create_job(j: JobIn, idempotency_key: str | None = Header(default=None, max_
         raise HTTPException(400, f"Unsupported language: {', '.join(bad)}")
     if len(langs) > config.MAX_LANGS_PER_JOB:
         raise HTTPException(400, f"Pick up to {config.MAX_LANGS_PER_JOB} languages per video.")
-    vid = fetch._ID.search(j.url).group(1)
-    source_url = f"https://www.youtube.com/watch?v={vid}"
-    job_id = f"{vid}-{uuid.uuid4().hex[:6]}"
+    vid = fetch.video_id(j.url)
+    source_url = f"https://www.youtube.com/watch?v={vid}" if kind == "youtube" else j.url
+    # Anyone holding a job id can watch it (Firestore rules), so the id must not be guessable: 64 random bits.
+    job_id = f"{vid}-{secrets.token_hex(8)}"
     max_sec = min(j.max_sec, PUBLIC_MAX_SEC)
     owner_token = x_job_token or secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(owner_token.encode()).hexdigest()
-    payload_hash = hashlib.sha256(json.dumps({"url": source_url, "langs": sorted(langs), "max_sec": max_sec},
+    context = " ".join(j.context.split())
+    payload_hash = hashlib.sha256(json.dumps({"url": source_url, "langs": sorted(langs), "max_sec": max_sec, "context": context},
                                             sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     @firestore.transactional
     def reserve(tx):
@@ -71,16 +130,17 @@ def create_job(j: JobIn, idempotency_key: str | None = Header(default=None, max_
                 raise HTTPException(409, "This request key belongs to a different dubbing request.")
             return {"id": previous["job_id"], "owner_token": owner_token,
                     "revision": access.get("revision", 0), "replayed": True}
-        quota_ref, used = quota(tx)
-        tx.set(quota_ref, {"operations": used + 1})
+        if not presenter(x_demo_key):
+            quota_ref, used = quota(tx)
+            tx.set(quota_ref, {"operations": used + 1})
         if request_ref:
             tx.set(request_ref, {"created": time.time(), "job_id": job_id, "payload_hash": payload_hash})
         tx.set(cloud.access(job_id), {"token_hash": token_hash, "revision": 0,
                                     "edit_count": 0})
-        tx.set(cloud.job(job_id), {"url": source_url, "video": vid, "langs": langs, "max_sec": max_sec, "status": "queued",
+        tx.set(cloud.job(job_id), {"url": source_url, "video": vid, "langs": langs, "max_sec": max_sec, "context": context, "status": "queued",
                                  "stage": "Queued", "created": time.time(), "demo": False, "revision": 0,
                                  "can_regenerate": False, "edits_remaining": EDIT_CAP,
-                                 "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"})
+                                 "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if kind == "youtube" else None})
     recovered = reserve(cloud.db().transaction())
     if recovered:
         return recovered
@@ -105,7 +165,9 @@ def launch(job_id: str, edit_id: str | None = None):
     env = [run_v2.EnvVar(name="JOB_ID", value=job_id)]
     if edit_id:
         env.append(run_v2.EnvVar(name="EDIT_ID", value=edit_id))
-    return run_v2.JobsClient().run_job(run_v2.RunJobRequest(
+    # tools/dev_server.py sets DUB_LOCAL: start the job as the viberick gcloud account, not the Mac's default ADC.
+    client = run_v2.JobsClient(credentials=config.gcp_credentials()) if os.environ.get("DUB_LOCAL") else run_v2.JobsClient()
+    return client.run_job(run_v2.RunJobRequest(
         name=f"projects/{config.GCP_PROJECT}/locations/{REGION}/jobs/{WORKER}",
         overrides=run_v2.RunJobRequest.Overrides(container_overrides=[
             run_v2.RunJobRequest.Overrides.ContainerOverride(env=env)])))
@@ -130,7 +192,8 @@ def owner(job_id: str, token: str | None):
 
 @app.post("/api/jobs/{job_id}/lines/{lang}/{line_id}/regenerate")
 def regenerate(job_id: str, lang: str, line_id: int, body: EditIn,
-               x_job_token: str | None = Header(default=None)):
+               x_job_token: str | None = Header(default=None),
+               x_demo_key: str | None = Header(default=None, max_length=128)):
     access_ref = owner(job_id, x_job_token)
     if not body.text.strip():
         raise HTTPException(422, "Enter the text to speak.")
@@ -154,8 +217,9 @@ def regenerate(job_id: str, lang: str, line_id: int, body: EditIn,
         edits = access_data.get("edit_count", 0)
         if edits >= EDIT_CAP:
             raise HTTPException(429, "This job has reached its preview limit.")
-        quota_ref, used = quota(tx)
-        tx.set(quota_ref, {"operations": used + 1})
+        if not presenter(x_demo_key):
+            quota_ref, used = quota(tx)
+            tx.set(quota_ref, {"operations": used + 1})
         tx.update(access_ref, {"active_edit": edit_id, "edit_count": edits + 1})
         tx.update(ref, {"edits_remaining": EDIT_CAP - edits - 1})
         tx.set(edit_ref, {"status": "queued", "lang": lang, "line_id": line_id, "text": body.text.strip(),

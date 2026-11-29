@@ -57,7 +57,7 @@ def build():
     t(s[2], L, TOP, Emu(3900000), Emu(3700000), [
         ("Paste a YouTube link. Get it back in 125 languages, in your own voice.", {"size": 26, "bold": True, "gap": 16}),
         ("One Gemini agent on Google Cloud does it end to end, in minutes: it transcribes, translates each sentence "
-         "to fit its timing, speaks it, listens to every line and fixes what is wrong.", {"size": 14, "color": MUTED, "gap": 16}),
+         "to fit the speaker's own pauses, speaks it, listens to every line and fixes what is wrong.", {"size": 14, "color": MUTED, "gap": 16}),
         ("Live: viberick-dub.web.app", {"bold": True, "color": ACC}),
     ], size=14, gap=10)
     B.image(s[2], A / "ui-hero.png", Emu(4350000), TOP, Emu(4530000), Emu(3500000))
@@ -73,19 +73,20 @@ def build():
         ["Targets for a Korean video", "Any, one at a time", "2 (English, Indonesian)", "125"],
         ["Whose voice", "An actor's", "A stock voice", "Your own (with consent) or a matched voice per speaker"],
         ["Checks every line by ear", "A director, by hand", "Not documented", "Gemini listens; up to 4 fixes, then flags a human"],
+        ["Timing", "An adapter rewrites to fit", "No control", "Rewritten phrase by phrase to the speaker's pauses; never sped up"],
         ["Fix one line", "New recording session", "No (“cannot edit”)", "Yes, preview in the same voice"],
-        ["Per dubbed minute", "≈ $20–200 · days", "Free", "$0.20 · minutes"],
-    ], [0.22, 0.24, 0.22, 0.32], size=10, row_h=300000)
+        ["Per dubbed minute", "≈ $20–200 · days", "Free · YouTube only", "$0.20 · minutes · any platform"],
+    ], [0.22, 0.24, 0.22, 0.32], size=10, row_h=280000)
     # 4 · Features
     feats = [
         ("Creator's own voice", "Gemini TTS voice replication from a 20 s reference, used only behind two consent locks."),
-        ("Every speaker, own voice", "Chirp 3 tells speakers apart; each gets the creator's clone (with consent) or the closest preset Gemini picks by ear."),
-        ("Translation that fits the clock", "Per-sentence character budgets from the slot and the voice's measured speed."),
-        ("Listen-back repair loop", "Measure → shorten → time-fit → Gemini listens → re-speak → re-translate → flag."),
+        ("A distinct voice per speaker", "Chirp 3 tells speakers apart; the consenting creator gets their own clone, everyone else the closest preset Gemini picks by ear."),
+        ("Timing that keeps the speaker's pauses", "Each line is split at real pauses; Gemini writes one phrase per pause to a syllable budget measured on this voice. Never sped up."),
+        ("Listen-back repair loop", "Measure → rewrite to fit → Gemini listens → re-speak → re-translate → flag a human."),
         ("Live studio", "Agent events stream from Firestore; switch languages at the same playback position."),
         ("Line edit with preview", "Edit one line, hear the preview in the same voice, accept or discard."),
-        ("Upload-ready outputs", "MP4 + M4A (−14 LUFS over the original music bed) + SRT/VTT per language."),
-        ("125 languages", "Any target Gemini 3.8 TTS speaks, up to 4 per video; Korean, English, Japanese, Chinese sources."),
+        ("Upload-ready outputs", "MP4 + M4A over the original music bed + SRT/VTT per language, for any platform."),
+        ("125 languages", "Any target Gemini 3.8 TTS speaks, up to 4 per video; the source language is heard from the audio."),
     ]
     for k, (h, d) in enumerate(feats):
         col, row = k % 2, k // 2
@@ -111,7 +112,7 @@ def build():
     # 8 · Technologies
     B.table(s[8], L, TOP, W, [
         ["Technology", "Role in VibeRick Dub"],
-        ["Gemini 3.8 Flash (Vertex AI)", "Proofreads by listening · dubbing brief · translate to time · shorten · listens to every clip · casts voices"],
+        ["Gemini 3.8 Flash (Vertex AI)", "Proofreads by listening · dubbing brief · phrase-timed translation · rewrites from measured seconds · listens to every clip · casts voices"],
         ["Gemini TTS voice replication", "The creator's own voice in other languages; presets for other speakers (SynthID watermarked)"],
         ["Chirp 3 (Speech-to-Text v2)", "Word timestamps + speaker diarization: the timing backbone"],
         ["Cloud Run service + Cloud Run Jobs", "FastAPI API; one dubbing worker execution per job (4 vCPU)"],
@@ -119,26 +120,28 @@ def build():
         ["Firebase Hosting", "The studio; /api/** rewritten to Cloud Run"],
         ["Cloud Storage", "STT input; public MP4/M4A/SRT/VTT outputs with lifecycle expiry"],
         ["Secret Manager · Artifact Registry · Cloud Build", "Keys · container image · builds"],
-        ["Open source", "demucs (music bed) · ECAPA-TDNN (consent voice match) · ffmpeg · yt-dlp"],
+        ["Open source", "demucs (music bed) · ECAPA-TDNN (consent voice match) · MMS forced aligner (phrase timing) · ffmpeg · yt-dlp"],
     ], [0.36, 0.64], size=11, row_h=330000)
 
-    # 9 · Cost + business model
-    usd = demo["gemini_text_usd"] / (demo["duration"] / 60 * len(demo["langs"]))
+    # 9 · Cost + business model (recomputed from Google list prices, 2026-11-21; see notes)
     B.table(s[9], L, TOP, Emu(4300000), [
-        ["Cost per dubbed minute", "USD"],
-        ["Gemini text + listening checks (recorded usage)", f"{usd:.3f}"],
-        ["Gemini TTS (estimate)", "0.014"],
-        ["Chirp 3 (estimate)", "0.005"],
-        ["Cloud Run compute (estimate)", "0.003"],
-        ["Total", f"≈ {usd + 0.022:.2f}"],
+        ["Cost per dubbed minute, one language", "USD"],
+        ["Gemini 3.8 Flash: translate, proofread, listen (recorded usage)", "0.01–0.04"],
+        ["Gemini TTS, cloned or preset voice", "0.01–0.02"],
+        ["Chirp 3: source words + speakers, dubbed takes", "0.016"],
+        ["Cloud Run Job, 4 vCPU", "0.002–0.006"],
+        ["Total", "≈ 0.04–0.08"],
     ], [0.78, 0.22], size=12, row_h=380000)
+    t(s[9], L, Emu(3550000), Emu(4300000), Emu(700000), [
+        ("Google list prices, Nov 2026. The 15-minute, 3-language run costs ≈ $0.04 per dubbed minute. "
+         "Excludes storage egress and proxy downloads.", {"size": 10, "color": MUTED})])
     t(s[9], Emu(4800000), TOP, Emu(4080000), Emu(3800000), [
         ("Business model", {"bold": True, "size": 16, "color": ACC}),
         ("Pay per dubbed minute, plus a creator subscription with monthly minutes.", {"bullet": True}),
-        ("$0.20 per dubbed minute, ready in minutes. A human studio (translator, voice actors, mixing) costs ≈ $20–200 per minute per language and takes days. ≈ 85% gross margin on our ≈ $0.03 cost.", {"bullet": True}),
+        ("$0.20 per dubbed minute, ready in minutes. A human studio (translator, voice actors, mixing) costs ≈ $20–200 per minute per language and takes days. Our cost stays under 10 cents: 60–80% gross margin.", {"bullet": True}),
         ("Infra scales to zero: each dub is one Cloud Run Job execution; an idle service costs nothing.", {"bullet": True}),
-        ("First market: YouTubers who want to go global. Big channels already pay studios per language (MrBeast dubs into many languages; 70% of his audience doesn't speak English). Mid-size channels can't afford a studio at all; for Korean channels, about 30% of watch time already comes from overseas.", {"bullet": True}),
-        ("Estimates exclude storage egress and proxy download costs.", {"size": 10, "color": MUTED}),
+        ("First market: YouTubers who want to go global. About 3M channels are in the YouTube Partner Program. Big channels already pay studios per language (70% of MrBeast's audience doesn't speak English); mid-size channels can't afford a studio at all.", {"bullet": True}),
+        ("One dub for every platform: YouTube, podcasts, courses, short video. Free platform dubs stay on their platform.", {"bullet": True}),
     ], size=12, gap=7)
 
     # 10 · Snapshots: four real screens
@@ -156,26 +159,37 @@ def build():
     okf, nf = sum(l["ok"] for l in full["langs"]), sum(l["lines"] for l in full["langs"])
     stat(s[11], L, TOP, Emu(2100000), f"{okf}/{nf}", "lines passed Gemini's listening check · full 15:05 video, 3 languages", ACC)
     stat(s[11], Emu(2450000), TOP, Emu(2100000), "124/129", "NASA podcast, two hosts → Hindi, Tamil, Spanish · 9 min 7 s on Cloud Run")
-    stat(s[11], Emu(4600000), TOP, Emu(2100000), "7 min", "paste a link → finished Spanish dub, 24/24 lines (live app test)")
-    stat(s[11], Emu(6750000), TOP, Emu(2100000), "≤ 0.16 s", "p95 line-end overrun vs the original speech")
-    B.table(s[11], L, Emu(2300000), W, [
-        ["Second opinion: Chirp 3 transcribes each dubbed line back", "Gemini listening check", "Chirp round-trip, median character error"],
+    stat(s[11], Emu(4600000), TOP, Emu(2100000), "0.77", "median overlap with the original speech (IoU), French · professional human dubs: 0.73", ACC)
+    stat(s[11], Emu(6750000), TOP, Emu(2100000), "79%", "of the speaker's pauses mirrored in the dub (was 38%)")
+    half = Emu(4240000)
+    B.table(s[11], L, Emu(2430000), half, [
+        ["Chirp 3 transcribes each dubbed line back", "Gemini check", "Round-trip error"],
         ["Hindi (NASA podcast, 3 min)", "42/43", "6.9%"],
         ["Tamil", "41/43", "7.0%"],
         ["Spanish", "41/43", "0.0%"],
-    ], [0.5, 0.22, 0.28], size=12, row_h=340000)
-    t(s[11], L, Emu(3800000), W, Emu(900000), [
-        ("Two different models agree: Gemini judges each take inside the loop; Chirp 3, which never saw the script, "
-         "reads the audio back. Most residual error is English names written in native script (Gary Jordan → गैरी जॉर्डन).", {"size": 12, "gap": 4}),
-        ("Automated checks are not a native-speaker rating; tools/roundtrip_check.py reproduces the table.", {"size": 10, "color": MUTED})])
+    ], [0.52, 0.22, 0.26], size=10, row_h=300000)
+    B.table(s[11], L + half + Emu(133300), Emu(2430000), half, [
+        ["Timing, same podcast → French, 3 runs each", "Before", "Phrase timing"],
+        ["Speaker talks while the dub is silent", "46%", "27%"],
+        ["Speech overlap with the original (IoU, median)", "0.53", "0.77"],
+        ["Fillers and reactions kept (source has 28)", "6", "20"],
+    ], [0.6, 0.16, 0.24], size=10, row_h=300000)
+    t(s[11], L, Emu(3880000), W, Emu(1000000), [
+        ("Two different models agree on the words: Gemini judges each take inside the loop; Chirp 3, which never saw the "
+         "script, reads the audio back. Timing is measured independently by forced alignment of both voice tracks, with "
+         "the overlap metric Apple used on 42,850 professional dub lines (Brannon et al., 2023).", {"size": 11, "gap": 4}),
+        ("Limits: automated checks are not a native-speaker rating. Timing numbers are one 3-minute video; the human figure "
+         "is from different content (films and TV), a reference point. The slowest 10% of line starts got later (0.60 → 0.72 s).",
+         {"size": 10, "color": MUTED})])
 
     # 12 · Future
     t(s[12], L, TOP, Emu(4200000), Emu(3800000), [
         ("Next 3 months", {"bold": True, "size": 16, "color": ACC}),
         ("One-click publish of audio tracks to YouTube's multi-language audio.", {"bullet": True}),
-        ("More languages, each added only after timing and listening validation.", {"bullet": True}),
+        ("Hour-long podcasts: link speakers across chunks so a guest keeps one voice from start to end.", {"bullet": True}),
+        ("Lip sync on close-ups, once video models accept our verified dub track as audio input.", {"bullet": True}),
         ("Glossary per channel: names and terms the creator fixes once, applied to every video.", {"bullet": True}),
-        ("Longer videos: chunked Chirp batches and per-language parallel workers.", {"bullet": True}),
+        ("Native-speaker ratings per language, published next to the automated checks.", {"bullet": True}),
     ], size=13, gap=8)
     t(s[12], Emu(4650000), TOP, Emu(4230000), Emu(3800000), [
         ("Scale & operations", {"bold": True, "size": 16, "color": ACC}),
@@ -213,8 +227,9 @@ def build():
     notes = {
         6: "Screens: deployed studio, job h0wLZJeYGxw-e8930d (NASA Curious Universe video episode, public domain; preset voices Puck/Sulafat; 88/90 lines passed). Slides 10-11: job bc3_IC_5P_I-7ed4cd (NASA Houston We Have a Podcast Ep. 200).",
         3: "ElevenLabs dubbing 90+ languages: elevenlabs.io/docs/capabilities/dubbing; Rask 130+: rask.ai. YouTube multi-language audio: blog.youtube/news-and-events/multi-language-audio/ (2025-09-10). Auto-dub viewers and 27 languages: blog.google/intl/en-in/products/platforms/unlocking-a-global-audience-with-auto-dubbing/ (2026-02-05). Korean → English/Indonesian only; cannot edit: support.google.com/youtube/answer/15569972. Prices: elevenlabs.io/pricing (Pro $99/600K credits, 3,000 credits/min), perso.ai/en/pricing (Pro $99 / 180 min), rask.ai/pricing (Creator Pro annual $799 / 1,200 min); per-minute values computed 2026-10-11. MrBeast quotes: fortune.com/2025/03/28/mrbeast-advice-mark-zuckerberg-meta-video-dubbing. Human dubbing $20–200/min: vendor price guides (checksub.com/blog/dubbing-price-guide, vozo.ai), wide range, not authoritative. YouTube expressive speech copies pitch and intonation for some pairs; it is not a voice clone.",
-        9: "Gemini text cost is recorded token usage priced at configured rates (dub/gem.py), not an invoice. MrBeast on human dubbing via Unilingo (Spanish, Japanese actors): restofworld.org/2023/youtube-foreign-language-dub/. Korean overseas watch share: view.asiae.co.kr/en/article/2026081014010865557 (YouTube VP, paraphrased, 2026-08-10). Market estimate if asked: Valuates, AI dubbing USD 783M (2023) → 1.88B (2030), via Speech Technology Magazine.",
-        11: "Full: runs/Fty2sz3dBwU/out/report.json. Podcast: Cloud Run job bc3_IC_5P_I-7ed4cd (NASA, public domain); round trip: docs/validation/roundtrip-bc3_IC_5P_I-7ed4cd.json. Live test: job Fty2sz3dBwU-95bdef (2026-10-11). Transcription comparison (Chirp 3 + Gemini 7.6–7.9% vs Chirp 8.6% CER): RESEARCH-2026-10-10.md.",
+        9: "Cost recomputed 2026-11-21 from Google list prices (Gemini 3.8 Flash $0.75/$3.75 per 1M, TTS $9 per 1M audio tokens = $0.0135/min, Chirp 3 $0.016/min, Cloud Run Seoul 4 vCPU 8 GiB ≈ $0.38/h); Gemini prices double on 2027-01-01 → ≈ $0.06–0.14. Phrase timing re-voices some lines; not yet in this range. YouTube Partner Program ≈ 3M channels: youtube.com/howyoutubeworks/creator-economy. Gemini text cost is recorded token usage priced at configured rates (dub/gem.py), not an invoice. MrBeast on human dubbing via Unilingo (Spanish, Japanese actors): restofworld.org/2023/youtube-foreign-language-dub/. Korean overseas watch share: view.asiae.co.kr/en/article/2026081014010865557 (YouTube VP, paraphrased, 2026-08-10). Market estimate if asked: Valuates, AI dubbing USD 783M (2023) → 1.88B (2030), via Speech Technology Magazine.",
+        12: "Lip sync: tested Gemini Omni 1.2 Flash on Vertex (2026-11-21); the API takes no audio input and refuses voice edits, so it cannot follow our dub track yet.",
+        11: "Timing: sync-research/ALGORITHM.md (NASA bc3_IC_5P_I 180 s, EN→FR, n=3 per arm; Korean n=3 for phrase timing: 0.79 median IoU, 84% pauses). Human reference: Brannon et al. 2023 (Apple), IoU mean 0.658 / median 0.731. Full: runs/Fty2sz3dBwU/out/report.json. Podcast: Cloud Run job bc3_IC_5P_I-7ed4cd (NASA, public domain); round trip: docs/validation/roundtrip-bc3_IC_5P_I-7ed4cd.json. Live test: job Fty2sz3dBwU-95bdef (2026-10-11). Transcription comparison (Chirp 3 + Gemini 7.6–7.9% vs Chirp 8.6% CER): RESEARCH-2026-10-10.md.",
     }
     for i, n in notes.items():
         s[i].notes_slide.notes_text_frame.text = n

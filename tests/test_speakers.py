@@ -78,3 +78,17 @@ def test_cast_without_verification_never_clones(tmp_path, monkeypatch):
     monkeypatch.setattr(speakers, "verify_speakers", lambda *args: None)
     cast = speakers.cast([{"spk": "1", "start": 0, "end": 10}], None, "clone", True, tmp_path)
     assert cast["1"]["voice"] != "clone"
+
+
+def test_fold_slivers_gives_a_stray_syllable_to_the_neighbouring_speaker():
+    from dub import speakers
+    us = [{"id": 0, "start": 0.0, "end": 5.0, "spk": "0"}, {"id": 1, "start": 5.1, "end": 5.6, "spk": "1"},
+          {"id": 2, "start": 6.5, "end": 10.0, "spk": "0"}, {"id": 3, "start": 10.2, "end": 14.0, "spk": "2"}]
+    out = speakers.fold_slivers(us)
+    assert [u["spk"] for u in out] == ["0", "0", "0", "2"]
+
+
+def test_fold_slivers_keeps_real_speakers():
+    from dub import speakers
+    us = [{"id": 0, "start": 0.0, "end": 5.0, "spk": "0"}, {"id": 1, "start": 5.1, "end": 8.0, "spk": "1"}]
+    assert [u["spk"] for u in speakers.fold_slivers(us)] == ["0", "1"]

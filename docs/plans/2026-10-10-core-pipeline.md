@@ -16,7 +16,7 @@
 - Models: text = `gemini-3.8-flash` (never 3.1-pro). TTS = `gemini-3.8-flash-tts`. STT = Chirp 3 (`chirp_3`, location `us`).
 - Voice: stored replicated voice `voice_apnqm460dgb6` via the Gemini API (`generativelanguage.googleapis.com/v1beta/interactions`, Keychain `gemini_api_key`). Fallback preset voice: `Puck`.
 - Never use Gemini's own timestamps for timing. Timing comes only from Chirp 3 word offsets (measured: Gemini drifts up to 42 s).
-- Google auth: never use the Mac's Application Default Credentials (they are the Inzeum account). Locally, use `gcloud auth print-access-token --account jaeho.shin@viberick.com` with `quota_project_id="viberick"`. On Cloud Run, the service account (next plan).
+- Google auth: never use the Mac's Application Default Credentials (they belong to a different account). Locally, use `gcloud auth print-access-token --account jaeho.shin@viberick.com` with `quota_project_id="viberick"`. On Cloud Run, the service account (next plan).
 - Fresh code only: everything in `viberick-dub/` is written from 2026-10-10 on. Ideas and measured constants from autodub (built 2026-10-08) may be reused; no files copied from anything older than 2026-09-01.
 - All code, comments, docs and UI text in English (contest rule).
 - No secrets, voice recordings or run outputs in the repo: `.gitignore` covers `runs/`, `voice/`, `*.wav`, `*.m4a`, `.env`.

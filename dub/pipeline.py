@@ -9,15 +9,17 @@ import os
 import re
 import shutil
 import subprocess
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from . import (agent, brief as briefmod, config, events, fetch, gem, mix, para, proofread, review,
+from . import (agent, brief as briefmod, config, events, fetch, gem, mix, native, para, proofread, review,
                separate, speakers, stt, subs, translate, units as unitsmod, voice)
 
 
 PARAGRAPH = os.environ.get("DUB_PARAGRAPH", "1") == "1"
+TIMING_V2 = os.environ.get("DUB_TIMING", "") == "v2"   # phrase-aligned timing (dub/timing.py)
 
 
 def _cached(p: Path, make):
@@ -26,6 +28,17 @@ def _cached(p: Path, make):
     v = make()
     p.write_text(json.dumps(v, ensure_ascii=False, indent=1))
     return v
+
+
+_PHRASES = threading.Lock()
+
+
+def _source_phrases(run_dir: Path, us: list[dict], src: str) -> list:
+    """Each source line split at the speaker's pauses. Aligned once per job, shared by every language."""
+    from . import phrases as phr_mod
+    with _PHRASES:
+        return _cached(run_dir / "phrases.json",
+                       lambda: [phr_mod.source_phrases(u, run_dir / "vocals.wav", src) for u in us])
 
 
 def _ff(*args: str) -> None:
@@ -153,10 +166,30 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
     remix = done.exists()   # agent already ran: only re-place and re-mix, log nothing new
     if offline and not done.exists():
         raise ValueError(f"Offline remix requires cached rows: {done}")
-    texts = ([r["text"] for r in json.loads(done.read_text())["rows"]] if offline else
+    native_rows = None
+    if (run_dir / "direct.json").exists() and not remix and not offline:   # native engine: see dub/native.py
+        try:
+            native_rows = native.dub(run_dir, us, src, lang, d)
+        except Exception as e:   # a job must still finish: the classic engine takes this language
+            events.log(run_dir, "native_fallback", lang=lang, error=f"{type(e).__name__}: {e}"[:300])
+    if native_rows is None and callable(brf):   # only the classic engine needs the brief: wait for it here
+        brf = brf()
+    texts = ([r["text"] for r in native_rows] if native_rows is not None else
+             [r["text"] for r in json.loads(done.read_text())["rows"]] if offline else
              _cached(d / "texts.json", lambda: translate.expand(us, translate.translate(us, src, lang, brf),
                                                                 src, lang, brf)))
-    if remix:
+    if TIMING_V2 and native_rows is None and not remix and not offline:
+        try:
+            return _dub_language_v2(run_dir, us, src, lang, brf, total, bed, d, t0)
+        except Exception as e:   # a job must still finish: fall back to slot timing for this language
+            events.log(run_dir, "timing_fallback", lang=lang, error=f"{type(e).__name__}: {e}"[:300])
+    if remix and (d / "place.v2.json").exists():   # phrase-timed language: re-place from its saved plan
+        prev = json.loads(done.read_text())
+        return _place_v2(run_dir, us, prev["rows"], json.loads((d / "place.v2.json").read_text()), lang, d, total,
+                         bed, {**prev["report"], "remix_sec": round(time.time() - t0, 3)}, log=not offline)
+    if native_rows is not None:
+        rows, pre = native_rows, [False] * len(us)
+    elif remix:
         prev = json.loads(done.read_text())
         rows = prev["rows"]
         pre = [bool((r.get("actions") or [{}])[0].get("pre")) for r in rows]
@@ -182,6 +215,9 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
             take[i] = pre[i] and k > 0
     repaired = [any(a["do"] in ("shorten", "resynth", "retranslate") for a in r["actions"]) for r in rows]
     flow = unitsmod.flow_gaps(us, take, repaired, [r["text"] for r in rows])
+    is_native = native_rows is not None or (d / "native.json").exists()
+    if is_native:   # every line starts where the speaker starts it, also when an edited line is re-placed
+        flow = [None] * len(us)
     timeline = run_dir / "dub" / f"{lang}.voice.wav"
     drift = mix.place(us, [d / f"{r['id']:04d}.wav" for r in rows], total, timeline, flow)
     starts, ends = drift.pop("starts"), drift.pop("ends")
@@ -191,6 +227,7 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
     out = run_dir / "out"
     out.mkdir(exist_ok=True)
     mix.mix(timeline, bed, out / f"dub.{lang}.m4a")
+    (out / f"peaks.{lang}.json").write_text(json.dumps({"hop": 0.05, "voice": mix.peaks(timeline)}))
     for row in rows:
         for n, action in enumerate(row.get("actions", [])):
             if action.get("audio_file") and action.get("ok") is False:
@@ -209,7 +246,7 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
     (out / f"subs.{lang}.srt").write_text(srt)
     (out / f"subs.{lang}.vtt").write_text(subs.vtt(srt))
     if (run_dir / "source.mp4").exists():
-        _ff("-i", str(run_dir / "source.mp4"), "-i", str(out / f"dub.{lang}.m4a"), "-map", "0:v", "-map", "1:a",
+        _ff("-i", str(run_dir / "source.mp4"), "-i", str(out / f"dub.{lang}.m4a"), "-map", "0:v?", "-map", "1:a",   # "?" = audio-only uploads still get a playable mp4
             "-c", "copy", "-movflags", "+faststart", str(out / f"video.{lang}.mp4"))
     rep = {"lang": lang, "src": src, "lines": len(rows), "ok": sum(r["ok"] for r in rows),
            "first_pass_ok": sum(1 for r in rows if [a["do"] for a in r["actions"]].count("check") == 1 and r["ok"]),
@@ -218,6 +255,14 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
            "sec": prev["report"].get("sec") if remix else round(time.time() - t0, 1),
            "scene_anchor_crossings": sum(1 for i, u in enumerate(us) if i and
                 u.get("scene_cuts_before") and ends[i-1] > min(u["scene_cuts_before"])), **drift}
+    if is_native:   # no listening check here: the studio shows what was measured and rewritten instead
+        nat = json.loads((d / "native.json").read_text()) if (d / "native.json").exists() else {}
+        talk = sum(u["end"] - u["start"] for u in us) or 1
+        rep.update(engine="native", pace=nat.get("pace"), rounds=nat.get("rounds", []),
+                   on_time=sum(1 for r in rows if r["text"] and not r.get("issue")),
+                   rewritten=sum(1 for r in rows if any(a["do"] in ("lengthen", "shorten") and a.get("kept") for a in r["actions"])),
+                   respoken=sum(1 for r in rows if any(a["do"] in ("lengthen", "shorten", "resynth") for a in r["actions"])),
+                   fill=round(sum(min(r["dub_end"] - r["dub_start"], u["end"] - u["start"]) for u, r in zip(us, rows)) / talk, 3))
     if remix:
         rep["remix_sec"] = round(time.time() - t0, 3)
         if "timing_provenance" in prev["report"]:
@@ -226,6 +271,140 @@ def dub_language(run_dir: Path, us: list[dict], src: str, lang: str, brf: dict, 
         rep["timing_provenance"] = "measured_language_generation_wall_clock"
     (d.parent / f"{lang}.json").write_text(json.dumps({"report": rep, "rows": rows}, ensure_ascii=False, indent=1))
     if not offline:
+        events.log(run_dir, "language_done", **rep)
+    return rep
+
+
+def _dub_language_v2(run_dir, us, src, lang, brf, total, bed, d, t0) -> dict:
+    """Phrase-aligned timing: see dub/timing.py for the method and its sources."""
+    from . import phrases as phr_mod, rate, timing
+    vocals = run_dir / "vocals.wav"
+    phr = _source_phrases(run_dir, us, src)
+    r0 = rate.prior(lang)
+    phrased = {int(k): v for k, v in _cached(d / "phrased.json", lambda: {
+        str(k): v for k, v in timing.translate(us, phr, src, lang, brf, r0).items()}).items()}
+    for i, u in enumerate(us):   # missing or padded phrase output falls back to the plain translator
+        if u["id"] not in phrased or timing.padded(u["text"], timing.joined(phrased[u["id"]], phr[i]), src, lang):
+            phrased[u["id"]] = [translate._batch([u], src, lang, brf, [])[0]] + [""] * (len(phr[i]) - 1)
+    texts = [timing.joined(phrased[u["id"]], phr[i]) for i, u in enumerate(us)]
+    events.log(run_dir, "translated", lang=lang, lines=len(texts), timing="v2")
+    pre = [False] * len(us)
+    with ThreadPoolExecutor(8) as ex:
+        for g, ok in ex.map(lambda g: (g, _safe_group(g, us, texts, lang, d)), para.groups(us)):
+            for i in g:
+                pre[i] = ok
+    # Measure the voice, then send lines outside the band back with numbers.
+    dur = {i: voice.duration(d / f"{us[i]['id']:04d}.tts.wav") for i in range(len(us)) if pre[i]}
+    r1 = rate.calibrate([(texts[i], s) for i, s in dur.items()], lang, r0)
+    need = {i: timing.speech_seconds(phr[i]) for i in range(len(us))}
+    off = [i for i, s in dur.items() if texts[i] and need[i] >= 0.6
+           and not timing.BAND[0] <= s / need[i] <= timing.BAND[1]]
+    revisions = 0
+    if off:
+        sel = [us[i] for i in off]
+        new = timing.revise(sel, [phr[i] for i in off], {us[i]["id"]: phrased[us[i]["id"]] for i in off},
+                            {us[i]["id"]: (dur[i], need[i]) for i in off}, src, lang, brf, r1)
+
+        def retake(i):
+            uid = us[i]["id"]
+            best = (timing.penalty(dur[i], need[i]), None, None, None)
+            for k, cand in enumerate(timing.shortlist(new.get(uid, []), phr[i], lang, r1)):
+                text = timing.joined(cand, phr[i])
+                if (not text or text == texts[i] or translate.script_issue(text, lang)
+                        or timing.padded(us[i]["text"], text, src, lang)):
+                    continue
+                path = d / f"{uid:04d}.cand{k}.wav"
+                s2 = voice.synth(text, path, voice_id=us[i].get("voice"), lang=lang)
+                p2 = timing.penalty(s2, need[i])
+                if p2 < best[0]:
+                    best = (p2, cand, text, (path, s2))
+            for k in range(2):
+                p = d / f"{uid:04d}.cand{k}.wav"
+                if best[3] and p == best[3][0]:
+                    p.replace(d / f"{uid:04d}.tts.wav")
+                else:
+                    p.unlink(missing_ok=True)
+            if best[1] is None:
+                return False
+            phrased[uid], texts[i], dur[i] = best[1], best[2], best[3][1]
+            return True
+        with ThreadPoolExecutor(8) as ex:
+            revisions = sum(1 for x in ex.map(retake, off) if x)
+    (d / "phrased.final.json").write_text(json.dumps({str(k): v for k, v in phrased.items()}, ensure_ascii=False))
+    events.log(run_dir, "voiced", lang=lang, para_lines=sum(pre), lines=len(us), rate_prior=r0, rate=r1,
+               off_band=len(off), revised=revisions)
+    with ThreadPoolExecutor(16) as ex:
+        rows = list(ex.map(lambda i: agent.repair_line(us[i], texts[i], src, lang, brf, d, run_dir, pre[i],
+                                                       texts[max(0, i - 3):i], timing_v2=True),
+                           range(len(us))))
+    # Phrase-level placement: every phrase is its own clip anchored at its source start, so a late phrase
+    # is absorbed by the next source pause instead of delaying the rest of the line (Virkar et al. 2022).
+    spaced, plan = 0, []
+    for i, (u, r) in enumerate(zip(us, rows)):
+        aligned = len(phr[i]) > 1 or abs(phr[i][0]["start"] - u["start"]) > 1e-6
+        st = None
+        if r["ok"] and r["text"] == texts[i]:
+            st = phr_mod.respace(d / f"{u['id']:04d}.tts.wav", phrased[u["id"]], phr[i], vocals, lang,
+                                 d / f"{u['id']:04d}.wav")
+        if st:
+            r["phrases"] = st["phrases"]
+            spaced += 1
+            plan += [{"i": i, "k": k, "start": start, "clip": piece.name, "text": r["text"]}
+                     for k, (start, piece) in enumerate(st["pieces"])]
+        else:   # aligner onset, not Chirp's
+            plan.append({"i": i, "k": 0, "start": phr[i][0]["start"] if aligned else u["start"],
+                         "clip": f"{u['id']:04d}.wav", "text": r["text"]})
+    (d / "place.v2.json").write_text(json.dumps(plan, ensure_ascii=False))
+    rep = {"lang": lang, "src": src, "lines": len(rows), "ok": sum(r["ok"] for r in rows), "timing": "v2",
+           "rate_prior": r0, "rate": r1, "off_band": len(off), "revised": revisions, "spaced_lines": spaced,
+           "sec": round(time.time() - t0, 1), "timing_provenance": "measured_language_generation_wall_clock"}
+    return _place_v2(run_dir, us, rows, plan, lang, d, total, bed, rep, log=True)
+
+
+def _place_v2(run_dir, us, rows, plan, lang, d, total, bed, rep, log) -> dict:
+    """Lay the planned phrase clips on the timeline, mix and write the outputs. Also the line-edit remix:
+    a line whose text changed since the plan is one clip at the line's first planned start."""
+    by_line: dict[int, list[dict]] = {}
+    for e in plan:
+        by_line.setdefault(e["i"], []).append(e)
+    place_units, clips, owner = [], [], []
+    for i, (u, r) in enumerate(zip(us, rows)):
+        es = by_line.get(i) or [{"k": 0, "start": u["start"], "clip": f"{u['id']:04d}.wav", "text": r["text"]}]
+        if es[0]["text"] != r["text"]:
+            es = [{"k": 0, "start": es[0]["start"], "clip": f"{u['id']:04d}.wav"}]
+        for e in es:
+            pu = dict(u, start=e["start"])
+            if e["k"]:
+                pu.pop("hard_anchor", None); pu.pop("scene_cut", None)
+            place_units.append(pu); clips.append(d / e["clip"]); owner.append(i)
+    timeline = run_dir / "dub" / f"{lang}.voice.wav"
+    drift = mix.place(place_units, clips, total, timeline, [None] * len(place_units))
+    starts, ends = drift.pop("starts"), drift.pop("ends")
+    first, last = {}, {}
+    for i, a, b in zip(owner, starts, ends):
+        first.setdefault(i, a)
+        last[i] = b
+    for i, (u, r) in enumerate(zip(us, rows)):
+        r.update(source_start=u["start"], source_end=u["end"], start=first[i], end=last[i],
+                 dub_start=first[i], dub_end=last[i])
+    out = run_dir / "out"
+    out.mkdir(exist_ok=True)
+    mix.mix(timeline, bed, out / f"dub.{lang}.m4a")
+    (out / f"peaks.{lang}.json").write_text(json.dumps({"hop": 0.05, "voice": mix.peaks(timeline)}))
+    timeline_rows = [{"id": r["id"], "source_start": u["start"], "source_end": u["end"],
+                      "start": r["dub_start"], "end": r["dub_end"], "spk": u.get("spk"), "tempo": 1.0,
+                      "hard_anchor": bool(u.get("hard_anchor")), "scene_cuts_before": u.get("scene_cuts_before", []),
+                      "scene_cuts_inside": u.get("scene_cuts_inside", [])} for u, r in zip(us, rows)]
+    (out / f"timeline.{lang}.json").write_text(json.dumps(timeline_rows, indent=2))
+    srt = subs.srt(timeline_rows, [r["text"] for r in rows], lang)
+    (out / f"subs.{lang}.srt").write_text(srt)
+    (out / f"subs.{lang}.vtt").write_text(subs.vtt(srt))
+    if (run_dir / "source.mp4").exists():
+        _ff("-i", str(run_dir / "source.mp4"), "-i", str(out / f"dub.{lang}.m4a"), "-map", "0:v?", "-map", "1:a",   # "?" = audio-only uploads still get a playable mp4
+            "-c", "copy", "-movflags", "+faststart", str(out / f"video.{lang}.mp4"))
+    rep = {**rep, "lines": len(rows), "ok": sum(r["ok"] for r in rows), **drift}
+    (d.parent / f"{lang}.json").write_text(json.dumps({"report": rep, "rows": rows}, ensure_ascii=False, indent=1))
+    if log:
         events.log(run_dir, "language_done", **rep)
     return rep
 
@@ -248,9 +427,11 @@ def _heard_language(audio: Path, total: float) -> str | None:
 
 
 def main(url: str, to: list[str] | None = None, max_sec: float | None = None, separate_bed: bool = True,
-         on_language_done=None) -> Path:
+         on_language_done=None, context: str = "") -> Path:
     t0 = time.time()
     run_dir, info, total = prepare(url, max_sec)
+    if context:
+        info = {**info, "context": context}
     guard_cache(run_dir)
     if "channel_id" not in info:   # info.json written before channel_id was kept
         raw = json.loads((config.RUNS / fetch.video_id(url) / "source.info.json").read_text())
@@ -262,23 +443,46 @@ def main(url: str, to: list[str] | None = None, max_sec: float | None = None, se
     bed = vocals = None
     # Separation (CPU, ~1.5 min) and listening/transcription (network) need only the source: run side by side.
     sep = ThreadPoolExecutor(1).submit(separate.separate, run_dir) if separate_bed else None
+    scenes_job = ThreadPoolExecutor(1).submit(scene_cuts, run_dir, total)   # needs only the source too
     audio, wav = run_dir / "source.stt.flac", run_dir / "source.wav"
     heard = _cached(run_dir / "language.json", lambda: _heard_language(audio, total))
     src_guess = heard or unitsmod.guess_source(info)
     words = _cached(run_dir / "words.json", lambda: stt.chirp_words(audio, src_guess, run_dir))
     events.log(run_dir, "transcribed", words=len(words), engine="chirp_3")
-    cues = _cached(run_dir / "cues.json", lambda: proofread.proofread(audio, words, info, src_guess))
+    directed = None
+    if native.enabled(total):   # Gemini watches the clip and groups the words into lines; any failure -> classic engine
+        try:
+            directed = native.direct(run_dir, words, info, src_guess, total)
+        except Exception as e:
+            events.log(run_dir, "native_fallback", stage="direct", error=f"{type(e).__name__}: {e}"[:300])
+    cues = directed or _cached(run_dir / "cues.json", lambda: proofread.proofread(audio, words, info, src_guess))
     src = heard or unitsmod.detect_language(" ".join(c["text"] for c in cues))
     if sep:
         vocals, bed = sep.result()
-        events.log(run_dir, "separated")
-    scenes = scene_cuts(run_dir, total)
-    us = unitsmod.make_units(anchor_scenes(speakers.label_cues(cues, words), scenes["cuts"]), total)
+        gap = mix.bed_gap_db(vocals, bed) if vocals and bed else None
+        if gap is not None and gap > mix.BED_FLOOR_DB:   # no real music: mixing the residue in only adds crackle
+            (run_dir / "bed.skip").write_text(f"{gap:.1f}")
+            bed = None
+        events.log(run_dir, "separated", bed_gap_db=None if gap is None else round(gap, 1), bed=bed is not None)
+        if vocals:   # waveforms for the studio's line-by-line view (the bed is drawn even when it was left out of the dub)
+            (run_dir / "out").mkdir(exist_ok=True)
+            raw_bed = next((p for p in (run_dir / "bed.wav", run_dir / "no_vocals.wav") if p.exists()), None)
+            (run_dir / "out" / "peaks.src.json").write_text(json.dumps({"hop": 0.05, "voice": mix.peaks(vocals),
+                                                                        "bed": mix.peaks(raw_bed) if raw_bed else [], "bed_used": bed is not None}))
+    scenes = scenes_job.result()
+    if directed:
+        us = directed
+    else:
+        us = unitsmod.make_units(anchor_scenes(speakers.label_cues(cues, words), scenes["cuts"]), total)
+        us = speakers.fold_slivers(us)
     guard_cache(run_dir, us)
     # The brief reads only the text; write it while the speakers are being heard and cast.
     brief_job = ThreadPoolExecutor(1).submit(_cached, run_dir / "brief.json", lambda: briefmod.make_brief(us, info, src))
+    if TIMING_V2 and (run_dir / "vocals.wav").exists():   # align the source while the cast and brief are made
+        ThreadPoolExecutor(1).submit(_source_phrases, run_dir, us, src)
     consent = config.ACTIVE["voice"] == config.VOICE_ID
-    cast = _cached(run_dir / "cast.json", lambda: speakers.cast(us, vocals, config.VOICE_ID, consent, run_dir))
+    cast = _cached(run_dir / "cast.json", lambda: speakers.cast(us, vocals, config.VOICE_ID, consent, run_dir,
+                                                                   native.people(run_dir) if directed else None))
     for u in us:
         u["voice"] = cast[u.get("spk") or "1"]["voice"]
     events.log(run_dir, "cast", speakers=[{"spk": s, **c} for s, c in cast.items()])
@@ -291,10 +495,16 @@ def main(url: str, to: list[str] | None = None, max_sec: float | None = None, se
     if (run_dir / "source.mp4").exists() and not (run_dir / "out" / "video.orig.mp4").exists():
         _ff("-i", str(run_dir / "source.mp4"), "-c", "copy", "-movflags", "+faststart",
             str(run_dir / "out" / "video.orig.mp4"))
-    brf = brief_job.result()
-    events.log(run_dir, "brief", summary=brf["summary"], terms=len(brf["terms"]))
+    def _brief_done(f):
+        if not f.exception():
+            events.log(run_dir, "brief", summary=f.result()["summary"], terms=len(f.result()["terms"]))
+    brief_job.add_done_callback(_brief_done)
+    # The native engine translates from the director's read, not the brief: its languages start now, and the brief
+    # (kept for line edits and the classic fallback) is only waited for by a language that falls back.
+    brf = brief_job.result if directed else brief_job.result()
     langs = unitsmod.pick_targets(to, src)
     reports, failures = _languages(run_dir, us, src, langs, brf, total, bed, on_language_done)
+    brief_job.result()
     summary = {"video": info.get("id"), "title": info.get("title"), "src": src, "duration": total,
                "units": len(us), "langs": reports, "failures": failures, "gemini_text_usd": gem.cost(), "tts_calls": voice.CALLS["n"],
                "sec_total": round(time.time() - t0, 1), "scene_detection": scenes,
@@ -361,6 +571,8 @@ def regenerate_line(run_dir: Path, lang: str, line_id: int, text: str) -> dict:
 
 
 def resolve_bed(run_dir: Path) -> Path | None:
+    if (run_dir / "bed.skip").exists():   # separated bed was residue, not music (see main)
+        return None
     return next((p for p in (run_dir / "bed.wav", run_dir / "no_vocals.wav") if p.exists()), None)
 
 

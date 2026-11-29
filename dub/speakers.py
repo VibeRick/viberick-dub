@@ -104,31 +104,67 @@ def verify_speakers(units: list[dict], vocals: Path | None, run_dir: Path) -> di
     return scores
 
 
-def cast(units: list[dict], vocals: Path | None, clone: str, consent: bool, run_dir: Path) -> dict[str, dict]:
+SLIVER = 1.5   # a "speaker" heard for less than this in total is a diarization slip, not a person
+
+
+def fold_slivers(units: list[dict]) -> list[dict]:
+    """Give lines of a speaker who talks for under SLIVER seconds in total to the neighbouring speaker.
+
+    Diarization sometimes labels a single syllable as a new speaker; casting it would put a stranger's
+    voice in the middle of someone's sentence."""
+    tt = talk_time(units)
+    real = {s for s, sec in tt.items() if sec >= SLIVER}
+    if not real or len(real) == len(tt):
+        return units
+    for i, u in enumerate(units):
+        if (u.get("spk") or "1") in real:
+            continue
+        near = [units[j] for j in (i - 1, i + 1) if 0 <= j < len(units) and (units[j].get("spk") or "1") in real]
+        if near:   # the closer neighbour in time; ties go to the line before
+            pick = min(near, key=lambda n: min(abs(u["start"] - n["end"]), abs(n["start"] - u["end"])))
+            u["spk"] = pick.get("spk") or "1"
+    return units
+
+
+def cast(units: list[dict], vocals: Path | None, clone: str, consent: bool, run_dir: Path,
+         picks: dict[str, dict] | None = None) -> dict[str, dict]:
     """{spk: {"voice", "why", "seconds", "match"}}. Consent is two locks: the channel has a consent recording
-    on file, and the speaker's voice verifies against it. Gemini casts presets for everyone else."""
+    on file, and the speaker's voice verifies against it. Everyone else gets a preset: the director's pick (picks) when it
+    watched the video, otherwise Gemini listens to a few seconds of the speaker."""
     scores = verify_speakers(units, vocals, run_dir) if consent else None
     base = default_cast(units, clone, consent, scores=scores)
     tt = talk_time(units)
     out = {s: {"voice": v, "why": "creator's cloned voice (consent on file, voice verified)" if v == clone
                else "rotation", "seconds": round(tt[s], 1),
                **({"match": scores[s]} if scores and s in scores else {})} for s, v in base.items()}
+    taken = {v for v in base.values() if v == clone}
+    for s, row in out.items():   # the director saw and heard the speakers: its choice needs no second listen
+        pick = (picks or {}).get(s)
+        if row["voice"] != clone and pick and pick.get("voice") in PRESETS and pick["voice"] not in taken:
+            row.update(voice=pick["voice"], why=pick.get("why") or "director", by="director")
+            taken.add(pick["voice"])
     if not vocals or not vocals.exists():
         return out
-    taken = {v for v in base.values() if v == clone}
     for s, row in out.items():
-        if row["voice"] == clone:
+        if row["voice"] == clone or row.get("by") == "director":
             continue
         smp = _sample(vocals, units, s, run_dir / f"spk_{s}.ogg")
         if not smp:
             continue
         options = {k: v for k, v in PRESETS.items() if k not in taken} or PRESETS
-        pick = gem.json_call(
-            "Listen to this speaker. Pick the dubbing voice from this list that best matches their perceived "
-            f"gender, age and energy: {options}. why: one short phrase.",
-            {"type": "object", "properties": {"voice": {"type": "string", "enum": list(options)},
-                                              "why": {"type": "string"}}, "required": ["voice", "why"]},
-            parts=[types.Part.from_bytes(data=smp.read_bytes(), mime_type="audio/ogg")])
+        try:
+            pick = _pick_voice(smp, options)
+        except Exception:  # noqa: BLE001  an unreadable sample must not stop the job: keep the rotation voice
+            continue
         row.update(voice=pick["voice"], why=pick["why"])
         taken.add(pick["voice"])
     return out
+
+
+def _pick_voice(smp: Path, options: dict) -> dict:
+    return gem.json_call(
+        "Listen to this speaker. Pick the dubbing voice from this list that best matches their perceived "
+        f"gender, age and energy: {options}. why: one short phrase.",
+        {"type": "object", "properties": {"voice": {"type": "string", "enum": list(options)},
+                                          "why": {"type": "string"}}, "required": ["voice", "why"]},
+        parts=[types.Part.from_bytes(data=smp.read_bytes(), mime_type="audio/ogg")])
