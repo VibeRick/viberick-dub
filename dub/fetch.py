@@ -156,9 +156,12 @@ def _file(url: str, run_dir: Path, max_sec: float | None) -> dict:
     else:  # audio only: still produce source.mp4 so later steps find the audio in one place
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *SAFE_INPUT, "-i", str(raw_p), *cut, "-vn", "-c:a", "aac", str(mp4)],
                        check=True)
+    import hashlib
+    with open(raw_p, "rb") as f:
+        sha = hashlib.file_digest(f, "sha256").hexdigest()   # lets the creator's own known files keep his consent (config.CONSENTED_FILES)
     raw_p.unlink()
     title = Path(name).stem.replace("_", " ")[:120] or "Uploaded video"
-    return {"id": video_id(url), "title": title, "channel": None, "channel_id": None,
+    return {"id": video_id(url), "title": title, "channel": None, "channel_id": None, "sha256": sha,
             "duration": float(probe.get("format", {}).get("duration") or 0), "description": "", "tags": [],
             "thumbnail": None}
 
@@ -189,7 +192,7 @@ def fetch(url: str, run_dir: Path, max_sec: float | None = None) -> dict:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(run_dir / "source.mp4"), "-vn",
                         *args, str(run_dir / name)], check=True)
     info = {k: raw.get(k) for k in ("id", "title", "channel", "channel_id", "duration", "description", "tags",
-                                    "thumbnail")}
+                                    "thumbnail", "sha256")}
     if max_sec and raw.get("duration", 0) > max_sec:
         info["partial_sec"] = max_sec
     info_p.write_text(json.dumps(info, ensure_ascii=False, indent=1))
