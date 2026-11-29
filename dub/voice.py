@@ -36,8 +36,9 @@ class RateGate:
         time.sleep(max(0.0, t - now))
 
 
-# Tier 3 key: 60/60 ok at 120/min (probe 2026-10-10); the default is the measured rate. Tier 1 keys need 10.
-GATE = RateGate(int(os.environ.get("DUB_TTS_PER_MIN", "120")))
+# Tier 3 key: 300/300 ok at 300/min for a full minute (probe 2026-11-29, median answer 5.6 s); the default keeps a margin
+# for a second job on the same key. Tier 1 keys need 10.
+GATE = RateGate(int(os.environ.get("DUB_TTS_PER_MIN", "240")))
 
 
 def _find_audio(x) -> str | None:

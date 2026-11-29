@@ -39,7 +39,7 @@ def test_dropped_connection_is_retried(monkeypatch):
 
 
 def test_default_rate_is_the_measured_one():
-    assert abs(voice.GATE.gap - 0.5) < 1e-9 or voice.os.environ.get("DUB_TTS_PER_MIN")
+    assert abs(voice.GATE.gap - 0.25) < 1e-9 or voice.os.environ.get("DUB_TTS_PER_MIN")
 
 
 def test_language_direction_is_metadata_not_spoken_text(monkeypatch):

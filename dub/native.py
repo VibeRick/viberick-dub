@@ -237,12 +237,12 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
     # Pace from the first four lines: on nine measured runs they chose the same pace as speaking the whole video did,
     # so the rest is spoken once, already at that pace.
     probe = [x for x in live if x["goal"] >= MINFIT][:4]
-    with ThreadPoolExecutor(12) as ex:
+    with ThreadPoolExecutor(24) as ex:
         list(ex.map(first, probe))
     whole = sum(x["dur"] for x in probe) / sum(x["aim"] for x in probe) if probe else 1.0   # 1.0 = as long as the speakers take
     pace = min(PACES, key=lambda p: (abs(whole * PACES[p][1] - 1), p != "normal"))
     rest = live if pace != "normal" else [x for x in live if "dur" not in x]
-    with ThreadPoolExecutor(12) as ex:
+    with ThreadPoolExecutor(24) as ex:
         list(ex.map(lambda x: first(x, pace), rest))
     rounds = [{"round": "pace", "probe_lines": len(probe), "probe_ratio": round(whole, 3), "pace": pace, "rewritten": 0, "spoken": len(rest), "kept": len(rest)}]
     for rnd in ROUNDS:
@@ -289,7 +289,7 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
             else:
                 tmp.unlink(missing_ok=True)
             return keep
-        with ThreadPoolExecutor(12) as ex:
+        with ThreadPoolExecutor(24) as ex:
             kept = sum(ex.map(again, [x for x in live if x["u"]["id"] in new]))
         rounds.append({"round": rnd, "whole_before": round(whole, 3), "pace": new_pace, "rewritten": len(todo), "spoken": len(new), "kept": kept})
         pace = new_pace
