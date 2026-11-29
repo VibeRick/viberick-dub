@@ -203,8 +203,8 @@ slide("Brief about the idea", f'''
 </div>
 <table class="bcmp"><thead><tr><th></th><th>Dubbing studio</th><th>YouTube auto-dub</th><th class="us">VibeRick Dub</th></tr></thead><tbody>
   <tr><th>Price</th><td>$20–60 a minute, per language</td><td>Free, for eligible creators</td><td class="us"><b>$0.20</b> a minute, proposed</td></tr>
-  <tr><th>Time</th><td>Days</td><td>Minutes</td><td class="us"><b>Minutes</b>: 3-min video, 7 languages in 8:05</td></tr>
-  <tr><th>Timing</th><td>Synced by hand</td><td>Silent 20% of the time the speaker talks</td><td class="us">Every line measured: silent <b>8%</b></td></tr>
+  <tr><th>Time</th><td>Days</td><td>Minutes</td><td class="us"><b>Minutes</b></td></tr>
+  <tr><th>Timing</th><td>Synced by hand</td><td>Speeds the voice up when you talk fast</td><td class="us"><b>Every line measured</b> against the speaker's seconds</td></tr>
 </tbody></table>''')
 
 # 3 · opportunities: why it matters
