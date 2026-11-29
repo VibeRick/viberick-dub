@@ -511,7 +511,7 @@ slide("Prototype performance report / benchmarking", f'''
 <table class="vs3"><thead><tr><th></th><th>Professional dubs<small>a top creator's uploaded dubs · 2 pairs</small></th><th>YouTube auto-dub<small>NASA videos · 10 pairs</small></th><th class="us">VibeRick Dub<small>our real Gemini agent runs · 14 pairs</small></th></tr></thead><tbody>
 <tr><th>Dub speaks while the speaker speaks</th><td>96%</td><td>80%</td><td class="us"><b>92%</b></td></tr>
 <tr><th>Each line vs the speaker's seconds</th><td>not measured per line</td><td>not measured per line</td><td class="us"><b>98%</b> median</td></tr>
-<tr><th>Turnaround</th><td>Days</td><td>Hours, on YouTube's schedule</td><td class="us"><b>8:05</b> for 7 languages</td></tr>
+<tr><th>Turnaround</th><td>Days, for each language</td><td>Hours, on YouTube's schedule</td><td class="us"><b>Minutes</b>, every language in parallel</td></tr>
 <tr><th>Voice</th><td>Voice actor</td><td>Synthetic voice</td><td class="us"><b>The creator's own</b></td></tr>
 </tbody></table>
 <p class="fn">Line length = a dubbed line's spoken seconds ÷ the speaker's seconds for that line. On time = 90–112%. The last step may nudge tempo by at most 10%. Single runs, automated measures (Silero VAD, forced alignment), not a native-speaker panel. Comparison: same speech detector on every system (Silero VAD on separated voices); NASA public videos with YouTube auto-dub tracks and a top creator's uploaded dubs, measured only, never shown.</p>''', "s-bench")
