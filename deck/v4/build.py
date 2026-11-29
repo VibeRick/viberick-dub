@@ -358,7 +358,7 @@ flow_svg = f'''<svg class="flow-svg" viewBox="0 0 1680 740" width="1680" height=
 </svg>'''
 slide("Process flow diagram", f'''
 <h2>It doesn't leave a line until the line fits.</h2>
-<p class="sub3 iso">Dubbing's core timing metric is <b>isochrony</b>: the dub speaks while the speaker speaks, with no gaps and no overlap <cite>(Brannon et al., TACL 2023)</cite>. Gemini optimizes it line by line: silence while the speaker talks <b>8%</b>, near professional dubs (4%) and well under YouTube auto-dub (20%); this line's first take <b>62% → 95%</b> of the speaker's time.</p>
+<p class="sub3 iso">Dubbing's core timing constraint is <b>isochrony</b>: the dub speaks while the speaker speaks. Languages carry information at different densities, so durations mismatch and that <b>"significantly impact[s] viewer experience"</b> <cite>(Alibaba, Cui et al., 2025)</cite>; LLMs translate long, and prompting alone struggles <cite>(Bilibili HOMURA, 2026)</cite>. So Gemini measures and rewrites every line: this one went <b>62% → 95%</b> of the speaker's time.</p>
 <div class="flow">
   <div class="loop-panel"></div>
   <div class="fl-k" style="left:0;top:8px">Creator · in</div>
