@@ -4,7 +4,7 @@ import { LANG } from "./langs.js?v=1";
 const LOCAL = window.LOCAL_JOB || null;
 const reviewParam = new URLSearchParams(location.search).get("review");
 const recordedMode = Boolean(LOCAL || reviewParam);
-let db, doc, collection, query, where, orderBy, onSnapshot, getDocs, limit;
+let db, doc, collection, query, where, orderBy, onSnapshot, getDocs, getDoc, limit;
 if (!recordedMode) {
   const {
     initializeApp
@@ -18,6 +18,7 @@ if (!recordedMode) {
     orderBy,
     onSnapshot,
     getDocs,
+    getDoc,
     limit
   } = firestore);
   // Public web config (identifies the project; access is governed by firestore.rules).
@@ -85,6 +86,7 @@ function lineChanges(row) {
   return {
     recovered,
     timing: actions.some(action => ["shorten", "lengthen"].includes(action.do)),
+    rewritten: actions.some(action => ["shorten", "lengthen"].includes(action.do) && action.kept),
     translation: !recovered && actions.some(action => action.do === "retranslate")
   };
 }
@@ -96,8 +98,8 @@ function timelineChange(row, original) {
   };
   const change = lineChanges(row);
   return {
-    className: change.recovered ? "repaired" : change.timing ? "refined" : "",
-    label: [change.recovered ? "failed check recovered" : "", change.timing ? "timing refined" : "", change.translation ? "translation revised" : ""].filter(Boolean).join(", ")
+    className: change.recovered || change.rewritten ? "repaired" : change.timing ? "refined" : "",
+    label: [change.recovered ? "failed check recovered" : "", change.rewritten ? "rewritten to fit" : change.timing ? "timing refined" : "", change.translation ? "translation revised" : ""].filter(Boolean).join(", ")
   };
 }
 const repaired = r => lineChanges(r).recovered || (r.actions || []).some(a => ["lengthen", "shorten"].includes(a.do) && a.kept);
@@ -414,6 +416,10 @@ function open(id) {
     if (gen !== generation) return;
     if (!snap.exists()) {
       $("#j-title").textContent = "Job not found";
+      $("#j-status").textContent = "Check the link, or open a finished dub.";
+      $("#ph-text").textContent = "There is no job at this link";
+      $("#ph-why").innerHTML = '<a href="/#examples" style="color:#fff">Open a finished dub</a> or <a href="/#try" style="color:#fff">dub a video</a>.';
+      $("#studio").dataset.phase = "missing";
       return;
     }
     state.job = {
@@ -847,7 +853,7 @@ function renderTranscript() {
   tx.innerHTML = rs.map((r, i) => {
     if (only && r.ok && !repaired(r) && !(state.picked && i === state.selected)) return "";
     const change = lineChanges(r);
-    const mark = !r.ok ? '<i class="mark flag">Needs you</i>' : change.recovered ? '<i class="mark fix">Fixed by the agent</i>' : change.timing ? '<i class="mark">Retimed</i>' : change.translation ? '<i class="mark">Rewritten</i>' : "";
+    const mark = !r.ok ? '<i class="mark flag">Needs you</i>' : change.recovered ? '<i class="mark fix">Fixed by the agent</i>' : change.rewritten ? '<i class="mark fix">Rewritten to fit</i>' : change.timing ? '<i class="mark">Retimed</i>' : change.translation ? '<i class="mark">Rewritten</i>' : "";
     const open = state.picked && i === state.selected;
     return `<li data-i="${i}" class="${open?"open":""} ${!r.ok?"flagged":change.recovered?"fixed":""}"><button type="button" data-i="${i}" aria-expanded="${open}"><time>${mmss(interval(r,!dubbed)[0])}</time><span class="cue">${speakerBadge(r)}${dubbed?`<span class="dubtext">${esc(r.text)}</span>`:""}<span class="srctext">${esc(r.src)}</span></span>${mark}</button></li>`;
   }).join("") || '<li class="muted pad">Nothing needed fixing in this language.</li>';
@@ -929,7 +935,7 @@ function renderTimeline() {
   const d = duration();
   $("#timeline-seek").max = d;
   const exact = ls.every(l => rows(l).every(timed));
-  $("#timing-note").textContent = exact ? "Where each line is spoken, original against every dub. Red is a line the agent fixed. Click a block to open it." : "Source timing for each line. Red is a line the agent fixed. Click a block to open it.";
+  $("#timing-note").textContent = (exact ? "Where each line is spoken, original against every dub. " : "Source timing for each line. ") + (isNative() ? "Red is a line Gemini 4 rewrote after its first take was measured. " : "Red is a line the agent fixed. ") + "Click a block to open it.";
   $("#ruler").innerHTML = Array.from({
     length: 7
   }, (_, i) => `<span style="left:${i/6*100}%">${mmss(d*i/6)}</span>`).join("");
@@ -1007,7 +1013,8 @@ function drawFit() {
     if (sel) { x.strokeStyle = col("--ink"); x.lineWidth = 2; x.strokeRect(a + 1, 175, w - 2, 24); }
     const person = speakerFor(r);
     x.fillStyle = "#fff";
-    const txt = `${Math.round(share * 100)}%` + (w > 120 ? ` · ${person?.name || "Speaker 1"}${r.voice ? " → " + voiceName(r.voice) : ""}` : "");
+    const pc = `${Math.round(share * 100)}%`, who = person?.name || "Speaker 1";
+    const txt = [`${pc} · ${who}${r.voice ? " → " + voiceName(r.voice) : ""}`, `${pc} · ${who}`, pc].find(s => x.measureText(s).width <= w - 12) || pc;
     if (w > 30) { x.save(); x.beginPath(); x.rect(a, 176, w - 2, 22); x.clip(); x.fillText(txt, Math.max(a, 0) + 5, 191); x.restore(); }
     if (person && multiSpeaker()) { x.fillStyle = speakerColor(person.id).startsWith("var(") ? col(speakerColor(person.id).slice(4, -1)) : speakerColor(person.id); x.fillRect(a, 172, w - 1, 3); }
     fitHits.push([a, a + w, i]);
@@ -1545,12 +1552,18 @@ $("#only-fixed").onchange = renderTranscript;
 function heroPause() {
   window.showcasePause?.();
 }
+const FEATURED_JOB = "ObxjRToDAa0-e27c347aee8fa874";
 async function loadExamples() {
   const snap = await getDocs(query(collection(db, "jobs"), where("demo", "==", true), limit(12)));
   const jobs = snap.docs.map(d => ({
     id: d.id,
     ...d.data()
   })).sort((a, b) => (b.created || 0) - (a.created || 0));
+  // The landing's reference job (the panels, run log and line-length numbers come from it) leads the cards.
+  if (!jobs.some(j => j.id === FEATURED_JOB)) {
+    const f = await getDoc(doc(db, "jobs", FEATURED_JOB)).catch(() => null);
+    if (f?.exists() && f.data().status === "done") jobs.unshift({ id: f.id, ...f.data(), featured: true });
+  } else jobs.find(j => j.id === FEATURED_JOB).featured = true;
   const cards = $("#cards");
   const sampleButton = $("#sample-open");
   const featured = jobs.find(j => j.featured === true) || jobs.find(j => j.report?.src === "ko" && j.report.duration <= 180 && j.report.langs?.length >= 3) || jobs[0];
@@ -1578,7 +1591,8 @@ async function loadExamples() {
     };
     c.querySelector("img").src = safeUrl(j.thumbnail);
     c.querySelector("b").textContent = j.title || "Dubbed sample";
-    c.querySelector("span").textContent = `${(j.report?.langs||[]).map(l=>LANG[l.lang]||l.lang).join(" / ")}`;
+    const names = (j.report?.langs || []).map(l => LANG[l.lang] || l.lang);
+    c.querySelector("span").textContent = names.length > 4 ? `${names.length} languages · ${names.slice(0, 3).join(" / ")} …` : names.join(" / ");
     cards.appendChild(c);
   }
   if (!jobs.length) cards.innerHTML = '<p class="muted">No finished samples are available yet.</p>';

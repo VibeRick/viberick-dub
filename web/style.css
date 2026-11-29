@@ -792,3 +792,19 @@ body.dragging .drop { background: var(--s2); }
 @media (prefers-reduced-motion: reduce) { .dlines li { animation: none; } }
 @media (max-width: 640px) { .dlines li { grid-template-columns: 40px 1fr; } .dlines .dk { display: none; } }
 .studio[data-phase="done"] .director { display: none; }
+
+/* demo polish (Nov 29) */
+.tracks { gap: 5px; }
+.tracks button { height: 34px; padding: 0 11px; font-size: 14px; }
+.studio[data-phase="missing"] .sheet, .studio[data-phase="missing"] .meanwhile, .studio[data-phase="missing"] .steps,
+.studio[data-phase="missing"] .dl, .studio[data-phase="missing"] .caption-controls { display: none; }
+.studio[data-phase="missing"] .st-main { grid-template-columns: minmax(0, 860px); justify-content: center; }
+.studio[data-phase="missing"] .yt, .studio[data-phase="missing"] .dot { display: none; }
+@media (max-width: 900px) {
+  .tl-head { flex-wrap: wrap; row-gap: 2px; }
+  .tl-head .caption-note { order: 3; flex-basis: 100%; white-space: normal; font-size: 12.5px; }
+  .caption-overlay { bottom: 31%; }
+  .caption-overlay span { font-size: 14px; padding: 3px 8px; }
+  .caption-overlay #ov-source { font-size: 12px; }
+}
+@media (min-width: 1100px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
