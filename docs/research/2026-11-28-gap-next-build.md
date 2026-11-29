@@ -34,3 +34,25 @@ Gap = `silent_while` from `quality-eval/yt-autodub/vad_sync.py` (job `vocals.wav
 
 Same four languages: mean 25.8% before, 14.3% now. Job report: 149/154 lines on time, line fill 94–96%, 93 rewrites kept,
 12:31 start to finish. One run (n=1).
+
+## Line gap on our own lines (2026-11-29)
+
+Line gap = of the time the speaker is saying a line (the job's `units.json` lines), the share where the dub is silent
+(`quality-eval/yt-autodub/line_gap.py`, Silero VAD on `dub/<lang>.voice.wav`). Lower is better. Even the original speaker
+is silent for about 10% of their own line time, so 0% is not reachable on this metric.
+
+| Language | job 58e887 (Nov 28) | job 7a33 (3 rewrite rounds) | job e27c34 (2 rounds, landing reference) |
+|---|---|---|---|
+| en | – | 8.8% | 11.9% |
+| es | – | 9.2% | 8.0% |
+| hi | – | 34.6% (fell back to the classic engine: Gemini returned 1 of 19 lines; fixed in 5ee46d4) | 8.9% |
+| ja | – | 7.5% | 10.3% |
+| ms | – | 6.9% | 8.0% |
+| ta | – | 6.0% | 9.9% |
+| zh-Hans | – | 7.4% | 7.4% |
+| range | 7.4–12.1% | 6.0–9.2% (native languages) | 7.4–11.9% |
+
+e27c34: 8:06 start to finish, line length (fill) 0.94–0.98, per-line median 98.6%, 88 lines rewritten (107 kept takes, 132 tried).
+7a33 vs e27c34 is one run each (n=1); rewrite rounds stay (1, 2) until decided.
+Engine session, after the 240/min speech pacing (13bdda6) and fit-before-speak (523a76a): job ObxjRToDAa0-1d9acac1c0768a00,
+5:42 start to finish, line length median 99–100% in every language, 147 of 154 lines inside 90–112%. One run.

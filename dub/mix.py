@@ -77,7 +77,7 @@ def place(units: list[dict], clips: list[Path], total: float, out: Path,
 
 
 # The voice is mixed at the level the model gave it: no loudness normalization, no filters (2026-10-11,
-# matching Inzeum's hosted readings: normalizing to -14 LUFS lifted the take's faint hiss along with the
+# after listening tests: normalizing to -14 LUFS lifted the take's faint hiss along with the
 # voice). Under the whole track runs a constant room tone at about -80 dBFS, so the hiss inside each clip
 # does not switch on and off at every gap between lines (digital zeros there were heard as crackle).
 # The limiter only catches peaks where voice and bed add up past full scale; it never changes the level.
