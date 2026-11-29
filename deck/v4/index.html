@@ -426,6 +426,22 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .sep-n b{font-size:76px}
 .sep-n span{font-size:22px}
 .sep-c{grid-template-columns:930px 1fr}.sep{gap:20px;margin-top:24px}
+
+/* v15 */
+.gvs{display:flex;gap:40px;margin-top:16px;font-size:20px;color:var(--muted)}
+.gvs b{color:var(--ink);font-size:28px;font-weight:600;margin-right:6px}
+.snaps4{grid-template-columns:1fr 1fr;gap:26px 34px;margin-top:26px}
+.snaps4 .sn{grid-column:auto!important;grid-row:auto!important}
+.snaps4 .sn img{height:368px!important;object-fit:cover!important;object-position:top}
+.snaps4 .sn figcaption{font-size:18px;margin-top:8px}
+.fut3{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:70px}
+.fu img{display:block;width:100%;height:380px;object-fit:cover;object-position:top;border-radius:14px;box-shadow:0 14px 36px rgba(20,23,27,.12),0 0 0 1px rgba(20,23,27,.08)}
+.fu.exp img{object-position:center 25%;filter:grayscale(.15)}
+.fu.exp{position:relative}
+.fu i{display:block;font-style:normal;font-family:var(--mono);font-size:16px;color:var(--dub);margin-top:24px}
+.fu b{display:block;font-size:34px;font-weight:600;letter-spacing:-.01em;margin-top:6px}
+.fu p{font-size:21px;line-height:1.45;color:var(--muted);margin-top:10px}
+.fu.exp b::after{content:"experiment";font-family:var(--mono);font-size:13px;font-weight:500;color:var(--muted);border:1px dashed var(--faint);border-radius:6px;padding:3px 7px;margin-left:12px;vertical-align:5px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fit)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--miss)"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs></svg><main id="deck"><section class="slide s-cover" id="s1">
 <img class="cv-hero" src="assets/tpl-cover.png" alt="Google Cloud · H2S · AI Builder Cup">
@@ -467,7 +483,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </div>
 <table class="bcmp"><thead><tr><th></th><th>Dubbing studio</th><th>YouTube auto-dub</th><th class="us">VibeRick Dub</th></tr></thead><tbody>
   <tr><th>Price</th><td>$20–60 a minute, per language</td><td>Free, for eligible creators</td><td class="us"><b>$0.20</b> a minute, proposed</td></tr>
-  <tr><th>Time</th><td>Days</td><td>Minutes</td><td class="us"><b>Minutes</b></td></tr>
+  <tr><th>Time</th><td>Days</td><td>Hours, whenever YouTube schedules it</td><td class="us"><b>Minutes</b></td></tr>
   <tr><th>Timing</th><td>Synced by hand</td><td>Speeds the voice up when you talk fast</td><td class="us"><b>Every line measured</b> against the speaker's seconds</td></tr>
 </tbody></table></div>
   </div>
@@ -477,7 +493,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <div class="stage">
   <header class="top"><span class="eb">Opportunities · market</span><span class="pg"><b>VibeRick Dub</b> · 03 / 17</span></header>
   <div class="body">
-<h2>Market opportunity:<br>every creator who speaks one language.</h2>
+<h2>Market opportunity:<br>every creator.</h2>
 <p class="sub3">Build in JAPAC, build for the world: a creator in Seoul, Chennai or Kuala Lumpur speaks one language; their audience speaks 125.</p>
 <div class="stats3">
   <div class="stat"><small>Growing market</small><b>$2.56B</b><p>AI dubbing tools by 2030, from $1.15B in 2025: 17.3% a year.</p><cite>The Business Research Company, 2026 (forecast)</cite></div>
@@ -577,7 +593,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <header class="top"><span class="eb">Process flow diagram</span><span class="pg"><b>VibeRick Dub</b> · 08 / 17</span></header>
   <div class="body">
 <h2>It doesn't leave a line until the line fits.</h2>
-<p class="sub3 iso">Dubbing's core timing metric is <b>isochrony</b>: the dub speaks while the speaker speaks, with no gaps and no overlap <cite>(Brannon et al., TACL 2023)</cite>. Gemini optimizes it line by line: silence while the speaker talks <b>23% → 8%</b> (previous engine → now; YouTube auto-dub 20%); this line's first take <b>62% → 95%</b> of the speaker's time.</p>
+<p class="sub3 iso">Dubbing's core timing metric is <b>isochrony</b>: the dub speaks while the speaker speaks, with no gaps and no overlap <cite>(Brannon et al., TACL 2023)</cite>. Gemini optimizes it line by line: silence while the speaker talks <b>8%</b>, near professional dubs (4%) and well under YouTube auto-dub (20%); this line's first take <b>62% → 95%</b> of the speaker's time.</p>
 <div class="flow">
   <div class="loop-panel"></div>
   <div class="fl-k" style="left:0;top:8px">Creator · in</div>
@@ -680,9 +696,9 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </svg><div class="ab " style="left:0px;top:62px;width:290px;height:96px"><b>Browser</b><span>Paste a link, pick languages, watch the agent live</span></div><div class="ab " style="left:340px;top:62px;width:290px;height:96px"><b>Firebase Hosting</b><span>The studio · /api/** → Cloud Run</span></div><div class="ab " style="left:340px;top:182px;width:290px;height:96px"><b>Cloud Run · API</b><span>FastAPI · quotas · signed upload URLs</span></div><div class="ab dark" style="left:680px;top:62px;width:290px;height:96px"><b>Cloud Run Job · per video</b><span>The agent loop, every language in parallel</span></div><div class="ab " style="left:680px;top:182px;width:290px;height:96px"><b>Cloud Run GPU · NVIDIA L4</b><span>Voice vs music (htdemucs) · scales to zero</span></div><div class="ab ai" style="left:1020px;top:62px;width:290px;height:96px"><b>Chirp 3</b><span>Words, timings, speakers</span></div><div class="ab ai" style="left:1020px;top:182px;width:290px;height:96px"><b>Gemini 4</b><span>Watches · directs · translates · rewrites</span></div><div class="ab ai" style="left:1020px;top:302px;width:290px;height:96px"><b>Gemini TTS</b><span>The creator's voice · SynthID</span></div><div class="ab " style="left:1380px;top:62px;width:300px;height:96px"><b>Cloud Storage</b><span>Uploads (private, 2 days) · MP4 · M4A · SRT · VTT</span></div><div class="ab " style="left:1380px;top:182px;width:300px;height:96px"><b>Firestore</b><span>Jobs, lines, every agent event</span></div>
 </div>
 <div class="runbox">
-  <div class="k">The same run, minute by minute · 3-minute video → 7 languages</div>
-  <svg viewBox="0 0 1680 201" width="1680" height="201" class="runline"><line x1="250.0" y1="0" x2="250.0" y2="179" stroke="rgba(20,23,27,.10)"/><text x="254.0" y="195" class="tick">0:00</text><line x1="475.2" y1="0" x2="475.2" y2="179" stroke="rgba(20,23,27,.10)"/><text x="479.2" y="195" class="tick">1:00</text><line x1="700.3" y1="0" x2="700.3" y2="179" stroke="rgba(20,23,27,.10)"/><text x="704.3" y="195" class="tick">2:00</text><line x1="925.5" y1="0" x2="925.5" y2="179" stroke="rgba(20,23,27,.10)"/><text x="929.5" y="195" class="tick">3:00</text><line x1="1150.6" y1="0" x2="1150.6" y2="179" stroke="rgba(20,23,27,.10)"/><text x="1154.6" y="195" class="tick">4:00</text><line x1="1375.8" y1="0" x2="1375.8" y2="179" stroke="rgba(20,23,27,.10)"/><text x="1379.8" y="195" class="tick">5:00</text><line x1="1601.0" y1="0" x2="1601.0" y2="179" stroke="rgba(20,23,27,.10)"/><text x="1605.0" y="195" class="tick">6:00</text><text x="0" y="17" class="run-row">Chirp 3</text><rect x="250.0" y="3" width="194.9" height="19" rx="4" fill="var(--dub)" opacity="1"/><text x="454.9" y="17" class="run-l" fill="var(--muted)" text-anchor="start">314 words</text><text x="0" y="42" class="run-row">Cloud Run GPU</text><rect x="250.0" y="28" width="299.6" height="19" rx="4" fill="var(--ink)" opacity="1"/><text x="559.6" y="42" class="run-l" fill="var(--muted)" text-anchor="start">voice / music</text><text x="0" y="67" class="run-row">Gemini 4 watches</text><rect x="445.9" y="53" width="99.9" height="19" rx="4" fill="var(--dub)" opacity="0.55"/><text x="555.8" y="67" class="run-l" fill="var(--muted)" text-anchor="start">20 thoughts</text><text x="0" y="92" class="run-row">Voices cast</text><rect x="546.8" y="78" width="55.7" height="19" rx="4" fill="var(--dub)" opacity="0.55"/><text x="612.5" y="92" class="run-l" fill="var(--muted)" text-anchor="start">voices</text><text x="0" y="117" class="run-row">Translate × 7</text><rect x="603.5" y="103" width="88.3" height="19" rx="4" fill="var(--dub)" opacity="0.55"/><text x="701.8" y="117" class="run-l" fill="var(--muted)" text-anchor="start">7 languages</text><text x="0" y="142" class="run-row">Speak · measure · rewrite</text><rect x="692.8" y="128" width="794.2" height="19" rx="4" fill="var(--dub)" opacity="1"/><text x="702.8" y="142" class="run-l" fill="#fff" text-anchor="start">Gemini TTS · 306 takes</text><text x="0" y="167" class="run-row">Mix × 7</text><rect x="1488.0" y="153" width="178.8" height="19" rx="4" fill="var(--fit)" opacity="1"/><text x="1478.0" y="167" class="run-l" fill="var(--muted)" text-anchor="end">files</text><line x1="1670.0" y1="0" x2="1670.0" y2="179" stroke="var(--fit)" stroke-width="3"/></svg>
-  <div class="run-sum"><span><b>8:05</b> start to finish</span><span><b>306</b> takes measured</span><span><b>7 / 7</b> languages ready</span></div>
+  <div class="k">The same run · 3-minute video → 7 languages · speech span drawn compressed</div>
+  <svg viewBox="0 0 1680 201" width="1680" height="201" class="runline"><line x1="250.0" y1="0" x2="250.0" y2="179" stroke="rgba(20,23,27,.10)"/><text x="254.0" y="195" class="tick">0:00</text><line x1="627.3" y1="0" x2="627.3" y2="179" stroke="rgba(20,23,27,.10)"/><text x="631.3" y="195" class="tick">1:00</text><line x1="1554.3" y1="0" x2="1554.3" y2="179" stroke="rgba(20,23,27,.10)"/><text x="1558.3" y="195" class="tick">6:00</text><text x="0" y="17" class="run-row">Chirp 3</text><rect x="250.0" y="3" width="327.2" height="19" rx="4" fill="var(--dub)" opacity="1"/><text x="587.2" y="17" class="run-l" fill="var(--muted)" text-anchor="start">314 words</text><text x="0" y="42" class="run-row">Cloud Run GPU</text><rect x="250.0" y="28" width="502.7" height="19" rx="4" fill="var(--ink)" opacity="1"/><text x="260.0" y="42" class="run-l" fill="#fff" text-anchor="start">voice / music</text><text x="0" y="67" class="run-row">Gemini 4 watches</text><rect x="578.2" y="53" width="168.1" height="19" rx="4" fill="var(--dub)" opacity="0.55"/><text x="756.4" y="67" class="run-l" fill="var(--muted)" text-anchor="start">20 thoughts</text><text x="0" y="92" class="run-row">Voices cast</text><rect x="747.4" y="78" width="93.9" height="19" rx="4" fill="var(--dub)" opacity="0.55"/><text x="851.3" y="92" class="run-l" fill="var(--muted)" text-anchor="start">voices</text><text x="0" y="117" class="run-row">Translate × 7</text><rect x="842.3" y="103" width="148.7" height="19" rx="4" fill="var(--dub)" opacity="0.55"/><text x="1001.0" y="117" class="run-l" fill="var(--muted)" text-anchor="start">7 languages</text><text x="0" y="142" class="run-row">Speak · measure · rewrite</text><rect x="992.0" y="128" width="372.1" height="19" rx="4" fill="var(--dub)" opacity="1"/><text x="982.0" y="142" class="run-l" fill="var(--muted)" text-anchor="end">Gemini TTS · 3.5 min</text><text x="0" y="167" class="run-row">Mix × 7</text><rect x="1365.0" y="153" width="300.2" height="19" rx="4" fill="var(--fit)" opacity="1"/><text x="1355.0" y="167" class="run-l" fill="var(--muted)" text-anchor="end">files</text><path d="M1169.5,-2 l8,181 M1181.5,-2 l8,181" stroke="var(--bg)" stroke-width="7"/><line x1="1670.0" y1="0" x2="1670.0" y2="179" stroke="var(--fit)" stroke-width="3"/></svg>
+  <div class="run-sum"><span><b>8:05</b> start to finish</span><span><b>6:18</b> after download</span><span><b>7 / 7</b> languages ready</span></div>
 </div>
 <p class="fn">Operations: Secret Manager · Artifact Registry · Cloud Build · GitHub Actions → Workload Identity (keyless deploys) · hedged Gemini calls · consent voice check (ECAPA).</p></div>
   </div>
@@ -745,7 +761,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <header class="top"><span class="eb">Snapshots of the prototype</span><span class="pg"><b>VibeRick Dub</b> · 13 / 17</span></header>
   <div class="body">
 <h2>The working product, live on Firebase and Cloud Run.</h2>
-<div class="snaps">
+<div class="snaps snaps4">
   <figure class="sn a"><img src="assets/landing.png" alt=""><figcaption>Landing: one video, switched between seven languages in Jaeho's own voice.</figcaption></figure>
   <figure class="sn b"><img src="assets/form.png" alt=""><figcaption>Paste a link or drop a file, then pick languages.</figcaption></figure>
   <figure class="sn c"><img src="assets/run.png" alt=""><figcaption>The agent's real run, as logged to Firestore: every rewrite, every language.</figcaption></figure>
@@ -781,7 +797,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   </div>
 </div>
 <div class="k" style="margin-top:34px">Against the others · how much of the speaker's talking time the dub is silent · lower is better</div>
-<div class="gbars"><div class="gb pro"><div class="gb-n">A top creator's uploaded professional dubs<small>2 language pairs</small></div><div class="gb-bar"><i style="width:16.0%"></i></div><b>4%</b></div><div class="gb yt"><div class="gb-n">YouTube auto-dub<small>NASA videos · 10 pairs · range 10–29%</small></div><div class="gb-bar"><i style="width:80.0%"></i></div><b>20%</b></div><div class="gb old"><div class="gb-n">VibeRick Dub, previous engine<small>11 pairs · range 16–29%</small></div><div class="gb-bar"><i style="width:92.0%"></i></div><b>23%</b></div><div class="gb us"><div class="gb-n">VibeRick Dub, Gemini 4 engine<small>14 pairs · range 2–13%</small></div><div class="gb-bar"><i style="width:32.0%"></i></div><b>8%</b></div></div>
+<div class="gbars"><div class="gb pro"><div class="gb-n">Professional human dubs<small>a top creator's uploaded dubs · 2 language pairs</small></div><div class="gb-bar"><i style="width:16.0%"></i></div><b>4%</b></div><div class="gb yt"><div class="gb-n">YouTube auto-dub<small>NASA videos · 10 pairs · range 10–29%</small></div><div class="gb-bar"><i style="width:80.0%"></i></div><b>20%</b></div><div class="gb us"><div class="gb-n">VibeRick Dub · Gemini agent<small>first run · 14 pairs · range 2–13%</small></div><div class="gb-bar"><i style="width:32.0%"></i></div><b>8%</b></div></div><div class="gvs"><div><b>2.5×</b> less silence than YouTube auto-dub</div><div><b>4 pts</b> from professional human dubs, in minutes, not days</div><div><b>2–13%</b> our range: our best pair beats the pro average</div></div>
 <div class="bench-cards">
   <div><b>~4 min</b><span>a 2:23 news clip into 4 languages, start to finish (real Cloud Run job)</span></div>
   <div><b>8:05</b><span>a 3-minute video into 7 languages, start to finish</span></div>
@@ -797,12 +813,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <header class="top"><span class="eb">Additional details · future development</span><span class="pg"><b>VibeRick Dub</b> · 15 / 17</span></header>
   <div class="body">
 <h2>Next: from one video to a channel.</h2>
-<div class="road road6"><div class="rd "><i>01</i><b>Connect your channel</b><p>Sign in with YouTube: new uploads dub themselves, and each language's audio track goes straight onto the video.</p></div><div class="rd "><i>02</i><b>Voice enrollment, self-serve</b><p>Record the consent statement in the studio; the voice lock is ready in minutes, no manual setup.</p></div><div class="rd "><i>03</i><b>Creator memory</b><p>Names, glossary, tone and every past edit remembered per channel, so each video starts where the last one ended.</p></div><div class="rd "><i>04</i><b>Workflow settings</b><p>Per creator: default languages, review before publishing or fully automatic, a voice per recurring speaker, pace.</p></div><div class="rd exp"><i>05</i><b>Lip-sync, experimental</b><p>Tried with Gemini Omni: the output was hard to steer. Next: lip-sync models on Cloud Run GPU. Slower and costlier, worth it for on-camera creators.</p></div><div class="rd "><i>06</i><b>Long videos, more languages</b><p>Chunked transcription with speakers linked across chunks; add a language only after its timing checks pass.</p></div></div>
-<div class="ops">
-  <div class="k">Scaling and operations</div>
-  <div class="opsr"><div><i class="on"></i><b>Cloud Run Jobs</b><span>one independent worker per video</span></div><div><i class="on"></i><b>Quota controls</b><span>parallel jobs and per-key speech pacing</span></div><div><i class="on"></i><b>Consent management</b><span>verified speaker permissions</span></div><div><i class="next"></i><b>Cost tracking</b><span>cost per dubbed minute, per job</span></div></div>
-  <div class="legend"><i class="on"></i>in place <i class="next"></i>next</div>
-</div>
+<div class="fut3"><div class="fu "><img src="assets/landing.png" alt=""><i>01</i><b>Connect your channel</b><p>Sign in with YouTube and enrol your voice in the studio: new uploads dub themselves, and each language's track goes straight onto the video.</p></div><div class="fu "><img src="assets/studio.png" alt=""><i>02</i><b>Creator memory &amp; settings</b><p>Names, glossary, tone and every past edit remembered per channel. Default languages, review or fully automatic, a voice per recurring speaker.</p></div><div class="fu exp"><img src="assets/fut-lipsync.jpg" alt=""><i>03</i><b>Lip-sync</b><p>Tried with Gemini Omni: hard to steer. Next: lip-sync models on Cloud Run GPU. Slower and costlier, worth it for on-camera creators.</p></div></div>
 </div>
   </div>
   <div class="tfoot"></div>

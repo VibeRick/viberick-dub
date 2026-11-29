@@ -14,7 +14,7 @@ from pathlib import Path
 import qrcode, qrcode.image.svg
 
 HERE = Path(__file__).resolve().parent
-FILM = Path.home() / "Code/hackathons/ai-builder-cup-2026/viberick-dub-gpu/demo/remotion/src/film9"  # film v9 data: dev branch, demo/remotion/src/film9
+FILM = HERE.parent / "viberick-dub-gpu/demo/remotion/src/film9"
 LINKS = {  # (8) update video + product last, after film v9 and the live cutover
     "github": "https://github.com/VibeRick/viberick-dub",
     "video": "https://youtu.be/SF0wdKN7E1k",
@@ -92,23 +92,30 @@ RUN = [  # (start s, end s, row label, bar label, colour) from the job's Firesto
     (52.2, 79.1, "Gemini 4 watches", "20 thoughts", "ai"),
     (79.1, 94.2, "Voices cast", "voices", "ai"),
     (94.2, 118.0, "Translate × 7", "7 languages", "ai"),
-    (118.0, 329.9, "Speak · measure · rewrite", "Gemini TTS · 306 takes", "tts"),
+    (118.0, 329.9, "Speak · measure · rewrite", "Gemini TTS · 3.5 min", "tts"),
     (329.9, 377.8, "Mix × 7", "files", "gcs"),
 ]
 
 
+TA, TB, K = 118.0, 329.9, 0.28  # TTS span drawn at 28% scale (axis break)
+
+
+def tmap(t):
+    return t if t <= TA else (TA + (t - TA) * K if t <= TB else TA + (TB - TA) * K + (t - TB))
+
+
 def run_timeline(W=1680, LW=250, RH=25):
-    T, X0 = 378.4, LW
+    T, X0 = tmap(378.4), LW
     px = (W - LW - 10) / T
     H = len(RUN) * RH + 26
     cols = {"ai": "var(--dub)", "gpu": "var(--ink)", "tts": "var(--dub)", "gcs": "var(--fit)"}
     out = [f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" class="runline">']
-    for m in range(0, 7):
-        x = X0 + m * 60 * px
+    for m in (0, 1, 6):
+        x = X0 + tmap(m * 60) * px
         out.append(f'<line x1="{x:.1f}" y1="0" x2="{x:.1f}" y2="{H-22}" stroke="rgba(20,23,27,.10)"/><text x="{x+4:.1f}" y="{H-6}" class="tick">{m}:00</text>')
     for i, (a, b, row, lab, c) in enumerate(RUN):
         y = i * RH
-        x, w = X0 + a * px, max(6, (b - a) * px - 1)
+        x, w = X0 + tmap(a) * px, max(6, (tmap(b) - tmap(a)) * px - 1)
         out.append(f'<text x="0" y="{y+17}" class="run-row">{e(row)}</text>')
         out.append(f'<rect x="{x:.1f}" y="{y+3}" width="{w:.1f}" height="{RH-6}" rx="4" fill="{cols[c]}" opacity="{0.55 if c=="ai" and row!="Chirp 3" else 1}"/>')
         if w >= 420:
@@ -118,6 +125,8 @@ def run_timeline(W=1680, LW=250, RH=25):
         else:
             tx, fill, anc = x - 10, "var(--muted)", "end"
         out.append(f'<text x="{tx:.1f}" y="{y+17}" class="run-l" fill="{fill}" text-anchor="{anc}">{e(lab)}</text>')
+    bx = X0 + tmap((TA + TB) / 2) * px
+    out.append(f'<path d="M{bx-9:.1f},-2 l8,{H-20} M{bx+3:.1f},-2 l8,{H-20}" stroke="var(--bg)" stroke-width="7"/>')
     xe = X0 + T * px
     out.append(f'<line x1="{xe:.1f}" y1="0" x2="{xe:.1f}" y2="{H-22}" stroke="var(--fit)" stroke-width="3"/>')
     out.append("</svg>")
@@ -203,13 +212,13 @@ slide("Brief about the idea", f'''
 </div>
 <table class="bcmp"><thead><tr><th></th><th>Dubbing studio</th><th>YouTube auto-dub</th><th class="us">VibeRick Dub</th></tr></thead><tbody>
   <tr><th>Price</th><td>$20–60 a minute, per language</td><td>Free, for eligible creators</td><td class="us"><b>$0.20</b> a minute, proposed</td></tr>
-  <tr><th>Time</th><td>Days</td><td>Minutes</td><td class="us"><b>Minutes</b></td></tr>
+  <tr><th>Time</th><td>Days</td><td>Hours, whenever YouTube schedules it</td><td class="us"><b>Minutes</b></td></tr>
   <tr><th>Timing</th><td>Synced by hand</td><td>Speeds the voice up when you talk fast</td><td class="us"><b>Every line measured</b> against the speaker's seconds</td></tr>
 </tbody></table>''')
 
 # 3 · opportunities: why it matters
 slide("Opportunities · market", f'''
-<h2>Market opportunity:<br>every creator who speaks one language.</h2>
+<h2>Market opportunity:<br>every creator.</h2>
 <p class="sub3">Build in JAPAC, build for the world: a creator in Seoul, Chennai or Kuala Lumpur speaks one language; their audience speaks 125.</p>
 <div class="stats3">
   <div class="stat"><small>Growing market</small><b>$2.56B</b><p>AI dubbing tools by 2030, from $1.15B in 2025: 17.3% a year.</p><cite>The Business Research Company, 2026 (forecast)</cite></div>
@@ -349,7 +358,7 @@ flow_svg = f'''<svg class="flow-svg" viewBox="0 0 1680 740" width="1680" height=
 </svg>'''
 slide("Process flow diagram", f'''
 <h2>It doesn't leave a line until the line fits.</h2>
-<p class="sub3 iso">Dubbing's core timing metric is <b>isochrony</b>: the dub speaks while the speaker speaks, with no gaps and no overlap <cite>(Brannon et al., TACL 2023)</cite>. Gemini optimizes it line by line: silence while the speaker talks <b>23% → 8%</b> (previous engine → now; YouTube auto-dub 20%); this line's first take <b>62% → 95%</b> of the speaker's time.</p>
+<p class="sub3 iso">Dubbing's core timing metric is <b>isochrony</b>: the dub speaks while the speaker speaks, with no gaps and no overlap <cite>(Brannon et al., TACL 2023)</cite>. Gemini optimizes it line by line: silence while the speaker talks <b>8%</b>, near professional dubs (4%) and well under YouTube auto-dub (20%); this line's first take <b>62% → 95%</b> of the speaker's time.</p>
 <div class="flow">
   <div class="loop-panel"></div>
   <div class="fl-k" style="left:0;top:8px">Creator · in</div>
@@ -427,9 +436,9 @@ slide("Architecture diagram of the proposed solution", f'''
   {arch_svg}{arch_boxes}
 </div>
 <div class="runbox">
-  <div class="k">The same run, minute by minute · 3-minute video → 7 languages</div>
+  <div class="k">The same run · 3-minute video → 7 languages · speech span drawn compressed</div>
   {run_timeline()}
-  <div class="run-sum"><span><b>8:05</b> start to finish</span><span><b>306</b> takes measured</span><span><b>7 / 7</b> languages ready</span></div>
+  <div class="run-sum"><span><b>8:05</b> start to finish</span><span><b>6:18</b> after download</span><span><b>7 / 7</b> languages ready</span></div>
 </div>
 <p class="fn">Operations: Secret Manager · Artifact Registry · Cloud Build · GitHub Actions → Workload Identity (keyless deploys) · hedged Gemini calls · consent voice check (ECAPA).</p>''', "s-arch")
 
@@ -482,7 +491,7 @@ slide("Estimated implementation cost", f'''
 # 12 · snapshots
 slide("Snapshots of the prototype", f'''
 <h2>The working product, live on Firebase and Cloud Run.</h2>
-<div class="snaps">
+<div class="snaps snaps4">
   <figure class="sn a"><img src="assets/landing.png" alt=""><figcaption>Landing: one video, switched between seven languages in Jaeho's own voice.</figcaption></figure>
   <figure class="sn b"><img src="assets/form.png" alt=""><figcaption>Paste a link or drop a file, then pick languages.</figcaption></figure>
   <figure class="sn c"><img src="assets/run.png" alt=""><figcaption>The agent's real run, as logged to Firestore: every rewrite, every language.</figcaption></figure>
@@ -500,7 +509,7 @@ slide("Prototype performance report / benchmarking", f'''
   </div>
 </div>
 <div class="k" style="margin-top:34px">Against the others · how much of the speaker's talking time the dub is silent · lower is better</div>
-<div class="gbars"><div class="gb pro"><div class="gb-n">A top creator's uploaded professional dubs<small>2 language pairs</small></div><div class="gb-bar"><i style="width:16.0%"></i></div><b>4%</b></div><div class="gb yt"><div class="gb-n">YouTube auto-dub<small>NASA videos · 10 pairs · range 10–29%</small></div><div class="gb-bar"><i style="width:80.0%"></i></div><b>20%</b></div><div class="gb old"><div class="gb-n">VibeRick Dub, previous engine<small>11 pairs · range 16–29%</small></div><div class="gb-bar"><i style="width:92.0%"></i></div><b>23%</b></div><div class="gb us"><div class="gb-n">VibeRick Dub, Gemini 4 engine<small>14 pairs · range 2–13%</small></div><div class="gb-bar"><i style="width:32.0%"></i></div><b>8%</b></div></div>
+<div class="gbars"><div class="gb pro"><div class="gb-n">Professional human dubs<small>a top creator's uploaded dubs · 2 language pairs</small></div><div class="gb-bar"><i style="width:16.0%"></i></div><b>4%</b></div><div class="gb yt"><div class="gb-n">YouTube auto-dub<small>NASA videos · 10 pairs · range 10–29%</small></div><div class="gb-bar"><i style="width:80.0%"></i></div><b>20%</b></div><div class="gb us"><div class="gb-n">VibeRick Dub · Gemini agent<small>first run · 14 pairs · range 2–13%</small></div><div class="gb-bar"><i style="width:32.0%"></i></div><b>8%</b></div></div><div class="gvs"><div><b>2.5×</b> less silence than YouTube auto-dub</div><div><b>4 pts</b> from professional human dubs, in minutes, not days</div><div><b>2–13%</b> our range: our best pair beats the pro average</div></div>
 <div class="bench-cards">
   <div><b>~4 min</b><span>a 2:23 news clip into 4 languages, start to finish (real Cloud Run job)</span></div>
   <div><b>8:05</b><span>a 3-minute video into 7 languages, start to finish</span></div>
@@ -513,12 +522,7 @@ slide("Prototype performance report / benchmarking", f'''
 # 15 · future
 slide("Additional details · future development", f'''
 <h2>Next: from one video to a channel.</h2>
-<div class="road road6"><div class="rd "><i>01</i><b>Connect your channel</b><p>Sign in with YouTube: new uploads dub themselves, and each language's audio track goes straight onto the video.</p></div><div class="rd "><i>02</i><b>Voice enrollment, self-serve</b><p>Record the consent statement in the studio; the voice lock is ready in minutes, no manual setup.</p></div><div class="rd "><i>03</i><b>Creator memory</b><p>Names, glossary, tone and every past edit remembered per channel, so each video starts where the last one ended.</p></div><div class="rd "><i>04</i><b>Workflow settings</b><p>Per creator: default languages, review before publishing or fully automatic, a voice per recurring speaker, pace.</p></div><div class="rd exp"><i>05</i><b>Lip-sync, experimental</b><p>Tried with Gemini Omni: the output was hard to steer. Next: lip-sync models on Cloud Run GPU. Slower and costlier, worth it for on-camera creators.</p></div><div class="rd "><i>06</i><b>Long videos, more languages</b><p>Chunked transcription with speakers linked across chunks; add a language only after its timing checks pass.</p></div></div>
-<div class="ops">
-  <div class="k">Scaling and operations</div>
-  <div class="opsr">{''.join(f'<div><i class="{c}"></i><b>{a}</b><span>{b}</span></div>' for a,b,c in [("Cloud Run Jobs","one independent worker per video","on"),("Quota controls","parallel jobs and per-key speech pacing","on"),("Consent management","verified speaker permissions","on"),("Cost tracking","cost per dubbed minute, per job","next")])}</div>
-  <div class="legend"><i class="on"></i>in place <i class="next"></i>next</div>
-</div>
+<div class="fut3"><div class="fu "><img src="assets/landing.png" alt=""><i>01</i><b>Connect your channel</b><p>Sign in with YouTube and enrol your voice in the studio: new uploads dub themselves, and each language's track goes straight onto the video.</p></div><div class="fu "><img src="assets/studio.png" alt=""><i>02</i><b>Creator memory &amp; settings</b><p>Names, glossary, tone and every past edit remembered per channel. Default languages, review or fully automatic, a voice per recurring speaker.</p></div><div class="fu exp"><img src="assets/fut-lipsync.jpg" alt=""><i>03</i><b>Lip-sync</b><p>Tried with Gemini Omni: hard to steer. Next: lip-sync models on Cloud Run GPU. Slower and costlier, worth it for on-camera creators.</p></div></div>
 ''')
 
 # 16 · links
