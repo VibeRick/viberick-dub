@@ -125,7 +125,7 @@ def run_timeline(W=1680, LW=250, RH=25):
 
 
 # per-language results of the same job (studio + Firestore log)
-LANGS = [("Bahasa Melayu", 98, 20), ("中文", 98, 20), ("Español", 98, 18), ("தமிழ்", 96, 16), ("हिन्दी", 96, 17), ("English", 94, 16), ("日本語", 94, 15)]
+LANGS = [("Bahasa Melayu", 98, 20), ("中文", 98, 20), ("Español", 98, 19), ("தமிழ்", 96, 17), ("हिन्दी", 96, 18), ("English", 94, 16), ("日本語", 94, 15)]
 
 
 def lang_bars():
@@ -345,7 +345,7 @@ slide("Wireframes / mock diagrams · the real studio", f'''
 <div class="studio">
   <div class="shot"><img src="assets/studio.png" alt="VibeRick Dub studio"></div>
   <ol class="callouts">
-    <li><b>122 / 140</b> lines on time, all seven languages · <b>8:05</b> start to finish</li>
+    <li><b>125 / 140</b> lines on time, all seven languages · <b>8:05</b> start to finish</li>
     <li>Press <kbd>O</kbd> to flip between the original and the dub at the same moment</li>
     <li>Every line: the dub, the source, and “Retimed” where the agent rewrote it</li>
     <li>Timeline of every language against the original; click a block to open it</li>
@@ -442,7 +442,7 @@ slide("Snapshots of the prototype", f'''
   <figure class="sn a"><img src="assets/landing.png" alt=""><figcaption>Landing: one video, switched between seven languages in Jaeho's own voice.</figcaption></figure>
   <figure class="sn b"><img src="assets/form.png" alt=""><figcaption>Paste a link or drop a file, then pick languages.</figcaption></figure>
   <figure class="sn c"><img src="assets/run.png" alt=""><figcaption>The agent's real run, as logged to Firestore: every rewrite, every language.</figcaption></figure>
-  <figure class="sn d"><img src="assets/studio.png" alt=""><figcaption>Studio: 122 of 140 lines on time; every line shows what the agent changed.</figcaption></figure>
+  <figure class="sn d"><img src="assets/studio.png" alt=""><figcaption>Studio: 125 of 140 lines on time; every line shows what the agent changed.</figcaption></figure>
 </div>''')
 
 # 13 · benchmark
