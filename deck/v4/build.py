@@ -232,7 +232,7 @@ slide("Opportunities · how it is different · USP", f'''
 # 5 · features (film order)
 feats = [
     ("Understands the video", "Chirp 3 times every word. Gemini 4 watches the video, groups words into whole thoughts and fixes names from the screen."),
-    ("Cultural context, per language", "How formal to be, and what a viewer there wouldn't get. “국내에서” becomes “in Korea”, not “in the country”."),
+    ("Cultural context, per language", "How formal to be, and what a viewer there wouldn't get. “국내에서” becomes “in Korea”, not “in this country”."),
     ("Casts the voices", "Speech recognition heard three speakers; Gemini saw two people and gave each a matching voice and tone."),
     ("Speaks in your voice", "Gemini TTS voice replication for the consenting creator, with a voice direction for every line."),
     ("Measures and rewrites", "Every take is timed against the speaker's line. A miss goes back to Gemini with the seconds it is missing."),
@@ -259,7 +259,7 @@ slide("List of features offered by the solution · in depth", f'''
   <div class="und-col wide">
     <div class="k">2 · A cultural note per language, by Gemini</div>
     <div class="notes">{note_card("en","English","en")}{note_card("zh","中文","zh")}{note_card("hi","हिन्दी","hi")}</div>
-    <div class="says">He says “국내에서” → <s>“domestically”</s> → <b class="blue">“in Korea”</b><span>Word for word in Hindi, “across the country” would sound like India.</span></div>
+    <div class="says">He says “국내에서” → <s>“in this country”</s> → <b class="blue">“in Korea”</b><span>Word for word in Hindi, “across the country” would sound like India.</span></div>
   </div>
   <div class="und-col">
     <div class="k">3 · Gemini watches, and casts the voices</div>
@@ -284,18 +284,26 @@ def arrow(pts, col="var(--ink)", dash=False):
     return f'<path d="{d}" fill="none" stroke="{col}" stroke-width="2.5"{da} marker-end="url(#{mk})"/>'
 
 
-grid = film["loop"]["grid"]
-gl = list(grid.items())
-mini = []
-for r, (lang, cells) in enumerate(gl):
-    y = 572 + r * 26
-    mini.append(f'<text x="690" y="{y+15}" class="g-l">{e(lang)}</text>')
-    for c, cell in enumerate(cells):
-        mini.append(f'<rect x="{770+c*20}" y="{y}" width="17" height="19" rx="3" fill="var(--fit)" opacity="{0.55+0.45*min(1,cell["fill"])}"/>')
-nlines = sum(len(v) for v in grid.values())
+pace = film["loop"]["pace"]
+ln = film["loop"]["line"]
+T0, T1, X0, X1 = 4.5, 10.5, 830, 1450
+tx = lambda t: X0 + (t - T0) / (T1 - T0) * (X1 - X0)
+mini = [f'<rect x="{tx(ln["lo"]):.1f}" y="562" width="{tx(ln["hi"])-tx(ln["lo"]):.1f}" height="134" fill="var(--fit)" opacity=".13"/>',
+        f'<line x1="{tx(ln["goal"]):.1f}" x2="{tx(ln["goal"]):.1f}" y1="562" y2="696" stroke="var(--ink)" stroke-dasharray="3 4"/>']
+for t in (5, 6, 7, 8, 9, 10):
+    mini.append(f'<text x="{tx(t):.1f}" y="711" class="g-t" text-anchor="middle">{t} s</text>')
+for r, pc in enumerate(pace):
+    y = 572 + r * 19
+    mini.append(f'<text x="690" y="{y+5}" class="g-l">{e(pc["lang"])}</text>')
+    pts = pc["takes"] + [pc["placed"]]
+    mini.append(f'<line x1="{tx(pts[0]):.1f}" x2="{tx(pc["placed"]):.1f}" y1="{y}" y2="{y}" stroke="var(--rule)" stroke-width="2"/>')
+    for t in pc["takes"]:
+        mini.append(f'<circle cx="{tx(t):.1f}" cy="{y}" r="5" fill="var(--miss)" opacity=".85"/>')
+    mini.append(f'<circle cx="{tx(pc["placed"]):.1f}" cy="{y}" r="7" fill="var(--fit)"/>')
+    mini.append(f'<text x="1480" y="{y+5}" class="g-v">{len(pc["takes"])} takes → <tspan fill="var(--fit)">{pc["placed"]:.1f} s</tspan></text>')
 markers = "".join(f'<marker id="{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>'
                   for k, c in [("ai", "var(--ink)"), ("af", "var(--fit)"), ("am", "var(--miss)"), ("au", "var(--muted)")])
-flow_svg = f'''<svg class="flow-svg" viewBox="0 0 1680 720" width="1680" height="720">
+flow_svg = f'''<svg class="flow-svg" viewBox="0 0 1680 740" width="1680" height="740">
   {arrow([(115,128),(115,168)])}
   {arrow([(230,214),(258,214),(258,100),(288,100)])}
   {arrow([(440,166),(440,206)])}
@@ -310,7 +318,7 @@ flow_svg = f'''<svg class="flow-svg" viewBox="0 0 1680 720" width="1680" height=
   <text x="1052" y="332" class="lbl" fill="var(--fit)">yes</text>
   <text x="900" y="266" class="lbl" fill="var(--miss)">no</text>
   {''.join(mini)}
-  <text x="690" y="556" class="g-h">EVERY LINE, EVERY LANGUAGE, IN PARALLEL · {nlines} / {nlines} LINES READY</text>
+  <text x="690" y="552" class="g-h">THE SAME LINE IN ALL 7 LANGUAGES · <tspan fill="var(--miss)">●</tspan> TAKES · <tspan fill="var(--fit)">●</tspan> KEPT, INSIDE {ln["lo"]:.1f}–{ln["hi"]:.1f} S</text>
 </svg>'''
 slide("Process flow diagram", f'''
 <h2>It doesn't leave a line until the line fits.</h2>
@@ -331,7 +339,7 @@ slide("Process flow diagram", f'''
   <div class="fb pill" style="left:960px;top:248px;width:160px;height:56px">Fits?</div>
   {bx(680,228,200,96,"","Rewrite","Gemini, told the seconds it is missing","miss")}
   {bx(940,346,200,92,"","Keep","at the speaker's moment","fit")}
-  <div class="loop-note" style="left:680px;top:456px">Up to two rewrites. Still off → the closest take is kept, then a final tempo nudge of at most ±10%.</div>
+  <div class="loop-note" style="left:680px;top:456px">Paced or rewritten, up to three rewrites. The kept take is then set to the target with a pace change of at most 10%.</div>
   {flow_svg}
   <div class="trace">
     <div class="k">One real line · Korean → English<br>the speaker took {loop["goal"]:.1f} s</div>

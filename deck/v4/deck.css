@@ -152,6 +152,8 @@ kbd{font-family:var(--mono);border:1.5px solid var(--rule2);border-radius:6px;pa
 .fb.fit{border-color:var(--fit);background:#eef7f2}.fb.fit b{color:var(--fit)}
 .loop-note{position:absolute;width:460px;font-size:17px;color:var(--muted);line-height:1.4;z-index:3}
 .g-l{font-size:15px;fill:var(--ink)}
+.g-t{font:13px "IBM Plex Mono",monospace;fill:var(--muted)}
+.g-v{font:14px "IBM Plex Mono",monospace;fill:var(--ink)}
 .g-h{font-family:var(--mono);font-size:13.5px;fill:var(--muted);letter-spacing:.04em}
 .lbl{font-family:var(--mono);font-size:15px}
 .trace{position:absolute;left:1190px;top:30px;width:460px;z-index:3}
