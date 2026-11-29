@@ -351,6 +351,12 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .pervid{flex-wrap:wrap;row-gap:6px}
 .pervid s{font-size:34px;color:var(--ink);font-weight:600}
 .pervid b{font-size:40px;font-weight:600}
+
+.road6{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 30px;margin-top:44px}
+.road6 .rd b{font-size:27px;margin-top:10px}
+.road6 .rd p{font-size:19px;margin-top:6px}
+.road6 .rd.exp{border-top-style:dashed}
+.road6 ~ .ops{margin-top:34px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fit)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--miss)"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs></svg><main id="deck"><section class="slide s-cover" id="s1">
 <img class="cv-hero" src="assets/tpl-cover.png" alt="Google Cloud · H2S · AI Builder Cup">
@@ -688,9 +694,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <header class="top"><span class="eb">Additional details · future development</span><span class="pg"><b>VibeRick Dub</b> · 14 / 16</span></header>
   <div class="body">
 <h2>Next: from one video to a channel.</h2>
-<div class="road">
-  <div class="rd"><i>01</i><b>Publish to YouTube</b><p>Push each language's audio track straight to the video's multi-language audio.</p></div><div class="rd"><i>02</i><b>Channel glossaries</b><p>Names and terms the creator approved, remembered across every video.</p></div><div class="rd"><i>03</i><b>Long videos</b><p>Chunked transcription, speakers linked across chunks, dubbing workers in parallel.</p></div><div class="rd"><i>04</i><b>More languages, verified</b><p>Add a language to the list only after its timing and quality checks pass.</p></div>
-</div>
+<div class="road road6"><div class="rd "><i>01</i><b>Connect your channel</b><p>Sign in with YouTube: new uploads dub themselves, and each language's audio track goes straight onto the video.</p></div><div class="rd "><i>02</i><b>Voice enrollment, self-serve</b><p>Record the consent statement in the studio; the voice lock is ready in minutes, no manual setup.</p></div><div class="rd "><i>03</i><b>Creator memory</b><p>Names, glossary, tone and every past edit remembered per channel, so each video starts where the last one ended.</p></div><div class="rd "><i>04</i><b>Workflow settings</b><p>Per creator: default languages, review before publishing or fully automatic, a voice per recurring speaker, pace.</p></div><div class="rd exp"><i>05</i><b>Lip-sync, experimental</b><p>Tried with Gemini Omni: the output was hard to steer. Next: lip-sync models on Cloud Run GPU. Slower and costlier, worth it for on-camera creators.</p></div><div class="rd "><i>06</i><b>Long videos, more languages</b><p>Chunked transcription with speakers linked across chunks; add a language only after its timing checks pass.</p></div></div>
 <div class="ops">
   <div class="k">Scaling and operations</div>
   <div class="opsr"><div><i class="on"></i><b>Cloud Run Jobs</b><span>one independent worker per video</span></div><div><i class="on"></i><b>Quota controls</b><span>parallel jobs and per-key speech pacing</span></div><div><i class="on"></i><b>Consent management</b><span>verified speaker permissions</span></div><div><i class="next"></i><b>Cost tracking</b><span>cost per dubbed minute, per job</span></div></div>

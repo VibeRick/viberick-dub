@@ -346,3 +346,9 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .pervid{flex-wrap:wrap;row-gap:6px}
 .pervid s{font-size:34px;color:var(--ink);font-weight:600}
 .pervid b{font-size:40px;font-weight:600}
+
+.road6{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 30px;margin-top:44px}
+.road6 .rd b{font-size:27px;margin-top:10px}
+.road6 .rd p{font-size:19px;margin-top:6px}
+.road6 .rd.exp{border-top-style:dashed}
+.road6 ~ .ops{margin-top:34px}
