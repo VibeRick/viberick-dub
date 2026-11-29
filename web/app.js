@@ -956,6 +956,10 @@ $("#video").addEventListener("error", () => {
 // (more language lanes, a wrapped control row).
 function fitStudio() {
   const st = $("#studio");
+  // On a laptop the caption controls sit in the script header, so the player column keeps its height for the picture.
+  const cc = $(".caption-controls"), wide = st && !st.hidden && st.dataset.phase === "done" && innerWidth >= 1000;
+  if (cc && wide && cc.parentElement !== $(".sheet-tabs")) $(".sheet-tabs").insertBefore(cc, $(".sheet-tabs .only"));
+  if (cc && !wide && cc.parentElement !== $(".player")) $("#caption-display").after(cc);
   if (!st || st.hidden || st.dataset.phase !== "done" || innerWidth < 1000) { st?.style.removeProperty("--vid-w"); return; }
   st.style.removeProperty("--vid-w");
   if (Object.keys(state.lines).length > 4) return;   // many languages: keep a watchable player and let the page scroll
@@ -986,7 +990,7 @@ function renderTimeline() {
   }, (_, i) => `<span style="left:${i/6*100}%">${mmss(d*i/6)}</span>`).join("");
   $("#lanes").innerHTML = ["orig", ...ls].map(l => `<div class="timeline-lane"><div class="lane-name">${esc(l==="orig"?"Original":LANG[l]||l)}<small>${l==="orig"?"Source speech":rows(l).every(timed)?"Measured placement":"Source intervals"}</small></div><div class="lane-slots">${rows(l==="orig"?ls[0]:l).map((r,i)=>{const [a,b]=interval(r,l==="orig");const change=timelineChange(r,l==="orig");const person=speakerFor(r);return `<button class="interval ${l} ${change.className} ${state.selected===i&&state.track===l?"selected":""}" style="${person&&multiSpeaker()?`--speaker:${speakerColor(person.id)};border-top:3px solid var(--speaker);`:""}left:${Math.max(0,a/d*100)}%;width:${Math.max(.2,(Math.min(d,b)-a)/d*100)}%" data-l="${esc(l)}" data-i="${i}" aria-label="${esc(l==="orig"?"Original":LANG[l]||l)} line ${i+1}${person?", "+esc(person.name):""}, ${mmss(a)}${change.label?", "+change.label:""}">${b-a>5&&person&&multiSpeaker()?esc(person.name.split(" ")[0])+" · ":""}${b-a>3?i+1:""}</button>`;}).join("")}<div class="playhead"></div></div></div>`).join("");
   $("#lanes").querySelectorAll("button").forEach(b => b.onclick = () => choose(b.dataset.l, +b.dataset.i));
-  $("#lanes").classList.toggle("many", ls.length > 3); $("#studio").classList.toggle("many", ls.length > 3 && innerWidth >= 1000);
+  $("#lanes").classList.toggle("many", ls.length > 3); $("#studio").classList.toggle("many", ls.length > 3 && innerWidth >= 1000); $("#studio").classList.toggle("lots", ls.length > 4);
   highlight();
   fitSoon();
 }

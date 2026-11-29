@@ -870,3 +870,20 @@ body.dragging .drop { background: var(--s2); }
   .studio[data-phase="done"] #lanes.many .lane-name { font-size: 12px; }
   .studio[data-phase="done"] #lanes.many .interval { font-size: 0; }
 }
+
+/* laptop studio: captions controls in the script header, languages in one scrolling row, captions sized to the picture */
+@media (min-width: 1000px) {
+  .sheet-tabs .caption-controls { margin: 0 0 0 auto; gap: 12px; flex: none; flex-wrap: nowrap; font-size: 12.5px; }
+  .sheet-tabs .caption-controls + .only { margin-left: 14px; }
+  .sheet-tabs .caption-controls select { padding: 3px 6px; }
+  .studio[data-phase="done"] .tracks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .studio[data-phase="done"] .tracks::-webkit-scrollbar { display: none; }
+  .studio[data-phase="done"] .tracks button { flex: none; }
+  .studio[data-phase="done"] .deck { min-width: 0; }
+  .studio[data-phase="done"] .frame { container-type: inline-size; }
+  .studio[data-phase="done"] .caption-overlay { bottom: max(17%, 50px); }
+  .studio[data-phase="done"] .caption-overlay span { font-size: clamp(12px, 3.3cqi, 22px); padding: 3px 9px; }
+  .studio[data-phase="done"] .caption-overlay #ov-source { font-size: clamp(11px, 2.3cqi, 16px); }
+}
+@media (min-width: 1000px) { .studio[data-phase="done"] .fit-now { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+@media (min-width: 1000px) { .studio.lots[data-phase="done"] .tracks { flex-wrap: wrap; overflow: visible; } .studio.lots[data-phase="done"] .deck { flex-wrap: nowrap; } }
