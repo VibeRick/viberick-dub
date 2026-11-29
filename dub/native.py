@@ -307,7 +307,7 @@ def dub(run_dir: Path, us: list[dict], src: str, lang: str, d: Path) -> list[dic
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw(x)), "-af", (f"atempo={tempo}," if tempo != 1 else "")
                         + "afade=t=in:d=0.03,areverse,afade=t=in:d=0.12,areverse", "-ar", str(voice.RATE), "-ac", "1", "-c:a", "pcm_s16le", str(out)], check=True)
         dur = round(voice.duration(out), 2)
-        ok = x["goal"] < MINFIT or x["lo"] - 0.05 <= dur <= x["hi"] + 0.05
+        ok = x["goal"] < MINFIT or 0.90 <= dur / x["goal"] <= 1.12   # the band the studio shows for every line: one definition of "on time"
         rows.append({"id": u["id"], "text": x["tr"], "dur": dur, "slot": u["slot"], "tempo": tempo, "actions": x["acts"], "ok": True,
                      "issue": "" if ok else f"Length {dur:.1f}s for a {x['goal']:.1f}s line.", "heard": "", "fill": round(dur / x["goal"], 3) if x["goal"] else None})
     (d / "native.json").write_text(json.dumps({"pace": pace, "rounds": rounds, "note": d2["note"], "tone": D["tone"]}, ensure_ascii=False, indent=1))
