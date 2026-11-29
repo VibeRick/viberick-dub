@@ -139,7 +139,7 @@ def lang_bars():
 
 def note_card(lang, title, key):
     n = notes[key]
-    c = [x for x in n["culture"] if "국내" in x["what"]][0]
+    c = ([x for x in n["culture"] if "AX" in x["what"]] or [x for x in n["culture"] if "국내" in x["what"]])[0]
     return f'''<div class="note"><div class="note-h">{title}</div>
       <div class="note-k">Tone</div><div class="note-r">{e(n["register"][:150])}…</div>
       <div class="note-k">Wouldn't get</div>
@@ -149,8 +149,8 @@ def note_card(lang, title, key):
 th = film["understand"]["thoughts"]
 words_html = "".join(
     '<div class="thought"><div class="tw">' + "".join(
-        f'<span class="w{" bad" if w["w"]=="파이플릭" else ""}">{e(w["w"])}</span>' for w in ry["words"][t["first"]:t["last"] + 1])
-    + '</div><div class="tt">' + e(t["text"]).replace("바이브릭", "<b>바이브릭</b>") + '</div></div>' for t in th)
+        f'<span class="w{" bad" if w["w"] in ("파이플릭", "클라우드") else ""}">{e(w["w"])}</span>' for w in ry["words"][t["first"]:t["last"] + 1])
+    + '</div><div class="tt">' + e(t["text"]).replace("바이브릭", "<b>바이브릭</b>").replace("클로드", "<b>클로드</b>") + '</div></div>' for t in th)
 
 
 # ---------------------------------------------------------------- slides
@@ -187,7 +187,7 @@ slide("Brief about the idea", f'''
 <h2>Good dubbing takes a team.<br>We give the whole job to <span class="blue">one Gemini agent.</span></h2>
 <div class="team-row">
   {''.join(f'<div class="role"><b>{a}</b><span>{b}</span></div>' for a,b in [("Translator","turns every line into the language"),("Adapter","makes it sound local: idioms, names, politeness"),("Director","fits every line to the speaker's seconds"),("Voice actors","one per speaker, per language"),("Checker","times every take")])}
-  <div class="role-price">$20–60 a minute<br><span>and days, per language</span></div>
+  <div class="role-price"><s>$20–60 a minute</s><span>and days, per language</span></div>
 </div>
 <svg class="merge" viewBox="0 0 1680 90" width="1680" height="90">
   {''.join(f'<path d="M{110+i*268},0 C{110+i*268},50 840,40 840,88" fill="none" stroke="var(--dub)" stroke-width="2.5" opacity=".55"/>' for i in range(5))}
@@ -198,60 +198,63 @@ slide("Brief about the idea", f'''
 </div>
 <div class="brief-foot">
   <div class="io"><b>In</b> a YouTube link or a file · up to 10 of 125 languages</div>
-  <div class="io"><b>Out</b> in minutes: dubbed video, audio track, subtitles</div>
+  <div class="io"><b>Out</b> dubbed video, an audio track for YouTube, subtitles</div>
   <div class="big98"><b>98%</b><span>median line length: each dubbed line takes 98% of the seconds the speaker took</span></div>
-</div>''')
+</div>
+<table class="bcmp"><thead><tr><th></th><th>Dubbing studio</th><th>YouTube auto-dub</th><th class="us">VibeRick Dub</th></tr></thead><tbody>
+  <tr><th>Price</th><td>$20–60 a minute, per language</td><td>Free, for eligible creators</td><td class="us"><b>$0.20</b> a minute, proposed</td></tr>
+  <tr><th>Time</th><td>Days</td><td>Minutes</td><td class="us"><b>Minutes</b>: 3-min video, 7 languages in 8:05</td></tr>
+  <tr><th>Timing</th><td>Synced by hand</td><td>Silent 20% of the time the speaker talks</td><td class="us">Every line measured: silent <b>8%</b></td></tr>
+</tbody></table>''')
 
 # 3 · opportunities: why it matters
 slide("Opportunities", f'''
 <h2>Creators who dub get watched.<br>Doing it well still costs a studio.</h2>
 <p class="sub3">Build in JAPAC, build for the world: a creator in Seoul, Chennai or Kuala Lumpur speaks one language; their audience speaks 125.</p>
 <div class="stats3">
-  <div class="stat"><b>25%+</b><p>of watch time came from viewers in other languages, for creators who added dubbed audio.</p><cite>YouTube Official Blog, 2023</cite></div>
-  <div class="stat"><b>$20–60</b><p>a minute for human dubbing, per language, and days of work.</p><cite>Checksub dubbing price guide</cite></div>
-  <div class="stat"><b>3M+</b><p>creators in the YouTube Partner Program, most speaking one language.</p><cite>YouTube, 2026</cite></div>
-  <div class="stat"><b>6M+</b><p>viewers a day watch 10+ minutes of auto-dubbed video.</p><cite>YouTube, Dec 2025</cite></div>
+  <div class="stat"><small>Growing market</small><b>$2.56B</b><p>AI dubbing tools by 2030, from $1.15B in 2025: 17.3% a year.</p><cite>The Business Research Company, 2026 (forecast)</cite></div>
+  <div class="stat"><small>Creator base</small><b>3M+</b><p>creators in the YouTube Partner Program, most speaking one language.</p><cite>YouTube, 2026</cite></div>
+  <div class="stat"><small>Global demand</small><b>25%+</b><p>of watch time came from viewers in other languages, for creators who added dubbed audio.</p><cite>YouTube Official Blog, 2023</cite></div>
+  <div class="stat"><small>Viewers ready</small><b>6M+</b><p>viewers a day watch 10+ minutes of auto-dubbed video.</p><cite>YouTube, Dec 2025</cite></div>
 </div>
 <div class="quote-row">
   <div class="quote"><small>Free automatic dubbing skips the team. Its own help page says:</small>
     “Dubs may have challenges translating <u>proper nouns, idioms, and jargon</u>.”<cite>YouTube Help, “Use automatic dubbing”</cite></div>
-  <div class="market"><small>AI dubbing tools market</small><b>$1.15B → $2.56B</b><span>2025 → 2030 · 17.3% CAGR</span><cite>The Business Research Company, 2026 (forecast)</cite></div>
   <div class="market rev"><small>If 1.5% of those creators dub</small><b>$10.8M <em>/ year</em></b><span>3M × 1.5% × 100 min a month × $0.20 × 12</span><cite>Illustrative: adoption and usage are hypothetical. 250 min a month → $27M.</cite></div>
 </div>''')
 
 # 4 · how different / USP
 rows = [
-    ("Context", "Gemini watches the video; a cultural note per language", "Translator adapts", "Automatic translation", "Context-aware translation"),
-    ("Timing", "Every line measured against the speaker's seconds and rewritten until it fits", "Editor syncs by hand", "Speeds the voice up when you talk fast", "Pacing tools"),
-    ("Voice", "The creator's own voice, consent-locked; a cast voice per other speaker", "Voice actors", "Automatic voice", "AI voice cloning"),
-    ("Music", "Voice lifted off on a GPU; the original music kept", "Separate mix", "Automatic", "On some platforms"),
-    ("Control", "Studio: every line editable, heard again in the same voice", "Manual corrections", "Review only; no line edits", "Edit and regenerate"),
-    ("Price", "$0.20 / min, proposed", "$20–60 / min", "Free, eligible creators", "Subscription / usage"),
+    ("Understanding", "<b>Gemini watches and listens</b>: video + audio. Fixes the transcript, writes a cultural note per language", "Translator adapts", "Transcript only", "Transcript + translation"),
+    ("Languages", "<b>125</b>", "Where voice talent exists", "Depends on the language pair", "90–175+, by platform"),
+    ("Timing", "<b>Every line measured</b> against the speaker's seconds and rewritten until it fits", "Editor syncs by hand", "Speeds the voice up when you talk fast", "Pacing tools"),
+    ("Voice", "<b>The creator's own voice</b>, directed per line by Gemini TTS: pace, emotion; a matching voice per other speaker", "Voice actors", "Automatic voice", "AI voice cloning"),
+    ("Music", "The original music kept; only the voice changes", "Separate mix", "Automatic", "On some platforms"),
+    ("Control", "Studio: every line editable", "Manual corrections", "Review only; no line edits", "Edit and regenerate"),
+    ("Price", "<b>$0.20 / min</b>, proposed", "$20–60 / min", "Free, eligible creators", "Subscription / usage"),
 ]
 tbl = "".join(f'<tr><th>{r[0]}</th><td class="us">{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td></tr>' for r in rows)
 slide("Opportunities · how it is different · USP", f'''
 <h2>Others translate a transcript.<br>We direct a performance, line by line.</h2>
 <table class="cmp"><thead><tr><th></th><th class="us">VibeRick Dub</th><th>Human dubbing studio</th><th>YouTube auto-dub</th><th>AI dubbing platforms<br><small>Rask · ElevenLabs · CAMB</small></th></tr></thead><tbody>{tbl}</tbody></table>
-<p class="usp"><b>USP</b> The only dub that is measured: each line takes the seconds the speaker took (median 98%), in the speaker's own voice, adapted for the culture.</p>
+<p class="usp"><b>USP</b> Gemini understands the video, audio and picture together, then every line is measured: each takes the seconds the speaker took (median 98%), in the speaker's own voice.</p>
 <p class="fn">Competitor cells describe documented capabilities, not measured quality. Sources: YouTube Help; Rask AI, ElevenLabs, CAMB.AI product pages, Nov 2026. 125 = advertised language options; timing measured in 7 so far.</p>''')
 
 # 5 · features (film order)
 feats = [
-    ("Understands the video", "Chirp 3 times every word. Gemini 4 watches the video, groups words into whole thoughts and fixes names from the screen."),
-    ("Cultural context, per language", "How formal to be, and what a viewer there wouldn't get. “국내에서” becomes “in Korea”, not “in this country”."),
-    ("Casts the voices", "Speech recognition heard three speakers; Gemini saw two people and gave each a matching voice and tone."),
-    ("Speaks in your voice", "Gemini TTS voice replication for the consenting creator, with a voice direction for every line."),
-    ("Measures and rewrites", "Every take is timed against the speaker's line. A miss goes back to Gemini with the seconds it is missing."),
-    ("Every language in parallel", "Each language runs its own loop at the same time, inside one Cloud Run Job per video."),
-    ("Speakers kept apart", "Two hosts, two voices: 46 of 46 lines went to the right speaker on NASA's podcast."),
-    ("The music stays", "The voice is lifted off on a Cloud Run GPU; only the voice changes, the score is untouched."),
-    ("125 languages, as files", "MP4, an M4A track for YouTube's multi-language audio, SRT and VTT subtitles."),
-    ("A studio for the creator", "Every line shows its length against the speaker's. Edit any line and hear it again in the same voice."),
+    ("Watches and listens", "Gemini's audio + video understanding: whole thoughts, who is speaking, names read off the screen."),
+    ("Fixes the transcript", "Chirp heard “클라우드 코드” (Cloud Code); Gemini wrote Claude Code."),
+    ("A cultural note per language", "How formal to be, and what a viewer there wouldn't get."),
+    ("Casts every speaker", "A matching voice and tone for each person on screen."),
+    ("Speaks in your voice", "Gemini TTS, directed line by line: pace and emotion."),
+    ("Measures and rewrites", "Every take timed against the speaker's seconds; a miss is rewritten."),
+    ("Keeps the music", "Only the voice changes; the original score stays."),
+    ("125 languages, as files", "MP4, an audio track for YouTube, SRT and VTT subtitles, plus a studio to edit any line."),
 ]
 fg = "".join(f'<div class="feat"><span class="fn-n">{i+1:02d}</span><b>{a}</b><p>{b}</p></div>' for i, (a, b) in enumerate(feats))
 slide("List of features offered by the solution", f'''
 <h2>Everything a dubbing team does, in one run.</h2>
-<div class="feats">{fg}</div>''')
+<div class="feats feats8">{fg}</div>''')
 
 # 6 · features 2/2: it understands
 slide("List of features offered by the solution · in depth", f'''
@@ -260,12 +263,13 @@ slide("List of features offered by the solution · in depth", f'''
   <div class="und-col">
     <div class="k">1 · Chirp's words → Gemini's whole thoughts</div>
     <div class="words">{words_html}</div>
-    <div class="fix"><s>파이플릭</s> → <b>VibeRick</b><span>Chirp heard a sound; Gemini read the company name off the screen.</span></div>
+    <div class="fix"><s>클라우드 코드</s> “Cloud Code” → <b>Claude Code</b><span>Chirp wrote what it heard; Gemini knew what he meant.</span></div>
+    <div class="fix sm"><s>파이플릭</s> → <b>VibeRick</b><span>Read off the screen.</span></div>
   </div>
   <div class="und-col wide">
     <div class="k">2 · A cultural note per language, by Gemini</div>
     <div class="notes">{note_card("en","English","en")}{note_card("zh","中文","zh")}{note_card("hi","हिन्दी","hi")}</div>
-    <div class="says">He says “국내에서” → <s>“in this country”</s> → <b class="blue">“in Korea”</b><span>Word for word in Hindi, “across the country” would sound like India.</span></div>
+    <div class="says">He says “AX 컨설팅” → <s>“AX consulting”</s> → <b class="blue">“AI transformation consulting”</b><span>Gemini's note: “AX” is Korean business shorthand; viewers abroad wouldn't know it. Likewise “국내” becomes “in Korea”, not “in this country”.</span></div>
   </div>
   <div class="und-col">
     <div class="k">3 · Gemini watches, and casts the voices</div>
@@ -275,7 +279,7 @@ slide("List of features offered by the solution · in depth", f'''
       <div class="tone"><small>Tone, for the whole video</small>{e(cast["tone"])}</div></div></div>
   </div>
 </div>
-<p class="fn">Real Gemini 4 output: Jaeho's Korean tutorial (consented clone) and Team VibeRick's own 23-second intro, one run each. Preset voices for the intro: no consent recording on file.</p>''')
+<p class="fn">Real Gemini 4 output: Jaeho's Korean tutorial and Team VibeRick's own 23-second intro, one run each. Preset voices for the intro: no consent recording on file.</p>''')
 
 # 7 · process flow: the loop. One coordinate system: boxes are HTML at (x, y, w, h); arrows in one SVG on the same grid.
 def bx(x, y, w, h, num, title, sub, cls=""):
@@ -328,6 +332,7 @@ flow_svg = f'''<svg class="flow-svg" viewBox="0 0 1680 740" width="1680" height=
 </svg>'''
 slide("Process flow diagram", f'''
 <h2>It doesn't leave a line until the line fits.</h2>
+<p class="sub3 iso">Dubbing's core timing metric is <b>isochrony</b>: the dub speaks while the speaker speaks, with no gaps and no overlap <cite>(Brannon et al., TACL 2023)</cite>. Gemini optimizes it line by line: silence while the speaker talks <b>23% → 8%</b> (previous engine → now; YouTube auto-dub 20%); this line's first take <b>62% → 95%</b> of the speaker's time.</p>
 <div class="flow">
   <div class="loop-panel"></div>
   <div class="fl-k" style="left:0;top:8px">Creator · in</div>
@@ -490,14 +495,7 @@ slide("Additional details · future development", f'''
   <div class="opsr">{''.join(f'<div><i class="{c}"></i><b>{a}</b><span>{b}</span></div>' for a,b,c in [("Cloud Run Jobs","one independent worker per video","on"),("Quota controls","parallel jobs and per-key speech pacing","on"),("Consent management","verified speaker permissions","on"),("Cost tracking","cost per dubbed minute, per job","next")])}</div>
   <div class="legend"><i class="on"></i>in place <i class="next"></i>next</div>
 </div>
-<div class="safe">
-  <div class="k">Voice safety, in place today</div>
-  <div class="safer">
-    <div><b>Your own voice, only with consent</b><span>A recorded consent statement, and the speaker must match it by voice (ECAPA-TDNN, cosine ≥ 0.45; creator 0.84–0.90, others ≤ 0.09).</span></div>
-    <div><b>Everyone else: a preset voice</b><span>No consent on file or an unclear match → a voice Gemini picks while watching the video.</span></div>
-    <div><b>SynthID on every dub</b><span>Gemini TTS marks the audio as AI-generated. Outputs expire after 7 days.</span></div>
-  </div>
-</div>''')
+''')
 
 # 16 · links
 slide("Links", f'''

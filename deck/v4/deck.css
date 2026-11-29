@@ -352,3 +352,38 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .road6 .rd p{font-size:19px;margin-top:6px}
 .road6 .rd.exp{border-top-style:dashed}
 .road6 ~ .ops{margin-top:34px}
+
+/* v10 edits */
+.role-price s{display:block;font-size:24px;font-weight:500}
+.brief-foot{margin-top:46px}
+.bcmp{width:100%;border-collapse:collapse;margin-top:34px;font-size:21px}
+.bcmp th,.bcmp td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--rule);color:var(--muted)}
+.bcmp thead th{font-size:19px;font-weight:600;color:var(--ink);border-bottom:2px solid var(--ink)}
+.bcmp tbody th{font-family:var(--mono);font-size:15px;text-transform:uppercase;letter-spacing:.05em;font-weight:400;width:140px}
+.bcmp .us{background:#fff;color:var(--ink);font-weight:500}
+.bcmp thead .us{background:var(--dub);color:#fff}
+.bcmp .us b{color:var(--dub);font-weight:700}
+.stat small{display:block;font-family:var(--mono);font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
+.cmp td b{font-weight:700}
+.feats8{grid-template-columns:repeat(4,1fr);gap:46px 40px;margin-top:70px}
+.feats8 .feat{background:none;border:none;border-top:3px solid var(--ink);border-radius:0;padding:20px 0 0;min-height:0}
+.feats8 .feat b{margin-top:14px;font-size:30px}
+.feats8 .feat p{font-size:22px}
+.feats8 .feat:nth-child(5){background:none;border-color:var(--ink)}
+.feats8 .feat:nth-child(5) b{color:var(--ink)}.feats8 .feat:nth-child(5) p{color:var(--muted)}.feats8 .feat:nth-child(5) .fn-n{color:var(--dub)}
+.fix.sm{font-size:24px;margin-top:12px}
+.fix.sm span{display:inline;margin-left:10px;font-size:17px}
+.s-brief .team-row,.team-row{margin-top:34px}
+.brief-foot{margin-top:24px}
+.big98 b{font-size:100px}
+.bcmp{margin-top:22px;font-size:20px}
+.bcmp th,.bcmp td{padding:8px 16px}
+.feats8{margin-top:90px;gap:60px 44px}
+.feats8 .feat b{font-size:34px}
+.feats8 .feat p{font-size:24px}
+
+.fix{font-size:28px}
+.sub3.iso{font-size:23px;margin-top:12px;max-width:1680px;line-height:1.4}
+.sub3.iso b{color:var(--ink)}
+.sub3.iso cite{font-style:normal;color:var(--faint)}
+.sub3.iso + .flow{margin-top:22px}

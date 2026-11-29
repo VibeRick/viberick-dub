@@ -357,6 +357,41 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .road6 .rd p{font-size:19px;margin-top:6px}
 .road6 .rd.exp{border-top-style:dashed}
 .road6 ~ .ops{margin-top:34px}
+
+/* v10 edits */
+.role-price s{display:block;font-size:24px;font-weight:500}
+.brief-foot{margin-top:46px}
+.bcmp{width:100%;border-collapse:collapse;margin-top:34px;font-size:21px}
+.bcmp th,.bcmp td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--rule);color:var(--muted)}
+.bcmp thead th{font-size:19px;font-weight:600;color:var(--ink);border-bottom:2px solid var(--ink)}
+.bcmp tbody th{font-family:var(--mono);font-size:15px;text-transform:uppercase;letter-spacing:.05em;font-weight:400;width:140px}
+.bcmp .us{background:#fff;color:var(--ink);font-weight:500}
+.bcmp thead .us{background:var(--dub);color:#fff}
+.bcmp .us b{color:var(--dub);font-weight:700}
+.stat small{display:block;font-family:var(--mono);font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
+.cmp td b{font-weight:700}
+.feats8{grid-template-columns:repeat(4,1fr);gap:46px 40px;margin-top:70px}
+.feats8 .feat{background:none;border:none;border-top:3px solid var(--ink);border-radius:0;padding:20px 0 0;min-height:0}
+.feats8 .feat b{margin-top:14px;font-size:30px}
+.feats8 .feat p{font-size:22px}
+.feats8 .feat:nth-child(5){background:none;border-color:var(--ink)}
+.feats8 .feat:nth-child(5) b{color:var(--ink)}.feats8 .feat:nth-child(5) p{color:var(--muted)}.feats8 .feat:nth-child(5) .fn-n{color:var(--dub)}
+.fix.sm{font-size:24px;margin-top:12px}
+.fix.sm span{display:inline;margin-left:10px;font-size:17px}
+.s-brief .team-row,.team-row{margin-top:34px}
+.brief-foot{margin-top:24px}
+.big98 b{font-size:100px}
+.bcmp{margin-top:22px;font-size:20px}
+.bcmp th,.bcmp td{padding:8px 16px}
+.feats8{margin-top:90px;gap:60px 44px}
+.feats8 .feat b{font-size:34px}
+.feats8 .feat p{font-size:24px}
+
+.fix{font-size:28px}
+.sub3.iso{font-size:23px;margin-top:12px;max-width:1680px;line-height:1.4}
+.sub3.iso b{color:var(--ink)}
+.sub3.iso cite{font-style:normal;color:var(--faint)}
+.sub3.iso + .flow{margin-top:22px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fit)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--miss)"/></marker><marker id="au" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs></svg><main id="deck"><section class="slide s-cover" id="s1">
 <img class="cv-hero" src="assets/tpl-cover.png" alt="Google Cloud · H2S · AI Builder Cup">
@@ -382,7 +417,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 <h2>Good dubbing takes a team.<br>We give the whole job to <span class="blue">one Gemini agent.</span></h2>
 <div class="team-row">
   <div class="role"><b>Translator</b><span>turns every line into the language</span></div><div class="role"><b>Adapter</b><span>makes it sound local: idioms, names, politeness</span></div><div class="role"><b>Director</b><span>fits every line to the speaker's seconds</span></div><div class="role"><b>Voice actors</b><span>one per speaker, per language</span></div><div class="role"><b>Checker</b><span>times every take</span></div>
-  <div class="role-price">$20–60 a minute<br><span>and days, per language</span></div>
+  <div class="role-price"><s>$20–60 a minute</s><span>and days, per language</span></div>
 </div>
 <svg class="merge" viewBox="0 0 1680 90" width="1680" height="90">
   <path d="M110,0 C110,50 840,40 840,88" fill="none" stroke="var(--dub)" stroke-width="2.5" opacity=".55"/><path d="M378,0 C378,50 840,40 840,88" fill="none" stroke="var(--dub)" stroke-width="2.5" opacity=".55"/><path d="M646,0 C646,50 840,40 840,88" fill="none" stroke="var(--dub)" stroke-width="2.5" opacity=".55"/><path d="M914,0 C914,50 840,40 840,88" fill="none" stroke="var(--dub)" stroke-width="2.5" opacity=".55"/><path d="M1182,0 C1182,50 840,40 840,88" fill="none" stroke="var(--dub)" stroke-width="2.5" opacity=".55"/>
@@ -393,9 +428,14 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 </div>
 <div class="brief-foot">
   <div class="io"><b>In</b> a YouTube link or a file · up to 10 of 125 languages</div>
-  <div class="io"><b>Out</b> in minutes: dubbed video, audio track, subtitles</div>
+  <div class="io"><b>Out</b> dubbed video, an audio track for YouTube, subtitles</div>
   <div class="big98"><b>98%</b><span>median line length: each dubbed line takes 98% of the seconds the speaker took</span></div>
-</div></div>
+</div>
+<table class="bcmp"><thead><tr><th></th><th>Dubbing studio</th><th>YouTube auto-dub</th><th class="us">VibeRick Dub</th></tr></thead><tbody>
+  <tr><th>Price</th><td>$20–60 a minute, per language</td><td>Free, for eligible creators</td><td class="us"><b>$0.20</b> a minute, proposed</td></tr>
+  <tr><th>Time</th><td>Days</td><td>Minutes</td><td class="us"><b>Minutes</b>: 3-min video, 7 languages in 8:05</td></tr>
+  <tr><th>Timing</th><td>Synced by hand</td><td>Silent 20% of the time the speaker talks</td><td class="us">Every line measured: silent <b>8%</b></td></tr>
+</tbody></table></div>
   </div>
   <div class="tfoot"></div>
 </section><section class="slide " id="s3">
@@ -406,15 +446,14 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 <h2>Creators who dub get watched.<br>Doing it well still costs a studio.</h2>
 <p class="sub3">Build in JAPAC, build for the world: a creator in Seoul, Chennai or Kuala Lumpur speaks one language; their audience speaks 125.</p>
 <div class="stats3">
-  <div class="stat"><b>25%+</b><p>of watch time came from viewers in other languages, for creators who added dubbed audio.</p><cite>YouTube Official Blog, 2023</cite></div>
-  <div class="stat"><b>$20–60</b><p>a minute for human dubbing, per language, and days of work.</p><cite>Checksub dubbing price guide</cite></div>
-  <div class="stat"><b>3M+</b><p>creators in the YouTube Partner Program, most speaking one language.</p><cite>YouTube, 2026</cite></div>
-  <div class="stat"><b>6M+</b><p>viewers a day watch 10+ minutes of auto-dubbed video.</p><cite>YouTube, Dec 2025</cite></div>
+  <div class="stat"><small>Growing market</small><b>$2.56B</b><p>AI dubbing tools by 2030, from $1.15B in 2025: 17.3% a year.</p><cite>The Business Research Company, 2026 (forecast)</cite></div>
+  <div class="stat"><small>Creator base</small><b>3M+</b><p>creators in the YouTube Partner Program, most speaking one language.</p><cite>YouTube, 2026</cite></div>
+  <div class="stat"><small>Global demand</small><b>25%+</b><p>of watch time came from viewers in other languages, for creators who added dubbed audio.</p><cite>YouTube Official Blog, 2023</cite></div>
+  <div class="stat"><small>Viewers ready</small><b>6M+</b><p>viewers a day watch 10+ minutes of auto-dubbed video.</p><cite>YouTube, Dec 2025</cite></div>
 </div>
 <div class="quote-row">
   <div class="quote"><small>Free automatic dubbing skips the team. Its own help page says:</small>
     “Dubs may have challenges translating <u>proper nouns, idioms, and jargon</u>.”<cite>YouTube Help, “Use automatic dubbing”</cite></div>
-  <div class="market"><small>AI dubbing tools market</small><b>$1.15B → $2.56B</b><span>2025 → 2030 · 17.3% CAGR</span><cite>The Business Research Company, 2026 (forecast)</cite></div>
   <div class="market rev"><small>If 1.5% of those creators dub</small><b>$10.8M <em>/ year</em></b><span>3M × 1.5% × 100 min a month × $0.20 × 12</span><cite>Illustrative: adoption and usage are hypothetical. 250 min a month → $27M.</cite></div>
 </div></div>
   </div>
@@ -425,8 +464,8 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <header class="top"><span class="eb">Opportunities · how it is different · USP</span><span class="pg"><b>VibeRick Dub</b> · 04 / 16</span></header>
   <div class="body">
 <h2>Others translate a transcript.<br>We direct a performance, line by line.</h2>
-<table class="cmp"><thead><tr><th></th><th class="us">VibeRick Dub</th><th>Human dubbing studio</th><th>YouTube auto-dub</th><th>AI dubbing platforms<br><small>Rask · ElevenLabs · CAMB</small></th></tr></thead><tbody><tr><th>Context</th><td class="us">Gemini watches the video; a cultural note per language</td><td>Translator adapts</td><td>Automatic translation</td><td>Context-aware translation</td></tr><tr><th>Timing</th><td class="us">Every line measured against the speaker's seconds and rewritten until it fits</td><td>Editor syncs by hand</td><td>Speeds the voice up when you talk fast</td><td>Pacing tools</td></tr><tr><th>Voice</th><td class="us">The creator's own voice, consent-locked; a cast voice per other speaker</td><td>Voice actors</td><td>Automatic voice</td><td>AI voice cloning</td></tr><tr><th>Music</th><td class="us">Voice lifted off on a GPU; the original music kept</td><td>Separate mix</td><td>Automatic</td><td>On some platforms</td></tr><tr><th>Control</th><td class="us">Studio: every line editable, heard again in the same voice</td><td>Manual corrections</td><td>Review only; no line edits</td><td>Edit and regenerate</td></tr><tr><th>Price</th><td class="us">$0.20 / min, proposed</td><td>$20–60 / min</td><td>Free, eligible creators</td><td>Subscription / usage</td></tr></tbody></table>
-<p class="usp"><b>USP</b> The only dub that is measured: each line takes the seconds the speaker took (median 98%), in the speaker's own voice, adapted for the culture.</p>
+<table class="cmp"><thead><tr><th></th><th class="us">VibeRick Dub</th><th>Human dubbing studio</th><th>YouTube auto-dub</th><th>AI dubbing platforms<br><small>Rask · ElevenLabs · CAMB</small></th></tr></thead><tbody><tr><th>Understanding</th><td class="us"><b>Gemini watches and listens</b>: video + audio. Fixes the transcript, writes a cultural note per language</td><td>Translator adapts</td><td>Transcript only</td><td>Transcript + translation</td></tr><tr><th>Languages</th><td class="us"><b>125</b></td><td>Where voice talent exists</td><td>Depends on the language pair</td><td>90–175+, by platform</td></tr><tr><th>Timing</th><td class="us"><b>Every line measured</b> against the speaker's seconds and rewritten until it fits</td><td>Editor syncs by hand</td><td>Speeds the voice up when you talk fast</td><td>Pacing tools</td></tr><tr><th>Voice</th><td class="us"><b>The creator's own voice</b>, directed per line by Gemini TTS: pace, emotion; a matching voice per other speaker</td><td>Voice actors</td><td>Automatic voice</td><td>AI voice cloning</td></tr><tr><th>Music</th><td class="us">The original music kept; only the voice changes</td><td>Separate mix</td><td>Automatic</td><td>On some platforms</td></tr><tr><th>Control</th><td class="us">Studio: every line editable</td><td>Manual corrections</td><td>Review only; no line edits</td><td>Edit and regenerate</td></tr><tr><th>Price</th><td class="us"><b>$0.20 / min</b>, proposed</td><td>$20–60 / min</td><td>Free, eligible creators</td><td>Subscription / usage</td></tr></tbody></table>
+<p class="usp"><b>USP</b> Gemini understands the video, audio and picture together, then every line is measured: each takes the seconds the speaker took (median 98%), in the speaker's own voice.</p>
 <p class="fn">Competitor cells describe documented capabilities, not measured quality. Sources: YouTube Help; Rask AI, ElevenLabs, CAMB.AI product pages, Nov 2026. 125 = advertised language options; timing measured in 7 so far.</p></div>
   </div>
   <div class="tfoot"></div>
@@ -436,7 +475,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <header class="top"><span class="eb">List of features offered by the solution</span><span class="pg"><b>VibeRick Dub</b> · 05 / 16</span></header>
   <div class="body">
 <h2>Everything a dubbing team does, in one run.</h2>
-<div class="feats"><div class="feat"><span class="fn-n">01</span><b>Understands the video</b><p>Chirp 3 times every word. Gemini 4 watches the video, groups words into whole thoughts and fixes names from the screen.</p></div><div class="feat"><span class="fn-n">02</span><b>Cultural context, per language</b><p>How formal to be, and what a viewer there wouldn't get. “국내에서” becomes “in Korea”, not “in this country”.</p></div><div class="feat"><span class="fn-n">03</span><b>Casts the voices</b><p>Speech recognition heard three speakers; Gemini saw two people and gave each a matching voice and tone.</p></div><div class="feat"><span class="fn-n">04</span><b>Speaks in your voice</b><p>Gemini TTS voice replication for the consenting creator, with a voice direction for every line.</p></div><div class="feat"><span class="fn-n">05</span><b>Measures and rewrites</b><p>Every take is timed against the speaker's line. A miss goes back to Gemini with the seconds it is missing.</p></div><div class="feat"><span class="fn-n">06</span><b>Every language in parallel</b><p>Each language runs its own loop at the same time, inside one Cloud Run Job per video.</p></div><div class="feat"><span class="fn-n">07</span><b>Speakers kept apart</b><p>Two hosts, two voices: 46 of 46 lines went to the right speaker on NASA's podcast.</p></div><div class="feat"><span class="fn-n">08</span><b>The music stays</b><p>The voice is lifted off on a Cloud Run GPU; only the voice changes, the score is untouched.</p></div><div class="feat"><span class="fn-n">09</span><b>125 languages, as files</b><p>MP4, an M4A track for YouTube's multi-language audio, SRT and VTT subtitles.</p></div><div class="feat"><span class="fn-n">10</span><b>A studio for the creator</b><p>Every line shows its length against the speaker's. Edit any line and hear it again in the same voice.</p></div></div></div>
+<div class="feats feats8"><div class="feat"><span class="fn-n">01</span><b>Watches and listens</b><p>Gemini's audio + video understanding: whole thoughts, who is speaking, names read off the screen.</p></div><div class="feat"><span class="fn-n">02</span><b>Fixes the transcript</b><p>Chirp heard “클라우드 코드” (Cloud Code); Gemini wrote Claude Code.</p></div><div class="feat"><span class="fn-n">03</span><b>A cultural note per language</b><p>How formal to be, and what a viewer there wouldn't get.</p></div><div class="feat"><span class="fn-n">04</span><b>Casts every speaker</b><p>A matching voice and tone for each person on screen.</p></div><div class="feat"><span class="fn-n">05</span><b>Speaks in your voice</b><p>Gemini TTS, directed line by line: pace and emotion.</p></div><div class="feat"><span class="fn-n">06</span><b>Measures and rewrites</b><p>Every take timed against the speaker's seconds; a miss is rewritten.</p></div><div class="feat"><span class="fn-n">07</span><b>Keeps the music</b><p>Only the voice changes; the original score stays.</p></div><div class="feat"><span class="fn-n">08</span><b>125 languages, as files</b><p>MP4, an audio track for YouTube, SRT and VTT subtitles, plus a studio to edit any line.</p></div></div></div>
   </div>
   <div class="tfoot"></div>
 </section><section class="slide " id="s6">
@@ -448,22 +487,23 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 <div class="und">
   <div class="und-col">
     <div class="k">1 · Chirp's words → Gemini's whole thoughts</div>
-    <div class="words"><div class="thought"><div class="tw"><span class="w">네,</span><span class="w">안녕하세요.</span><span class="w">신재호입니다.</span></div><div class="tt">네, 안녕하세요. 신재호입니다.</div></div><div class="thought"><div class="tw"><span class="w">어,</span><span class="w">오늘</span><span class="w">영상에서는</span><span class="w">이</span><span class="w">클라우드</span><span class="w">코드로</span><span class="w">내</span><span class="w">홈페이지를</span><span class="w">이제</span><span class="w">만들어</span><span class="w">볼</span><span class="w">거예요.</span></div><div class="tt">오늘 영상에서는 클로드 코드로 내 홈페이지를 만들어 볼 거예요.</div></div><div class="thought"><div class="tw"><span class="w">보시면</span><span class="w">이제</span><span class="w">이게</span><span class="w">제</span><span class="w">제가</span><span class="w">운영하는</span><span class="w">이제</span><span class="w bad">파이플릭</span><span class="w">그</span><span class="w">AI</span><span class="w">그</span><span class="w">컨설팅</span><span class="w">컨설팅</span><span class="w">회사의</span><span class="w">랜딩</span><span class="w">페이지입니다.</span></div><div class="tt">보시면 이게 제가 운영하는 <b>바이브릭</b> AI 컨설팅 회사의 랜딩 페이지입니다.</div></div></div>
-    <div class="fix"><s>파이플릭</s> → <b>VibeRick</b><span>Chirp heard a sound; Gemini read the company name off the screen.</span></div>
+    <div class="words"><div class="thought"><div class="tw"><span class="w">네,</span><span class="w">안녕하세요.</span><span class="w">신재호입니다.</span></div><div class="tt">네, 안녕하세요. 신재호입니다.</div></div><div class="thought"><div class="tw"><span class="w">어,</span><span class="w">오늘</span><span class="w">영상에서는</span><span class="w">이</span><span class="w bad">클라우드</span><span class="w">코드로</span><span class="w">내</span><span class="w">홈페이지를</span><span class="w">이제</span><span class="w">만들어</span><span class="w">볼</span><span class="w">거예요.</span></div><div class="tt">오늘 영상에서는 <b>클로드</b> 코드로 내 홈페이지를 만들어 볼 거예요.</div></div><div class="thought"><div class="tw"><span class="w">보시면</span><span class="w">이제</span><span class="w">이게</span><span class="w">제</span><span class="w">제가</span><span class="w">운영하는</span><span class="w">이제</span><span class="w bad">파이플릭</span><span class="w">그</span><span class="w">AI</span><span class="w">그</span><span class="w">컨설팅</span><span class="w">컨설팅</span><span class="w">회사의</span><span class="w">랜딩</span><span class="w">페이지입니다.</span></div><div class="tt">보시면 이게 제가 운영하는 <b>바이브릭</b> AI 컨설팅 회사의 랜딩 페이지입니다.</div></div></div>
+    <div class="fix"><s>클라우드 코드</s> “Cloud Code” → <b>Claude Code</b><span>Chirp wrote what it heard; Gemini knew what he meant.</span></div>
+    <div class="fix sm"><s>파이플릭</s> → <b>VibeRick</b><span>Read off the screen.</span></div>
   </div>
   <div class="und-col wide">
     <div class="k">2 · A cultural note per language, by Gemini</div>
     <div class="notes"><div class="note"><div class="note-h">English</div>
       <div class="note-k">Tone</div><div class="note-r">Calm, clear, and approachable tutorial style. Address viewers directly as &#x27;you&#x27; and speak in a natural, conversational first-person tone—confident in …</div>
       <div class="note-k">Wouldn't get</div>
-      <div class="note-c"><b>국내 (domestically / in the country)</b><br>Refers to South Korea from a local perspective. Render as &#x27;in Korea&#x27; so the geographic context is clear to viewers abroad.</div></div><div class="note"><div class="note-h">中文</div>
+      <div class="note-c"><b>AX (AI AX 컨설팅)</b><br>In Korea, &#x27;AX&#x27; is used as shorthand for &#x27;AI Transformation.&#x27; Translate it as &#x27;AI transformation consulting&#x27; so international viewers understand immediately.</div></div><div class="note"><div class="note-h">中文</div>
       <div class="note-k">Tone</div><div class="note-r">友好、自信且有条理的技术博主口吻，用“我”自称，用“大家”“咱们”称呼观众，整体像平时面对面分享经验一样自然口语化，不生硬、不学术。…</div>
       <div class="note-k">Wouldn't get</div>
-      <div class="note-c"><b>국내 (国内)</b><br>原指韩国国内，面向海外及中文观众需明确为“韩国”。</div></div><div class="note"><div class="note-h">हिन्दी</div>
+      <div class="note-c"><b>AX (AI Transformation)</b><br>韩国企业界常用术语，中文观众可能不熟悉，译为“AI 转型”。</div></div><div class="note"><div class="note-h">हिन्दी</div>
       <div class="note-k">Tone</div><div class="note-r">Polite, calm, and approachable YouTube tutorial tone using &#x27;आप&#x27; (aap) with natural Hinglish tech terms (website, landing page, desktop app, hackathon,…</div>
       <div class="note-k">Wouldn't get</div>
-      <div class="note-c"><b>국내 (domestically / in Korea)</b><br>Clarify as &#x27;कोरिया से&#x27; / &#x27;कोरिया भर से&#x27; since the hackathon was held in Seoul and &#x27;देश भर से&#x27; would sound like India.</div></div></div>
-    <div class="says">He says “국내에서” → <s>“in this country”</s> → <b class="blue">“in Korea”</b><span>Word for word in Hindi, “across the country” would sound like India.</span></div>
+      <div class="note-c"><b>AI AX 컨설팅 (AX = AI Transformation, a common corporate buzzword in Korea)</b><br>Translate as &#x27;AI ट्रांसफ़ॉर्मेशन कंसल्टिंग&#x27; so viewers outside Korea immediately understand it.</div></div></div>
+    <div class="says">He says “AX 컨설팅” → <s>“AX consulting”</s> → <b class="blue">“AI transformation consulting”</b><span>Gemini's note: “AX” is Korean business shorthand; viewers abroad wouldn't know it. Likewise “국내” becomes “in Korea”, not “in this country”.</span></div>
   </div>
   <div class="und-col">
     <div class="k">3 · Gemini watches, and casts the voices</div>
@@ -473,7 +513,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
       <div class="tone"><small>Tone, for the whole video</small>informative, friendly, enthusiastic</div></div></div>
   </div>
 </div>
-<p class="fn">Real Gemini 4 output: Jaeho's Korean tutorial (consented clone) and Team VibeRick's own 23-second intro, one run each. Preset voices for the intro: no consent recording on file.</p></div>
+<p class="fn">Real Gemini 4 output: Jaeho's Korean tutorial and Team VibeRick's own 23-second intro, one run each. Preset voices for the intro: no consent recording on file.</p></div>
   </div>
   <div class="tfoot"></div>
 </section><section class="slide s-flow" id="s7">
@@ -482,6 +522,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <header class="top"><span class="eb">Process flow diagram</span><span class="pg"><b>VibeRick Dub</b> · 07 / 16</span></header>
   <div class="body">
 <h2>It doesn't leave a line until the line fits.</h2>
+<p class="sub3 iso">Dubbing's core timing metric is <b>isochrony</b>: the dub speaks while the speaker speaks, with no gaps and no overlap <cite>(Brannon et al., TACL 2023)</cite>. Gemini optimizes it line by line: silence while the speaker talks <b>23% → 8%</b> (previous engine → now; YouTube auto-dub 20%); this line's first take <b>62% → 95%</b> of the speaker's time.</p>
 <div class="flow">
   <div class="loop-panel"></div>
   <div class="fl-k" style="left:0;top:8px">Creator · in</div>
@@ -700,14 +741,7 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
   <div class="opsr"><div><i class="on"></i><b>Cloud Run Jobs</b><span>one independent worker per video</span></div><div><i class="on"></i><b>Quota controls</b><span>parallel jobs and per-key speech pacing</span></div><div><i class="on"></i><b>Consent management</b><span>verified speaker permissions</span></div><div><i class="next"></i><b>Cost tracking</b><span>cost per dubbed minute, per job</span></div></div>
   <div class="legend"><i class="on"></i>in place <i class="next"></i>next</div>
 </div>
-<div class="safe">
-  <div class="k">Voice safety, in place today</div>
-  <div class="safer">
-    <div><b>Your own voice, only with consent</b><span>A recorded consent statement, and the speaker must match it by voice (ECAPA-TDNN, cosine ≥ 0.45; creator 0.84–0.90, others ≤ 0.09).</span></div>
-    <div><b>Everyone else: a preset voice</b><span>No consent on file or an unclear match → a voice Gemini picks while watching the video.</span></div>
-    <div><b>SynthID on every dub</b><span>Gemini TTS marks the audio as AI-generated. Outputs expire after 7 days.</span></div>
-  </div>
-</div></div>
+</div>
   </div>
   <div class="tfoot"></div>
 </section><section class="slide " id="s15">
