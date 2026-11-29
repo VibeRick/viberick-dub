@@ -226,7 +226,7 @@ slide("Opportunities", f'''
 # 4 · how different / USP
 rows = [
     ("Understanding", "<b>Gemini watches and listens</b>: video + audio. Fixes the transcript, writes a cultural note per language", "Translator adapts", "Transcript only", "Transcript + translation"),
-    ("Languages", "<b>125</b>, each in the creator's own voice", "Where voice talent exists", "Depends on the language pair", "90–150+ advertised; cloned voice in fewer (Rask: 32)"),
+    ("Languages", "<b>125</b>, each in the creator's own voice", "Where voice talent exists", "Depends on the language pair", "90+"),
     ("Timing", "<b>Every line measured</b> against the speaker's seconds and rewritten until it fits", "Editor syncs by hand", "Speeds the voice up when you talk fast", "Pacing tools"),
     ("Voice", "<b>The creator's own voice</b>, directed per line by Gemini TTS: pace, emotion; a matching voice per other speaker", "Voice actors", "Automatic voice", "AI voice cloning"),
     ("Music", "The original music kept; only the voice changes", "Separate mix", "Automatic", "On some platforms"),
@@ -236,9 +236,9 @@ rows = [
 tbl = "".join(f'<tr><th>{r[0]}</th><td class="us">{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td></tr>' for r in rows)
 slide("Opportunities · how it is different · USP", f'''
 <h2>Others translate a transcript.<br>We direct a performance, line by line.</h2>
-<table class="cmp"><thead><tr><th></th><th class="us">VibeRick Dub</th><th>Human dubbing studio</th><th>YouTube auto-dub</th><th>AI dubbing platforms<br><small>Rask · ElevenLabs · CAMB</small></th></tr></thead><tbody>{tbl}</tbody></table>
+<table class="cmp"><thead><tr><th></th><th class="us">VibeRick Dub</th><th>Human dubbing studio</th><th>YouTube auto-dub</th><th>AI dubbing platforms<br><small>e.g. ElevenLabs</small></th></tr></thead><tbody>{tbl}</tbody></table>
 <p class="usp"><b>USP</b> Gemini understands the video, audio and picture together, then every line is measured: each takes the seconds the speaker took (median 98%), in the speaker's own voice.</p>
-<p class="fn">Competitor cells describe documented capabilities, not measured quality. Sources: YouTube Help; ElevenLabs docs (90+), Rask AI (130+, voice cloning in 32), CAMB.AI (150+), Nov 2026. 125 = advertised language options; timing measured in 7 so far.</p>''')
+<p class="fn">Competitor cells describe documented capabilities, not measured quality. Sources: YouTube Help; ElevenLabs dubbing docs (90+ languages), Nov 2026. 125 = advertised language options; timing measured in 7 so far.</p>''')
 
 # 5 · features (film order)
 feats = [
