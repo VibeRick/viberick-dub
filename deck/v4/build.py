@@ -281,6 +281,23 @@ slide("List of features offered by the solution · in depth", f'''
 </div>
 <p class="fn">Real Gemini 4 output: Jaeho's Korean tutorial and Team VibeRick's own 23-second intro, one run each. Preset voices for the intro: no consent recording on file.</p>''')
 
+# 6b · features in depth: speakers and music
+slide("List of features offered by the solution · in depth", f'''
+<h2>Two speakers, two voices. The music never changes.</h2>
+<div class="sep">
+  <div class="sep-c">
+    <div class="k">Speaker separation · NASA's “Houston We Have a Podcast”, into Spanish</div>
+    <img src="assets/sep-speakers.jpg" alt="">
+    <div class="sep-n"><b>46 / 46</b><span>lines went to the right speaker, checked against NASA's official transcript. Chirp 3 labels the voices; Gemini, watching, decides who is who and gives each a matching voice.</span></div>
+  </div>
+  <div class="sep-c">
+    <div class="k">Background music kept · NASA's Mars landing film, into Tamil</div>
+    <img src="assets/sep-music.jpg" alt="">
+    <div class="sep-n"><b>29–38 s</b><span>to separate the voice from the music in 15 minutes of audio on a Cloud Run L4 GPU (8–11 min on CPU). The original music and effects play under every language.</span></div>
+  </div>
+</div>
+<p class="fn">NASA public-domain videos, frames from our film. Separation: htdemucs on Cloud Run GPU, scales to zero. Speaker figure: earlier engine, one run.</p>''')
+
 # 7 · process flow: the loop. One coordinate system: boxes are HTML at (x, y, w, h); arrows in one SVG on the same grid.
 def bx(x, y, w, h, num, title, sub, cls=""):
     n = f'<i>{num}</i>' if num else ""
