@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=r36">
+<link rel="stylesheet" href="style.css?v=r37">
 </head>
 <body>
 <header class="bar">
@@ -71,7 +71,7 @@
             <label><input type="checkbox" value="ta"><span lang="ta">தமிழ்</span></label>
             <label><input type="checkbox" value="ja"><span lang="ja">日本語</span></label>
             <label><input type="checkbox" value="ko"><span lang="ko">한국어</span></label>
-            <select id="more-langs" aria-label="Add another language"><option value="">More languages…</option></select>
+            <div class="lang-add" id="lang-add"><input type="text" id="more-langs" placeholder="+ More languages" aria-label="Search all languages" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="lang-list" aria-autocomplete="list"><ul id="lang-list" role="listbox" aria-label="Languages" hidden></ul></div>
           </div>
           <label class="ctx"><span>About this video <small>optional</small></span><textarea id="context" rows="2" maxlength="600" placeholder="Names and terms to keep, who is speaking. e.g. VibeRick is my company. Keep “Claude Code” in English."></textarea></label>
           <div class="go"><small id="form-help">Free in preview: the first three minutes, about four minutes of waiting for four languages. The video’s own language is skipped, and results are public by link.</small><button type="submit" id="go" class="pill">Start dubbing</button></div>
@@ -297,7 +297,7 @@ website using Claude Code.</pre>
       </div>
     </section>
 
-    <div class="end"><h2>Try it on one of your videos</h2><a class="pill" href="#try">Dub a video</a></div>
+    <div class="end"><h2>Try it on one of your videos</h2><div class="cta"><a class="pill" href="#try">Dub a video</a><a class="pill g" href="VibeRick-Dub-deck.pdf" target="_blank" rel="noopener">Pitch deck (PDF)</a></div></div>
   </div>
 </div>
 
@@ -333,8 +333,8 @@ website using Claude Code.</pre>
       </div>
       <div class="caption-display" id="caption-display" hidden><p id="caption-target">Captions appear here during playback.</p><p id="caption-source" hidden></p></div>
       <div class="caption-controls">
-        <label>Captions <select id="caption-mode"><option value="overlay" selected>On video</option><option value="below">Below video</option><option value="off">Off</option></select></label>
-        <label><input type="checkbox" id="source-subs" checked> Show source line</label>
+        <label><span class="cap-l">Captions</span> <select id="caption-mode" title="Captions"><option value="overlay" selected>On video</option><option value="below">Below video</option><option value="off">Off</option></select></label>
+        <label><input type="checkbox" id="source-subs" checked> Source line</label>
         <span id="speaker-legend" class="speaker-legend" aria-label="Speakers" hidden></span>
       </div>
       <p id="result-summary" class="result-summary" role="status"></p>
@@ -369,7 +369,7 @@ website using Claude Code.</pre>
 
   <section id="fit-wrap" class="timeline lbl" hidden aria-labelledby="fit-title">
     <div class="tl-head"><h3 id="fit-title">Line by line</h3><p id="fit-note" class="caption-note"></p><span id="fit-lang" class="mono"></span></div>
-    <canvas id="fit" height="232" aria-label="Waveforms of the original voice, the dub voice and the background, with each line's length as a share of the speaker's"></canvas>
+    <canvas id="fit" height="168" aria-label="Waveforms of the original voice, the dub voice and the background, with each line's length as a share of the speaker's"></canvas>
     <p id="fit-now" class="fit-now"></p>
   </section>
 
@@ -386,7 +386,7 @@ website using Claude Code.</pre>
   <a class="card"><img alt=""><div><b></b><span></span></div></a>
 </template>
 
-<script type="module" src="showcase.js?v=r36"></script>
-<script type="module" src="app.js?v=r36"></script>
+<script type="module" src="showcase.js?v=r37"></script>
+<script type="module" src="app.js?v=r37"></script>
 </body>
 </html>

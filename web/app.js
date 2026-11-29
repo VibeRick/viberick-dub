@@ -310,18 +310,42 @@ function addLangOption(code, checked) {
   if (!input) {
     const label = document.createElement("label");
     label.innerHTML = `<input type="checkbox" value="${esc(code)}"><span lang="${esc(code)}">${esc(LANG[code] || code)}</span>`;
-    $("#more-langs").before(label);
+    $("#lang-add").before(label);
     input = label.querySelector("input");
   }
   input.checked = checked;
 }
-$("#more-langs").innerHTML += Object.keys(LANG).filter(code => !document.querySelector(`#langs input[value="${CSS.escape(code)}"]`))
-  .map(code => `<option value="${esc(code)}">${esc(LANG[code])}</option>`).join("");
-$("#more-langs").addEventListener("change", e => {
-  if (e.target.value) addLangOption(e.target.value, true);
-  e.target.value = "";
+// "More languages": type a name in any script or in English ("spanish", "Español", "es"); up to 8 matches show.
+const englishName = (() => { try { const d = new Intl.DisplayNames(["en"], { type: "language" }); return c => { try { return d.of(c) || ""; } catch { return ""; } }; } catch { return () => ""; } })();
+const ALL_LANGS = Object.keys(LANG).map(c => ({ c, n: LANG[c], e: englishName(c) }));
+let langActive = 0, langItems = [];
+function renderLangList() {
+  const box = $("#more-langs"), list = $("#lang-list"), q = box.value.trim().toLowerCase();
+  const chosen = c => Boolean(document.querySelector(`#langs input[type=checkbox][value="${CSS.escape(c)}"]`));   // already a chip
+  langItems = ALL_LANGS.filter(x => !chosen(x.c) && (!q || x.n.toLowerCase().includes(q) || x.e.toLowerCase().includes(q) || x.c.toLowerCase() === q)).slice(0, 8);
+  langActive = Math.min(langActive, Math.max(0, langItems.length - 1));
+  list.innerHTML = langItems.length ? langItems.map((x, i) => `<li role="option" id="lang-opt-${i}" data-c="${esc(x.c)}" aria-selected="${i === langActive}"><span lang="${esc(x.c)}">${esc(x.n)}</span>${x.e && x.e !== x.n ? `<small>${esc(x.e)}</small>` : ""}</li>`).join("") : '<li class="none">No language matches</li>';
+  list.hidden = false;
+  box.setAttribute("aria-expanded", "true");
+  box.setAttribute("aria-activedescendant", langItems.length ? `lang-opt-${langActive}` : "");
+}
+function closeLangList() { $("#lang-list").hidden = true; $("#more-langs").setAttribute("aria-expanded", "false"); }
+function pickLang(code) {
+  addLangOption(code, true);
+  $("#more-langs").value = "";
+  langActive = 0;
+  closeLangList();
   renderPendingCreate();
+}
+$("#more-langs").addEventListener("focus", renderLangList);
+$("#more-langs").addEventListener("input", () => { langActive = 0; renderLangList(); });
+$("#more-langs").addEventListener("blur", () => setTimeout(closeLangList, 120));
+$("#more-langs").addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); langActive = (langActive + (e.key === "ArrowDown" ? 1 : -1) + langItems.length) % Math.max(1, langItems.length); renderLangList(); $("#lang-list [aria-selected=true]")?.scrollIntoView({ block: "nearest" }); }
+  else if (e.key === "Enter") { e.preventDefault(); if (langItems[langActive]) pickLang(langItems[langActive].c); }
+  else if (e.key === "Escape") { e.target.value = ""; closeLangList(); }
 });
+$("#lang-list").addEventListener("mousedown", e => { const li = e.target.closest("li[data-c]"); if (li) { e.preventDefault(); pickLang(li.dataset.c); } });
 $("#new").addEventListener("submit", e => {
   e.preventDefault();
   if (recordedMode) return;
@@ -345,7 +369,7 @@ function savePrefs(langs) {
   try { p = JSON.parse(localStorage.getItem("dub-prefs") || "null"); } catch {}
   if (!p) return;
   if (Array.isArray(p.langs) && p.langs.length) {
-    document.querySelectorAll("#langs input").forEach(input => input.checked = false);
+    document.querySelectorAll("#langs input[type=checkbox]").forEach(input => input.checked = false);
     p.langs.filter(code => LANG[code]).slice(0, MAX_LANGS).forEach(code => addLangOption(code, true));
   }
   if (p.captions && $("#caption-mode")) $("#caption-mode").value = p.captions;
@@ -356,7 +380,7 @@ $("#resume-create").onclick = () => {
   const body = JSON.parse(pendingCreate.body);
   $("#url").value = body.url;
   $("#context").value = body.context || "";
-  document.querySelectorAll("#langs input").forEach(input => input.checked = false);
+  document.querySelectorAll("#langs input[type=checkbox]").forEach(input => input.checked = false);
   body.langs.forEach(code => addLangOption(code, true));
   createFromBody(pendingCreate.body);
 };
@@ -927,6 +951,27 @@ $("#video").addEventListener("error", () => {
   $("#ph-text").textContent = "Media could not load. Select another ready language or reload.";
 });
 
+// A finished job on a laptop: shrink the player until the page ends at the bottom of the screen (no scrolling for
+// the player, script, timeline and line-by-line view). The CSS sizes it from the screen height; this trims what that misses
+// (more language lanes, a wrapped control row).
+function fitStudio() {
+  const st = $("#studio");
+  if (!st || st.hidden || st.dataset.phase !== "done" || innerWidth < 1000) { st?.style.removeProperty("--vid-w"); return; }
+  st.style.removeProperty("--vid-w");
+  if (Object.keys(state.lines).length > 3) return;   // many languages: keep a watchable player and let the page scroll
+  for (let k = 0; k < 4; k++) {
+    const over = document.documentElement.scrollHeight - innerHeight;
+    if (over <= 0) break;
+    const w = $(".frame").getBoundingClientRect().width, nw = Math.max(400, Math.floor(w - over * 16 / 9) - 2);
+    if (nw >= w - 1) break;
+    st.style.setProperty("--vid-w", `${nw}px`);
+  }
+  drawFit();
+}
+let fitTimer = 0;
+const fitSoon = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitStudio, 60); };
+addEventListener("resize", fitSoon);
+
 function renderTimeline() {
   const want = state.job?.langs || [];
   const ls = Object.keys(state.lines).sort((a, b) => ((want.indexOf(a) + 1) || 99) - ((want.indexOf(b) + 1) || 99));
@@ -941,7 +986,9 @@ function renderTimeline() {
   }, (_, i) => `<span style="left:${i/6*100}%">${mmss(d*i/6)}</span>`).join("");
   $("#lanes").innerHTML = ["orig", ...ls].map(l => `<div class="timeline-lane"><div class="lane-name">${esc(l==="orig"?"Original":LANG[l]||l)}<small>${l==="orig"?"Source speech":rows(l).every(timed)?"Measured placement":"Source intervals"}</small></div><div class="lane-slots">${rows(l==="orig"?ls[0]:l).map((r,i)=>{const [a,b]=interval(r,l==="orig");const change=timelineChange(r,l==="orig");const person=speakerFor(r);return `<button class="interval ${l} ${change.className} ${state.selected===i&&state.track===l?"selected":""}" style="${person&&multiSpeaker()?`--speaker:${speakerColor(person.id)};border-top:3px solid var(--speaker);`:""}left:${Math.max(0,a/d*100)}%;width:${Math.max(.2,(Math.min(d,b)-a)/d*100)}%" data-l="${esc(l)}" data-i="${i}" aria-label="${esc(l==="orig"?"Original":LANG[l]||l)} line ${i+1}${person?", "+esc(person.name):""}, ${mmss(a)}${change.label?", "+change.label:""}">${b-a>5&&person&&multiSpeaker()?esc(person.name.split(" ")[0])+" · ":""}${b-a>3?i+1:""}</button>`;}).join("")}<div class="playhead"></div></div></div>`).join("");
   $("#lanes").querySelectorAll("button").forEach(b => b.onclick = () => choose(b.dataset.l, +b.dataset.i));
+  $("#lanes").classList.toggle("many", ls.length > 3);
   highlight();
+  fitSoon();
 }
 
 // "Line by line": the original voice, the dub voice and the background as waveforms (peaks.*.json, 20 values a
@@ -971,8 +1018,8 @@ function drawFit() {
   const good = rs.filter(r => r.text && fitOk(r)).length, spoken = rs.filter(r => r.text).length;
   $("#fit-note").textContent = `${good} of ${spoken} lines have a line length of 90–112% of the speaker's. ` + (src || dub ? "" : "Waveforms appear on jobs run from Nov 28.") + (state.events.find(e => e.kind === "directed")?.tone ? ` Tone from Gemini 4: ${state.events.find(e => e.kind === "directed").tone}.` : "");
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
-  const W = c.clientWidth, H = 232, R = devicePixelRatio || 1;
-  if (c.width !== W * R) { c.width = W * R; c.height = H * R; }
+  const W = c.clientWidth, H = innerHeight < 820 && W >= 640 ? 148 : 168, Y = H - 168, R = devicePixelRatio || 1;
+  if (c.width !== W * R || c.height !== H * R) { c.width = W * R; c.height = H * R; }
   const x = c.getContext("2d");
   x.setTransform(R, 0, 0, R, 0, 0); x.clearRect(0, 0, W, H);
   const v = $("#video"), t = v.readyState >= 1 ? v.currentTime : wantedTime || 0, d = duration();
@@ -991,44 +1038,44 @@ function drawFit() {
   // source lines as faint bands behind the original, dub lines behind the dub
   for (const r of rs) {
     const [a, b] = [sourceStart(r), sourceEnd(r)], [p, q] = interval(r);
-    x.fillStyle = col("--s2"); if (X(b) > 0 && X(a) < W) x.fillRect(X(a), 8, X(b) - X(a), 56);
-    if (X(q) > 0 && X(p) < W) x.fillRect(X(p), 72, X(q) - X(p), 56);
+    x.fillStyle = col("--s2"); if (X(b) > 0 && X(a) < W) x.fillRect(X(a), 4, X(b) - X(a), 40);
+    if (X(q) > 0 && X(p) < W) x.fillRect(X(p), 48, X(q) - X(p), 40);
   }
-  wave(src?.voice, src?.hop || .05, 8, 56, col("--ink-3"));
-  wave(dub?.voice, dub?.hop || .05, 72, 56, col("--spk-0"));
+  wave(src?.voice, src?.hop || .05, 4, 40, col("--ink-3"));
+  wave(dub?.voice, dub?.hop || .05, 48, 40, col("--spk-0"));
   const bedOn = src?.bed_used !== false && sepEv?.bed !== false;
-  wave(src?.bed, src?.hop || .05, 136, 30, bedOn ? col("--ink-3") : col("--line-2"));
-  label("Original voice", 8, col("--ink-2"));
-  label(`Dub voice · ${LANG[l] || l}`, 72, col("--spk-0"));
-  label(!src ? "Background" : bedOn ? "Background, kept under the dub" : `Background: not used${Number.isFinite(sepEv?.bed_gap_db) ? ` (${Math.round(sepEv.bed_gap_db)} dB under the voice)` : ""}`, 136, col("--ink-2"));
+  if (!Y) wave(src?.bed, src?.hop || .05, 92, 16, bedOn ? col("--ink-3") : col("--line-2"));
+  label("Original voice", 4, col("--ink-2"));
+  label(`Dub voice · ${LANG[l] || l}`, 48, col("--spk-0"));
+  if (!Y) label(!src ? "Background" : bedOn ? "Background, kept under the dub" : `Background: not used${Number.isFinite(sepEv?.bed_gap_db) ? ` (${Math.round(sepEv.bed_gap_db)} dB under the voice)` : ""}`, 92, col("--ink-2"));
   // one bar per line at the speaker's place: the fill is the dub's length against the speaker's
   fitHits = [];
   rs.forEach((r, i) => {
     const a = X(sourceStart(r)), w = X(sourceEnd(r)) - a;
     if (a > W || a + w < 0 || !r.text) return;
     const share = fitShare(r), ok = fitOk(r), sel = state.selected === i;
-    x.fillStyle = col("--s3"); x.fillRect(a, 176, w - 1, 22);
-    x.fillStyle = ok ? col("--pass") : col("--flag"); x.fillRect(a, 176, Math.max(1, Math.min(w - 1, w * Math.min(share, 1))), 22);
-    if (share > 1) { x.fillStyle = col("--bad"); x.fillRect(a + w - 1, 176, Math.min(6, w * (share - 1)), 22); }
-    if (sel) { x.strokeStyle = col("--ink"); x.lineWidth = 2; x.strokeRect(a + 1, 175, w - 2, 24); }
+    x.fillStyle = col("--s3"); x.fillRect(a, 112 + Y, w - 1, 22);
+    x.fillStyle = ok ? col("--pass") : col("--flag"); x.fillRect(a, 112 + Y, Math.max(1, Math.min(w - 1, w * Math.min(share, 1))), 22);
+    if (share > 1) { x.fillStyle = col("--bad"); x.fillRect(a + w - 1, 112 + Y, Math.min(6, w * (share - 1)), 22); }
+    if (sel) { x.strokeStyle = col("--ink"); x.lineWidth = 2; x.strokeRect(a + 1, 111 + Y, w - 2, 24); }
     const person = speakerFor(r);
     x.fillStyle = "#fff";
     const pc = `${Math.round(share * 100)}%`, who = person?.name || "Speaker 1";
     const txt = [`${pc} · ${who}${r.voice ? " → " + voiceName(r.voice) : ""}`, `${pc} · ${who}`, pc].find(s => x.measureText(s).width <= w - 12) || pc;
-    if (w > 30) { x.save(); x.beginPath(); x.rect(a, 176, w - 2, 22); x.clip(); x.fillText(txt, Math.max(a, 0) + 5, 191); x.restore(); }
-    if (person && multiSpeaker()) { x.fillStyle = speakerColor(person.id).startsWith("var(") ? col(speakerColor(person.id).slice(4, -1)) : speakerColor(person.id); x.fillRect(a, 172, w - 1, 3); }
+    if (w > 30) { x.save(); x.beginPath(); x.rect(a, 112 + Y, w - 2, 22); x.clip(); x.fillText(txt, Math.max(a, 0) + 5, 127 + Y); x.restore(); }
+    if (person && multiSpeaker()) { x.fillStyle = speakerColor(person.id).startsWith("var(") ? col(speakerColor(person.id).slice(4, -1)) : speakerColor(person.id); x.fillRect(a, 108 + Y, w - 1, 3); }
     fitHits.push([a, a + w, i]);
   });
   x.fillStyle = col("--ink-3");
   const step = W < 640 ? 3 : 2;
-  for (let s = Math.ceil(t0 / step) * step; s < t0 + WIN; s += step) x.fillText(mmss(s), X(s) + 2, 222);
-  x.fillStyle = col("--accent"); x.fillRect(X(t) - 1, 0, 2, 204);
+  for (let s = Math.ceil(t0 / step) * step; s < t0 + WIN; s += step) x.fillText(mmss(s), X(s) + 2, 156 + Y);
+  x.fillStyle = col("--accent"); x.fillRect(X(t) - 1, 0, 2, 140 + Y);
   // the line under the playhead, in words
   const k = rs.findIndex(r => t >= sourceStart(r) && t < sourceEnd(r)), r = rs[k];
   const person = r && speakerFor(r);
   $("#fit-now").innerHTML = r ? `<b>Line ${k + 1}</b> · ${esc(person?.name || "Speaker 1")}${r.voice ? ` → <b>${esc(voiceName(r.voice))}</b>` : ""} · dub ${(r.dur ?? 0).toFixed(1)} s for the speaker's ${(sourceEnd(r) - sourceStart(r)).toFixed(1)} s <b class="${fitOk(r) ? "ok" : "off"}">${Math.round(fitShare(r) * 100)}%</b><span>${esc(r.text || "")}</span>${r.style ? `<em>Voice direction from Gemini 4: ${esc(r.style)}</em>` : ""}` : `<span class="muted">Between lines.</span>`;
   c.onclick = e => {
-    const px = e.offsetX, hit = e.offsetY > 168 && e.offsetY < 204 && fitHits.find(([a, b]) => px >= a && px < b);
+    const px = e.offsetX, hit = e.offsetY > 104 + (c.height / (devicePixelRatio || 1) - 168) && e.offsetY < 140 + (c.height / (devicePixelRatio || 1) - 168) && fitHits.find(([a, b]) => px >= a && px < b);
     if (hit) return choose(l, hit[2]);
     seek(t0 + px / W * WIN);
   };
@@ -1526,11 +1573,11 @@ function renderStats() {
   $("#stats").innerHTML = (nat ? [
     ...(() => {  // same rule as Line by line: dub seconds within 90–112% of the speaker's
       const rs = Object.keys(state.lines).flatMap(l => rows(l)).filter(x => x.text && timed(x));
-      return rs.length ? [[`${rs.filter(fitOk).length}/${rs.length}`, "lines at 90–112% of the speaker's length, all languages"]]
+      return rs.length ? [[`${rs.filter(fitOk).length}/${rs.length}`, "lines within 90–112% of the speaker's time"]]
         : [[`${r.langs.reduce((n, x) => n + (x.on_time ?? x.lines), 0)}/${all}`, "lines on time, all languages"]];
     })(),
-    [`${r.langs.reduce((n, x) => n + (x.rewritten || 0), 0)}`, "rewritten by the agent from measured seconds"],
-    ...(Number.isFinite(cur?.fill) ? [[pct(cur.fill), `line length vs the speaker's, ${LANG[cur.lang] || cur.lang}`]] : []),
+    [`${r.langs.reduce((n, x) => n + (x.rewritten || 0), 0)}`, "lines Gemini 4 rewrote to fit"],
+    ...(Number.isFinite(cur?.fill) ? [[pct(cur.fill), `line length vs the speaker, ${LANG[cur.lang] || cur.lang}`]] : []),
     [mmss(r.sec_total), "start to finish"]
   ] : [
     [`${ok}/${all}`, "lines passed the listening check"],
