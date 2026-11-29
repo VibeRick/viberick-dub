@@ -165,18 +165,21 @@ def slide(eyebrow, body, cls=""):
 tracks = film["cold"]["l0"]["tracks"]
 cards = "".join(f'<div class="lc lc{i}"><img src="assets/intro_{t}.jpg" alt=""></div>' for i, t in enumerate([1, 11, 16, 21]))
 slide("Team details", f'''
-<div class="cover">
-  <div class="cover-l">
+<img class="cv-hero" src="assets/tpl-cover.png" alt="Google Cloud · H2S · AI Builder Cup">
+<div class="cv">
+  <div class="cv-l">
     <div class="brand"><img src="assets/logo.png" alt="">VibeRick Dub</div>
-    <h1 class="mega">One video.<br>One voice.<br><span class="blue">125 languages.</span></h1>
-    <p class="lede">One Gemini agent does a dubbing team's job, in the creator's own voice, timed to the seconds they spoke.</p>
-    <dl class="team">
-      <div><dt>Team name</dt><dd>VibeRick</dd></div>
-      <div><dt>Team leader</dt><dd>Jaeho Shin</dd></div>
-      <div class="wide"><dt>Problem statement</dt><dd>Media, Content &amp; Digital Experiences: language barriers limit creators' international reach.</dd></div>
-    </dl>
+    <h1 class="cv-t">One video. One voice. <span class="blue">125 languages.</span></h1>
+    <p class="cv-lede">One Gemini agent does a dubbing team's job, in the creator's own voice, timed to the seconds they spoke.</p>
   </div>
-  <div class="cover-r">{cards}</div>
+  <div class="cv-r">
+    <div class="k">Team details</div>
+    <ol class="cv-team">
+      <li><span>Team name</span><b>VibeRick</b></li>
+      <li><span>Team leader name</span><b>Jaeho Shin</b></li>
+      <li><span>Problem statement</span><b>Media, Content &amp; Digital Experiences: language barriers limit creators' international reach.</b></li>
+    </ol>
+  </div>
 </div>''', "s-cover")
 
 # 2 · brief
@@ -518,13 +521,22 @@ slide("Links", f'''
 </div>
 <div class="close">You make the video. <span class="blue">VibeRick Dub takes it to the world.</span></div>''')
 
+slide("Thank you", '<img class="ty" src="assets/tpl-thanks.png" alt="AI Builder Cup · Thank you">', "s-thanks")
+
 # ---------------------------------------------------------------- page
 CSS = (HERE / "deck.css").read_text()
 pages = []
 for i, (eb, body, cls) in enumerate(S, 1):
+    if cls in ("s-cover", "s-thanks"):
+        pages.append(f'<section class="slide {cls}" id="s{i}">{body}<div class="tfoot"></div></section>')
+        continue
     pages.append(f'''<section class="slide {cls}" id="s{i}">
+  <img class="tbar" src="assets/tpl-bar.png" alt="Google Cloud · AI Builder Cup · H2S">
+  <div class="stage">
   <header class="top"><span class="eb">{e(eb)}</span><span class="pg"><b>VibeRick Dub</b> · {i:02d} / {len(S):02d}</span></header>
   <div class="body">{body}</div>
+  </div>
+  <div class="tfoot"></div>
 </section>''')
 doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

@@ -310,3 +310,23 @@ i.on{background:var(--fit)} i.next{border:2px solid var(--muted)}
 .lk b{display:block;font-size:28px;font-weight:600;margin-top:8px;word-break:break-all}
 .lk span{display:block;font-size:19px;color:var(--muted);margin-top:6px}
 .close{margin-top:70px;font-size:58px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+
+/* AI Builder Cup template frame: logo bar on top, dark strip at the bottom, content scaled into the space between */
+.tbar{position:absolute;left:0;top:0;width:1920px;height:107px;display:block;z-index:5}
+.tfoot{position:absolute;left:0;right:0;bottom:0;height:20px;background:#000;z-index:5}
+.stage{position:absolute;left:0;top:100px;width:1920px;height:1080px;transform:scale(.89);transform-origin:50% 0}
+.s-cover{background:#fff}
+.cv-hero{position:absolute;left:0;top:0;width:1920px;height:570px;display:block;background:#000}
+.cv{position:absolute;left:120px;right:120px;top:620px;bottom:60px;display:flex;gap:90px}
+.cv-l{flex:1.15;display:flex;flex-direction:column}
+.cv-l .brand{margin-top:0}
+.cv-t{font-size:62px;line-height:1.08;font-weight:600;letter-spacing:-.025em;margin-top:26px}
+.cv-lede{font-size:26px;line-height:1.4;color:var(--muted);margin-top:22px;max-width:860px}
+.cv-r{flex:1;border-left:1.5px solid var(--rule2);padding-left:56px}
+.cv-team{list-style:lower-alpha;padding-left:30px;font-size:24px}
+.cv-team li{margin-bottom:18px;padding-left:6px}
+.cv-team li::marker{color:var(--muted);font-family:var(--mono)}
+.cv-team span{display:block;font-family:var(--mono);font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cv-team b{font-weight:500;line-height:1.35}
+.s-thanks{background:#000}
+.ty{position:absolute;inset:0;width:1920px;height:1080px}
