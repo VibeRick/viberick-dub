@@ -12,7 +12,7 @@ then times the real audio against the speaker's seconds and rewrites what does n
 ## What it does
 
 ```
-YouTube link or uploaded file + up to 4 target languages
+YouTube link or uploaded file + up to 10 target languages
   → Cloud Run Job per video: download (or read the upload), Cloud Run GPU (NVIDIA L4) separates voice from music
   → Chirp 3 hears which language is spoken, timestamps every word and labels speakers
   → DIRECT, once per video: Gemini 4 watches the clip, fixes misheard words from what it hears and sees, and groups
@@ -118,7 +118,7 @@ Deploy: `gcloud builds submit` the Dockerfile → `gcloud run jobs update viberi
 
 ## Limits
 
-- The public app dubs the first 3 minutes of a video or uploaded file, up to 4 languages per job. The source language is heard
+- The public app dubs the first 3 minutes of a video or uploaded file, up to 10 languages per job. The source language is heard
   from the audio (Chirp 3); tested with Korean, English, Japanese, Chinese and Hindi.
 - A 3-minute video into 4 languages takes about 4–6 minutes start to finish; finished examples are under Samples.
 - Overlapping speech goes to the dominant speaker. Lip sync is not attempted.
