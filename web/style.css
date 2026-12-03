@@ -3,7 +3,7 @@
   --ground: #fdfcfb; --s1: #ffffff; --s2: #f5f3f0; --s3: #ebe8e4;
   --line: #e8e5e1; --line-2: #dcd8d3;
   --ink: #0b0b0b; --ink-2: #55534f; --ink-3: #8f8c87;
-  --accent: #d4372c; --accent-ink: #ffffff; --accent-soft: rgba(212, 55, 44, .09);   /* red means: the agent redid this */
+  --accent: #1a8f4c; --accent-ink: #ffffff; --accent-soft: rgba(26, 143, 76, .09);   /* green means: the agent redid this, and it now fits */
   --pass: #1a8f4c; --flag: #b06a00; --bad: #d4372c;
   --spk-0: #2563eb; --spk-1: #b45309; --spk-2: #7c3aed; --spk-3: #0f766e;
   --ease: cubic-bezier(.25, .46, .45, .94);
@@ -399,11 +399,11 @@ audio { width: 100%; height: 36px; margin-top: 4px; }
 .story li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--s3); }
 .story li::after { content: ""; position: absolute; left: 6.5px; top: 16px; bottom: -4px; width: 1px; background: var(--line-2); }
 .story li:last-child::after { display: none; }
-.story li.bad::before { background: var(--accent); }
+.story li.bad::before { background: var(--bad); }
 .story li.fix::before { background: var(--ink); }
 .story li.ok::before { background: var(--pass); }
 .story b { font-weight: 600; color: var(--ink); }
-.story li.bad b { color: var(--accent); }
+.story li.bad b { color: var(--bad); }
 .story span { display: block; color: var(--ink-2); }
 .callout { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 6px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-size: 14px; }
 .callout b { font-weight: 600; }
@@ -503,7 +503,7 @@ audio { width: 100%; height: 36px; margin-top: 4px; }
 .fc-bar { display: block; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 3px; }
 .fc-bar i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 4px; transition: width .2s linear; }
 .filecard[data-state="ok"] .fc-bar i { background: var(--pass); }
-.filecard[data-state="err"] small { color: var(--accent); }
+.filecard[data-state="err"] small { color: var(--bad); }
 .filecard[data-state="err"] .fc-bar { display: none; }
 .filecard button { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--s1); font-size: 13px; cursor: pointer; }
 .filecard button:hover { background: var(--s2); }

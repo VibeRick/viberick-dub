@@ -984,7 +984,7 @@ function renderTimeline() {
   const d = duration();
   $("#timeline-seek").max = d;
   const exact = ls.every(l => rows(l).every(timed));
-  $("#timing-note").textContent = (exact ? "Where each line is spoken, original against every dub. " : "Source timing for each line. ") + (isNative() ? "Red is a line Gemini 4 rewrote after its first take was measured. " : "Red is a line the agent fixed. ") + "Click a block to open it.";
+  $("#timing-note").textContent = (exact ? "Where each line is spoken, original against every dub. " : "Source timing for each line. ") + (isNative() ? "Green is a line Gemini 4 rewrote after its first take was measured. " : "Red is a line the agent fixed. ") + "Click a block to open it.";
   $("#ruler").innerHTML = Array.from({
     length: 7
   }, (_, i) => `<span style="left:${i/6*100}%">${mmss(d*i/6)}</span>`).join("");
